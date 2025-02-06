@@ -1,4 +1,3 @@
-use std::error::Error;
 use crate::field::{Field, FieldValue};
 
 pub struct EllipticCurve<F, V> {
@@ -21,7 +20,7 @@ impl std::fmt::Display for InvalidEllipticCurveParams {
     }
 }
 
-impl<F: Field, V: FieldValue> EllipticCurve<F, V> {
+impl<F: Field<V>, V: FieldValue> EllipticCurve<F, V> {
     pub fn new(field: F, a: V, b: V) -> Result<Self, InvalidEllipticCurveParams> {
         if a.mul_factor(4).mul(&a).mul(&a).add(&b.mul_factor(27).mul(&b)).is_identity_element() {
         //if (4 * a * a * a + 27 * b * b) == 0 {
