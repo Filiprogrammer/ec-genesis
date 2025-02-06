@@ -1,0 +1,7 @@
+[package]
+name = "elliptic_curve_rs"
+version = "0.1.0"
+authors = ["Filiprogrammer <44641787+Filiprogrammer@users.noreply.github.com>"]
+edition = "2021"
+
+[dependencies]
