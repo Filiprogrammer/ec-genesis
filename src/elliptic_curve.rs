@@ -74,14 +74,28 @@ impl<F: Field<V>, V: FieldValue + PartialEq> EllipticCurve<F, V> {
             },
             (None, Some(_)) => q,
             (Some(_), None) => p,
-            (Some(p), Some(q)) => {
-                let s = if p == q {
-                    p.x.mul_factor(3).mul(&p.x).add(&self.a).div(&p.y.mul_factor(2))
+            (Some(pc), Some(qc)) => {
+                let s = if pc == qc {
+                    pc.x.mul_factor(3).mul(&pc.x).add(&self.a).div(&pc.y.mul_factor(2))
                 } else {
-                    q.y.sub(&p.y).div(&q.x.sub(&p.x))
+                    qc.y.sub(&pc.y).div(&qc.x.sub(&pc.x))
                 };
 
-                todo!();
+                match s {
+                    Some(s) => {
+                        let x = s.mul(&s).sub(&pc.x).sub(&qc.x);
+                        let y = s.mul(&pc.x.sub(&x)).sub(&pc.y);
+
+                        EllipticCurvePoint {
+                            curve: p.curve,
+                            coords: Some(Coordinates { x, y }),
+                        }
+                    },
+                    None => EllipticCurvePoint {
+                        curve: p.curve,
+                        coords: None,
+                    },
+                }
             },
         }
     }
