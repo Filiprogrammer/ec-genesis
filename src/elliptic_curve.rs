@@ -6,11 +6,41 @@ pub struct EllipticCurve<F, V> {
     b: V,
 }
 
-pub struct EllipticCurvePoint<F, V> {
-    curve: EllipticCurve<F, V>,
+struct Coordinates<V> {
     x: V,
     y: V,
 }
+
+impl<V: FieldValue> PartialEq for Coordinates<V> {
+    fn eq(&self, other: &Self) -> bool {
+        (self.x.equals(&other.x)) && (self.y.equals(&other.y))
+    }
+}
+
+impl<V: FieldValue> Eq for Coordinates<V> {}
+
+pub struct EllipticCurvePoint<F, V> {
+    curve: Box<EllipticCurve<F, V>>,
+    coords: Option<Coordinates<V>>,
+}
+
+impl<F, V> EllipticCurvePoint<F, V> {
+    fn is_point_at_infinity(&self) -> bool {
+        self.coords.is_none()
+    }
+}
+
+impl<F, V: FieldValue> PartialEq for EllipticCurvePoint<F, V> {
+    fn eq(&self, other: &Self) -> bool {
+        match (self.coords.as_ref(), other.coords.as_ref()) {
+            (None, None) => true,
+            (Some(a), Some(b)) => a == b,
+            _ => false,
+        }
+    }
+}
+
+impl<F, V: FieldValue> Eq for EllipticCurvePoint<F, V> {}
 
 pub struct InvalidEllipticCurveParams;
 
@@ -20,7 +50,7 @@ impl std::fmt::Display for InvalidEllipticCurveParams {
     }
 }
 
-impl<F: Field<V>, V: FieldValue> EllipticCurve<F, V> {
+impl<F: Field<V>, V: FieldValue + PartialEq> EllipticCurve<F, V> {
     pub fn new(field: F, a: V, b: V) -> Result<Self, InvalidEllipticCurveParams> {
         if a.mul_factor(4).mul(&a).mul(&a).add(&b.mul_factor(27).mul(&b)).is_identity_element() {
         //if (4 * a * a * a + 27 * b * b) == 0 {
@@ -34,5 +64,25 @@ impl<F: Field<V>, V: FieldValue> EllipticCurve<F, V> {
         };
 
         Ok(instance)
+    }
+
+    pub fn add(&self, p: EllipticCurvePoint<F, V>, q: EllipticCurvePoint<F, V>) -> EllipticCurvePoint<F, V> {
+        match (&p.coords, &q.coords) {
+            (None, None) => EllipticCurvePoint {
+                curve: p.curve,
+                coords: None,
+            },
+            (None, Some(_)) => q,
+            (Some(_), None) => p,
+            (Some(p), Some(q)) => {
+                let s = if p == q {
+                    p.x.mul_factor(3).mul(&p.x).add(&self.a).div(&p.y.mul_factor(2))
+                } else {
+                    q.y.sub(&p.y).div(&q.x.sub(&p.x))
+                };
+
+                todo!();
+            },
+        }
     }
 }

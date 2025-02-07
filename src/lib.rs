@@ -4,7 +4,7 @@ mod real_field;
 mod finite_integer_field;
 //use elliptic_curve::EllipticCurve;
 //use real_field::RealField;
-use finite_integer_field::IntegerField;
+//use finite_integer_field::IntegerField;
 
 #[cfg(test)]
 mod tests {

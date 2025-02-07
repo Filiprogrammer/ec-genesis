@@ -11,12 +11,24 @@ impl FieldValue for RealFieldValue {
         Self { value: self.value + other.value }
     }
 
+    fn sub(&self, rhs: &Self) -> Self {
+        Self { value: self.value - rhs.value }
+    }
+
     fn mul(&self, other: &Self) -> Self {
         Self { value: self.value * other.value }
     }
 
     fn mul_factor(&self, factor: i64) -> Self {
         Self { value: factor as f64 * self.value }
+    }
+
+    fn div(&self, rhs: &Self) -> Option<Self> {
+        if rhs.is_identity_element() {
+            None
+        } else {
+            Some(Self { value: self.value / rhs.value })
+        }
     }
 
     fn sqrt(&self) -> Option<(Self, Self)> {
@@ -31,6 +43,10 @@ impl FieldValue for RealFieldValue {
 
     fn is_identity_element(&self) -> bool {
         self.value == 0.0
+    }
+
+    fn equals(&self, other: &Self) -> bool {
+        self.value == other.value
     }
 }
 

@@ -17,6 +17,13 @@ impl FieldValue for IntegerFieldValue {
         }
     }
 
+    fn sub(&self, rhs: &Self) -> Self {
+        Self {
+            value: (self.value - rhs.value).rem_euclid(self.field.p.try_into().unwrap()),
+            field: IntegerField { p: self.field.p },
+        }
+    }
+
     fn mul(&self, other: &Self) -> Self {
         Self {
             value: (self.value * other.value).rem_euclid(self.field.p.try_into().unwrap()),
@@ -31,9 +38,20 @@ impl FieldValue for IntegerFieldValue {
         }
     }
 
+    fn div(&self, rhs: &Self) -> Option<Self> {
+        if rhs.is_identity_element() {
+            None
+        } else {
+            Some(Self {
+                value: self.value / rhs.value,
+                field: IntegerField { p: self.field.p },
+            })
+        }
+    }
+
     fn sqrt(&self) -> Option<(Self, Self)> {
         if (((self.field.p + 1) / 2) % 2) != 0 {
-            todo!()
+            todo!();
         }
 
         let positive_root = self.value.pow((self.field.p as u32 + 1) / 4).rem_euclid(self.field.p.try_into().unwrap());
@@ -49,6 +67,10 @@ impl FieldValue for IntegerFieldValue {
 
     fn is_identity_element(&self) -> bool {
         self.value == 0
+    }
+
+    fn equals(&self, other: &Self) -> bool {
+        self.value == other.value
     }
 }
 
