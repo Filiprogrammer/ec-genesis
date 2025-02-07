@@ -52,6 +52,43 @@ impl FieldValue for IntegerFieldValue {
     }
 }
 
+#[derive(Debug)]
+pub struct NonPrimeModulusError;
+
+impl std::fmt::Display for NonPrimeModulusError {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "Invalid parameter p: not a prime number")
+    }
+}
+
+fn fermat_primality_test(n: u64) -> bool {
+    if n < 2 {
+        return false;
+    }
+
+    if n == 2 {
+        return true;
+    }
+
+    for a in 2..std::cmp::min(10, n) {
+        if (a.pow((n - 1).try_into().unwrap()) % n) != 1 {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+impl IntegerField {
+    pub fn new(p: u64) -> Result<Self, NonPrimeModulusError> {
+        if !fermat_primality_test(p) {
+            return Err(NonPrimeModulusError);
+        }
+
+        Ok(Self { p })
+    }
+}
+
 impl Field<IntegerFieldValue> for IntegerField {
     fn identity_element(&self) -> IntegerFieldValue {
         IntegerFieldValue {
