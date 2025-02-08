@@ -1,10 +1,17 @@
 use crate::field::{Field, FieldValue};
 
+#[derive(PartialEq)]
 pub struct RealFieldValue {
     value: f64,
 }
 
 pub struct RealField;
+
+impl RealFieldValue {
+    pub fn new(value: f64) -> Self {
+        Self { value }
+    }
+}
 
 impl FieldValue for RealFieldValue {
     fn add(&self, other: &Self) -> Self {
@@ -19,8 +26,16 @@ impl FieldValue for RealFieldValue {
         Self { value: self.value * other.value }
     }
 
-    fn mul_factor(&self, factor: i64) -> Self {
+    fn mul_factor(&self, factor: u64) -> Self {
         Self { value: factor as f64 * self.value }
+    }
+
+    fn multiplicative_inverse(&self) -> Option<Self> {
+        if self.value == 0.0 {
+            None
+        } else {
+            Some(Self { value: 1.0 / self.value })
+        }
     }
 
     fn div(&self, rhs: &Self) -> Option<Self> {

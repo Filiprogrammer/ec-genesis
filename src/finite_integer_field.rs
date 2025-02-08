@@ -1,51 +1,93 @@
+use std::rc::Rc;
 use crate::field::{Field, FieldValue};
 
+#[derive(PartialEq)]
 pub struct IntegerFieldValue {
-    value: i64,
-    field: IntegerField,
+    value: u64,
+    field: Rc<IntegerField>,
 }
 
+#[derive(PartialEq)]
 pub struct IntegerField {
     p: u64,
+}
+
+impl IntegerFieldValue {
+    pub fn new(value: u64, field: Rc<IntegerField>) -> Self {
+        Self { value: value.rem_euclid(field.p), field }
+    }
 }
 
 impl FieldValue for IntegerFieldValue {
     fn add(&self, other: &Self) -> Self {
         Self {
-            value: (self.value + other.value).rem_euclid(self.field.p.try_into().unwrap()),
-            field: IntegerField { p: self.field.p },
+            value: (self.value + other.value).rem_euclid(self.field.p),
+            field: Rc::new(IntegerField { p: self.field.p }),
         }
     }
 
     fn sub(&self, rhs: &Self) -> Self {
         Self {
-            value: (self.value - rhs.value).rem_euclid(self.field.p.try_into().unwrap()),
-            field: IntegerField { p: self.field.p },
+            value: (self.value + self.field.p - rhs.value).rem_euclid(self.field.p),
+            field: Rc::new(IntegerField { p: self.field.p }),
         }
     }
 
     fn mul(&self, other: &Self) -> Self {
         Self {
-            value: (self.value * other.value).rem_euclid(self.field.p.try_into().unwrap()),
-            field: IntegerField { p: self.field.p },
+            value: (self.value * other.value).rem_euclid(self.field.p),
+            field: Rc::new(IntegerField { p: self.field.p }),
         }
     }
 
-    fn mul_factor(&self, factor: i64) -> Self {
+    fn mul_factor(&self, factor: u64) -> Self {
         Self {
-            value: (factor * self.value).rem_euclid(self.field.p.try_into().unwrap()),
-            field: IntegerField { p: self.field.p },
+            value: (factor * self.value).rem_euclid(self.field.p),
+            field: Rc::new(IntegerField { p: self.field.p }),
         }
+    }
+
+    fn multiplicative_inverse(&self) -> Option<Self> {
+        if self.value == 0 {
+            return None;
+        }
+
+        let mut a = self.field.p;
+        let mut b = self.value;
+        let mut quotient = a / b;
+        let mut remainder = a - quotient * b;
+        let mut s1: i64 = 0;
+        let mut s2: i64 = 1;
+        let mut s3 = s1 - quotient as i64 * s2;
+        let mut t1: i64 = 1;
+        let mut t2: i64 = 0;
+        let mut t3 = t1 - quotient as i64 * t2;
+
+        while remainder != 0 {
+            a = b;
+            b = remainder;
+            quotient = a / b;
+            remainder = a - quotient * b;
+            s1 = s2;
+            s2 = s3;
+            s3 = s1 - quotient as i64 * s2;
+            t1 = t2;
+            t2 = t3;
+            t3 = t1 - quotient as i64 * t2;
+        }
+
+        if b != 1 {
+            panic!("gcd({}, {}) must be 1 since p has to be prime. But the gcd is not 1, thus p is not prime", self.value, self.field.p);
+        }
+
+        Some(Self::new(s2.rem_euclid(self.field.p.try_into().unwrap()).try_into().unwrap(), Rc::clone(&self.field)))
     }
 
     fn div(&self, rhs: &Self) -> Option<Self> {
         if rhs.is_identity_element() {
             None
         } else {
-            Some(Self {
-                value: self.value / rhs.value,
-                field: IntegerField { p: self.field.p },
-            })
+            Some(self.mul(&rhs.multiplicative_inverse().expect("value must not be zero")))
         }
     }
 
@@ -54,14 +96,14 @@ impl FieldValue for IntegerFieldValue {
             todo!();
         }
 
-        let positive_root = self.value.pow((self.field.p as u32 + 1) / 4).rem_euclid(self.field.p.try_into().unwrap());
+        let positive_root = self.value.pow((self.field.p as u32 + 1) / 4).rem_euclid(self.field.p);
 
         Some((Self {
             value: positive_root,
-            field: IntegerField { p: self.field.p },
+            field: Rc::new(IntegerField { p: self.field.p }),
         }, Self {
-            value: -positive_root,
-            field: IntegerField { p: self.field.p },
+            value: self.field.p - positive_root,
+            field: Rc::new(IntegerField { p: self.field.p }),
         }))
     }
 
@@ -115,7 +157,7 @@ impl Field<IntegerFieldValue> for IntegerField {
     fn identity_element(&self) -> IntegerFieldValue {
         IntegerFieldValue {
             value: 0,
-            field: IntegerField { p: self.p },
+            field: Rc::new(IntegerField { p: self.p }),
         }
     }
 }
