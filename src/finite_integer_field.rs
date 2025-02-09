@@ -1,13 +1,13 @@
 use crate::field::{Field, FieldValue};
 use std::rc::Rc;
 
-#[derive(PartialEq)]
+#[derive(PartialEq, Eq)]
 pub struct IntegerFieldValue {
     value: u64,
     field: Rc<IntegerField>,
 }
 
-#[derive(PartialEq)]
+#[derive(PartialEq, Eq)]
 pub struct IntegerField {
     p: u64,
 }
@@ -187,7 +187,7 @@ fn fermat_primality_test(n: u64) -> bool {
         }
     }
 
-    return true;
+    true
 }
 
 impl IntegerField {

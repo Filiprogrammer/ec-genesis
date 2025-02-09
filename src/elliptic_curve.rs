@@ -78,10 +78,7 @@ impl<F, V: Clone> Clone for EllipticCurvePoint<F, V> {
     fn clone(&self) -> Self {
         Self {
             curve: Rc::clone(&self.curve),
-            coords: match &self.coords {
-                Some(coords) => Some(coords.clone()),
-                None => None,
-            },
+            coords: self.coords.as_ref().cloned(),
         }
     }
 }
@@ -107,11 +104,7 @@ impl<F: Field<V>, V: FieldValue + Clone> EllipticCurve<F, V> {
             return Err(InvalidEllipticCurveParams);
         }
 
-        let instance = Self {
-            field: field,
-            a: a,
-            b: b,
-        };
+        let instance = Self { field, a, b };
 
         Ok(instance)
     }
