@@ -134,6 +134,24 @@ impl std::fmt::Display for NonPrimeModulusError {
     }
 }
 
+fn modular_exponentiation(base: u64, exponent: u64, modulus: u64) -> u64 {
+    let mut result: u64 = 1;
+    let mut base: u128 = base.rem_euclid(modulus).into();
+    let exponent_msb = std::mem::size_of_val(&exponent) as u32 * 8 - exponent.leading_zeros();
+
+    for i in 1..exponent_msb {
+        // Square
+        base = (base * base).rem_euclid(modulus.into());
+
+        if (exponent & (1 << i)) != 0 {
+            // and Multiply
+            result = (result as u128 * base).rem_euclid(modulus.into()) as u64;
+        }
+    }
+
+    result
+}
+
 fn fermat_primality_test(n: u64) -> bool {
     if n < 2 {
         return false;
@@ -144,7 +162,8 @@ fn fermat_primality_test(n: u64) -> bool {
     }
 
     for a in 2..std::cmp::min(10, n) {
-        if (a.pow((n - 1).try_into().unwrap()) % n) != 1 {
+        //if (a.pow((n - 1).try_into().unwrap()) % n) != 1 {
+        if modular_exponentiation(a, n - 1, n) != 1 {
             return false;
         }
     }

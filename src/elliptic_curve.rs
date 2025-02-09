@@ -156,9 +156,11 @@ impl<F: Field<V>, V: FieldValue + Clone> EllipticCurve<F, V> {
         let factor_msb = std::mem::size_of_val(&factor) as u32 * 8 - factor.leading_zeros();
 
         for i in 1..factor_msb {
+            // Double
             q = self.add(&q, &q);
 
             if (factor & (1 << i)) != 0 {
+                // and Add
                 r = self.add(&r, &q);
             }
         }

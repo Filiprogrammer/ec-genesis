@@ -151,8 +151,14 @@ mod tests {
         integer_field_ec_mul(11, 0, 7, 99, (3, 1), None);
         integer_field_ec_mul(11, 0, 7, 99, (7, 8), Some((2, 2)));
         integer_field_ec_mul(19, 3, 1, 104, (15, 18), Some((11, 4)));
-        // Overflows :(
-        // integer_field_ec_mul(31, 2, 3, 7777777, (12, 22), Some((12, 22)));
-        // integer_field_ec_mul(83, 2, 3, 1787461, (4, 18), Some((71, 49)));
+
+        // moduli of 21 or higher would cause an overflow in the Fermat primality test without modular exponentiation
+        integer_field_ec_mul(31, 2, 3, 7777777, (12, 22), Some((12, 22)));
+        integer_field_ec_mul(83, 2, 3, 1787461, (4, 18), Some((71, 49)));
+    }
+
+    #[test]
+    fn test_integer_field_non_prime_p() {
+        assert!(IntegerField::new(100).is_err());
     }
 }
