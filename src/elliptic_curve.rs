@@ -34,6 +34,15 @@ impl<V: FieldValue> PartialEq for Coordinates<V> {
 
 impl<V: FieldValue> Eq for Coordinates<V> {}
 
+impl<V: Clone> Clone for Coordinates<V> {
+    fn clone(&self) -> Self {
+        Self {
+            x: self.x.clone(),
+            y: self.y.clone(),
+        }
+    }
+}
+
 pub struct EllipticCurvePoint<F, V> {
     curve: Rc<EllipticCurve<F, V>>,
     coords: Option<Coordinates<V>>,
@@ -65,6 +74,18 @@ impl<F, V: FieldValue> PartialEq for EllipticCurvePoint<F, V> {
 
 impl<F, V: FieldValue> Eq for EllipticCurvePoint<F, V> {}
 
+impl<F, V: Clone> Clone for EllipticCurvePoint<F, V> {
+    fn clone(&self) -> Self {
+        Self {
+            curve: Rc::clone(&self.curve),
+            coords: match &self.coords {
+                Some(coords) => Some(coords.clone()),
+                None => None,
+            },
+        }
+    }
+}
+
 #[derive(Debug)]
 pub struct InvalidEllipticCurveParams;
 
@@ -74,7 +95,7 @@ impl std::fmt::Display for InvalidEllipticCurveParams {
     }
 }
 
-impl<F: Field<V>, V: FieldValue + PartialEq> EllipticCurve<F, V> {
+impl<F: Field<V>, V: FieldValue + Clone> EllipticCurve<F, V> {
     pub fn new(field: Rc<F>, a: V, b: V) -> Result<Self, InvalidEllipticCurveParams> {
         if a.mul_factor(4).mul(&a).mul(&a).add(&b.mul_factor(27).mul(&b)).is_identity_element() {
         //if (4 * a * a * a + 27 * b * b) == 0 {
@@ -90,14 +111,14 @@ impl<F: Field<V>, V: FieldValue + PartialEq> EllipticCurve<F, V> {
         Ok(instance)
     }
 
-    pub fn add(&self, p: EllipticCurvePoint<F, V>, q: EllipticCurvePoint<F, V>) -> EllipticCurvePoint<F, V> {
+    pub fn add(&self, p: &EllipticCurvePoint<F, V>, q: &EllipticCurvePoint<F, V>) -> EllipticCurvePoint<F, V> {
         match (&p.coords, &q.coords) {
             (None, None) => EllipticCurvePoint {
-                curve: p.curve,
+                curve: Rc::clone(&p.curve),
                 coords: None,
             },
-            (None, Some(_)) => q,
-            (Some(_), None) => p,
+            (None, Some(_)) => q.clone(),
+            (Some(_), None) => p.clone(),
             (Some(pc), Some(qc)) => {
                 let s = if pc == qc {
                     pc.x.mul_factor(3).mul(&pc.x).add(&self.a).div(&pc.y.mul_factor(2))
@@ -111,16 +132,37 @@ impl<F: Field<V>, V: FieldValue + PartialEq> EllipticCurve<F, V> {
                         let y = s.mul(&pc.x.sub(&x)).sub(&pc.y);
 
                         EllipticCurvePoint {
-                            curve: p.curve,
+                            curve: Rc::clone(&p.curve),
                             coords: Some(Coordinates { x, y }),
                         }
                     },
                     None => EllipticCurvePoint {
-                        curve: p.curve,
+                        curve: Rc::clone(&p.curve),
                         coords: None,
                     },
                 }
             },
         }
+    }
+
+    pub fn mul(&self, factor: u64, p: &EllipticCurvePoint<F, V>) -> EllipticCurvePoint<F, V> {
+        let mut r = if factor % 2 == 0 {
+            EllipticCurvePoint::new(Rc::clone(&p.curve), None)
+        } else {
+            p.clone()
+        };
+
+        let mut q = p.clone();
+        let factor_msb = std::mem::size_of_val(&factor) as u32 * 8 - factor.leading_zeros();
+
+        for i in 1..factor_msb {
+            q = self.add(&q, &q);
+
+            if (factor & (1 << i)) != 0 {
+                r = self.add(&r, &q);
+            }
+        }
+
+        r
     }
 }

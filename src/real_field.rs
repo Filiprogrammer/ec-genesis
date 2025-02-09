@@ -65,6 +65,14 @@ impl FieldValue for RealFieldValue {
     }
 }
 
+impl Clone for RealFieldValue {
+    fn clone(&self) -> Self {
+        Self {
+            value: self.value
+        }
+    }
+}
+
 impl Field<RealFieldValue> for RealField {
     fn identity_element(&self) -> RealFieldValue {
         RealFieldValue { value: 0.0 }

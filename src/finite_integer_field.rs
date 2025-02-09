@@ -116,6 +116,15 @@ impl FieldValue for IntegerFieldValue {
     }
 }
 
+impl Clone for IntegerFieldValue {
+    fn clone(&self) -> Self {
+        Self {
+            value: self.value,
+            field: Rc::clone(&self.field),
+        }
+    }
+}
+
 #[derive(Debug)]
 pub struct NonPrimeModulusError;
 
