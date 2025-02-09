@@ -15,26 +15,36 @@ impl RealFieldValue {
 
 impl FieldValue for RealFieldValue {
     fn add(&self, other: &Self) -> Self {
-        Self { value: self.value + other.value }
+        Self {
+            value: self.value + other.value,
+        }
     }
 
     fn sub(&self, rhs: &Self) -> Self {
-        Self { value: self.value - rhs.value }
+        Self {
+            value: self.value - rhs.value,
+        }
     }
 
     fn mul(&self, other: &Self) -> Self {
-        Self { value: self.value * other.value }
+        Self {
+            value: self.value * other.value,
+        }
     }
 
     fn mul_factor(&self, factor: u64) -> Self {
-        Self { value: factor as f64 * self.value }
+        Self {
+            value: factor as f64 * self.value,
+        }
     }
 
     fn multiplicative_inverse(&self) -> Option<Self> {
         if self.value == 0.0 {
             None
         } else {
-            Some(Self { value: 1.0 / self.value })
+            Some(Self {
+                value: 1.0 / self.value,
+            })
         }
     }
 
@@ -42,7 +52,9 @@ impl FieldValue for RealFieldValue {
         if rhs.is_identity_element() {
             None
         } else {
-            Some(Self { value: self.value / rhs.value })
+            Some(Self {
+                value: self.value / rhs.value,
+            })
         }
     }
 
@@ -52,7 +64,14 @@ impl FieldValue for RealFieldValue {
         if positive_root.is_nan() {
             None
         } else {
-            Some((Self { value: positive_root }, Self { value: -positive_root }))
+            Some((
+                Self {
+                    value: positive_root,
+                },
+                Self {
+                    value: -positive_root,
+                },
+            ))
         }
     }
 
@@ -67,9 +86,7 @@ impl FieldValue for RealFieldValue {
 
 impl Clone for RealFieldValue {
     fn clone(&self) -> Self {
-        Self {
-            value: self.value
-        }
+        Self { value: self.value }
     }
 }
 

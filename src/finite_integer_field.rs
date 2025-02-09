@@ -1,5 +1,5 @@
-use std::rc::Rc;
 use crate::field::{Field, FieldValue};
+use std::rc::Rc;
 
 #[derive(PartialEq)]
 pub struct IntegerFieldValue {
@@ -14,7 +14,10 @@ pub struct IntegerField {
 
 impl IntegerFieldValue {
     pub fn new(value: u64, field: Rc<IntegerField>) -> Self {
-        Self { value: value.rem_euclid(field.p), field }
+        Self {
+            value: value.rem_euclid(field.p),
+            field,
+        }
     }
 }
 
@@ -80,14 +83,24 @@ impl FieldValue for IntegerFieldValue {
             panic!("gcd({}, {}) must be 1 since p has to be prime. But the gcd is not 1, thus p is not prime", self.value, self.field.p);
         }
 
-        Some(Self::new(s2.rem_euclid(self.field.p.try_into().unwrap()).try_into().unwrap(), Rc::clone(&self.field)))
+        Some(Self::new(
+            s2.rem_euclid(self.field.p.try_into().unwrap())
+                .try_into()
+                .unwrap(),
+            Rc::clone(&self.field),
+        ))
     }
 
     fn div(&self, rhs: &Self) -> Option<Self> {
         if rhs.is_identity_element() {
             None
         } else {
-            Some(self.mul(&rhs.multiplicative_inverse().expect("value must not be zero")))
+            Some(
+                self.mul(
+                    &rhs.multiplicative_inverse()
+                        .expect("value must not be zero"),
+                ),
+            )
         }
     }
 
@@ -96,15 +109,21 @@ impl FieldValue for IntegerFieldValue {
             todo!();
         }
 
-        let positive_root = self.value.pow((self.field.p as u32 + 1) / 4).rem_euclid(self.field.p);
+        let positive_root = self
+            .value
+            .pow((self.field.p as u32 + 1) / 4)
+            .rem_euclid(self.field.p);
 
-        Some((Self {
-            value: positive_root,
-            field: Rc::new(IntegerField { p: self.field.p }),
-        }, Self {
-            value: self.field.p - positive_root,
-            field: Rc::new(IntegerField { p: self.field.p }),
-        }))
+        Some((
+            Self {
+                value: positive_root,
+                field: Rc::new(IntegerField { p: self.field.p }),
+            },
+            Self {
+                value: self.field.p - positive_root,
+                field: Rc::new(IntegerField { p: self.field.p }),
+            },
+        ))
     }
 
     fn is_identity_element(&self) -> bool {
