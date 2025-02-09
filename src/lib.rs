@@ -46,6 +46,9 @@ mod tests {
     #[test]
     fn test_real_field_ec_add() {
         real_field_ec_add(0.0, 7.0, (-1.9128525000651, 0.0293893049243), (0.5485734737553, -2.6767674127551), Some((2.5730174535644705, 4.9024945862694995)));
+        real_field_ec_add(-7.0, 10.0, (1.0, 2.0), (3.0, 4.0), Some((-3.0, 2.0)));
+        real_field_ec_add(1.0, 7.0, (1.0, 3.0), (1.0, -3.0), None);
+        real_field_ec_add(-1.0, 2.0, (-1.0, std::f64::consts::SQRT_2), (-1.0, std::f64::consts::SQRT_2), Some((2.5, -3.8890872965260108)));
     }
 
     fn real_field_ec_mul(a: f64, b: f64, factor: u64, p: (f64, f64), expected: Option<(f64, f64)>) {
@@ -76,6 +79,7 @@ mod tests {
     #[test]
     fn test_real_field_ec_mul() {
         real_field_ec_mul(0.0, 7.0, 100, (0.5485734737553, -2.6767674127551), Some((25.313856020111334, 127.38877059767279)));
+        real_field_ec_mul(-7.0, 10.0, 3, (1.0, 2.0), Some((9.0, -26.0)));
     }
 
     fn integer_field_ec_add(modulus: u64, a: u64, b: u64, p: (u64, u64), q: (u64, u64), expected: Option<(u64, u64)>) {
@@ -146,5 +150,9 @@ mod tests {
     fn test_integer_field_ec_mul() {
         integer_field_ec_mul(11, 0, 7, 99, (3, 1), None);
         integer_field_ec_mul(11, 0, 7, 99, (7, 8), Some((2, 2)));
+        integer_field_ec_mul(19, 3, 1, 104, (15, 18), Some((11, 4)));
+        // Overflows :(
+        // integer_field_ec_mul(31, 2, 3, 7777777, (12, 22), Some((12, 22)));
+        // integer_field_ec_mul(83, 2, 3, 1787461, (4, 18), Some((71, 49)));
     }
 }
