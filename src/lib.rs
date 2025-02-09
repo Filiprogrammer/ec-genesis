@@ -11,167 +11,140 @@ mod tests {
     use crate::field::FieldValue;
     use std::rc::Rc;
 
-    // TODO: Merge test cases into one test with parameters
-
-    #[test]
-    fn real_field_ec_add() {
+    fn real_field_ec_add(a: f64, b: f64, p: (f64, f64), q: (f64, f64), expected: Option<(f64, f64)>) {
         let field = Rc::new(RealField);
-        let a = RealFieldValue::new(0.0);
-        let b = RealFieldValue::new(7.0);
+        let a = RealFieldValue::new(a);
+        let b = RealFieldValue::new(b);
         let ec = Rc::new(EllipticCurve::new(field, a, b).unwrap());
         let p = EllipticCurvePoint::new(
             Rc::clone(&ec),
             Some(Coordinates::new(
-                RealFieldValue::new(-1.9128525000651),
-                RealFieldValue::new(0.0293893049243),
+                RealFieldValue::new(p.0),
+                RealFieldValue::new(p.1),
             ))
         );
         let q = EllipticCurvePoint::new(
             Rc::clone(&ec),
             Some(Coordinates::new(
-                RealFieldValue::new(0.5485734737553),
-                RealFieldValue::new(-2.6767674127551),
+                RealFieldValue::new(q.0),
+                RealFieldValue::new(q.1),
             )),
         );
         let r = ec.add(&p, &q);
-        assert_eq!(r.is_point_at_infinity(), false);
-        let coords = r.coords().unwrap();
-        assert!(coords.x().equals(&RealFieldValue::new(2.5730174535644705)));
-        assert!(coords.y().equals(&RealFieldValue::new(4.9024945862694995)));
+
+        match expected {
+            Some(expected) => {
+                assert_eq!(r.is_point_at_infinity(), false);
+                let coords = r.coords().unwrap();
+                assert!(coords.x().equals(&RealFieldValue::new(expected.0)));
+                assert!(coords.y().equals(&RealFieldValue::new(expected.1)));
+            },
+            None => assert_eq!(r.is_point_at_infinity(), true)
+        };
     }
 
     #[test]
-    fn real_field_ec_mul() {
+    fn test_real_field_ec_add() {
+        real_field_ec_add(0.0, 7.0, (-1.9128525000651, 0.0293893049243), (0.5485734737553, -2.6767674127551), Some((2.5730174535644705, 4.9024945862694995)));
+    }
+
+    fn real_field_ec_mul(a: f64, b: f64, factor: u64, p: (f64, f64), expected: Option<(f64, f64)>) {
         let field = Rc::new(RealField);
-        let a = RealFieldValue::new(0.0);
-        let b = RealFieldValue::new(7.0);
+        let a = RealFieldValue::new(a);
+        let b = RealFieldValue::new(b);
         let ec = Rc::new(EllipticCurve::new(field, a, b).unwrap());
         let p = EllipticCurvePoint::new(
             Rc::clone(&ec),
             Some(Coordinates::new(
-                RealFieldValue::new(0.5485734737553),
-                RealFieldValue::new(-2.6767674127551),
+                RealFieldValue::new(p.0),
+                RealFieldValue::new(p.1),
             ))
         );
-        let r = ec.mul(100, &p);
-        assert_eq!(r.is_point_at_infinity(), false);
-        let coords = r.coords().unwrap();
-        assert!(coords.x().equals(&RealFieldValue::new(25.313856020111334)));
-        assert!(coords.y().equals(&RealFieldValue::new(127.38877059767279)));
+        let r = ec.mul(factor, &p);
+
+        match expected {
+            Some(expected) => {
+                assert_eq!(r.is_point_at_infinity(), false);
+                let coords = r.coords().unwrap();
+                assert!(coords.x().equals(&RealFieldValue::new(expected.0)));
+                assert!(coords.y().equals(&RealFieldValue::new(expected.1)));
+            },
+            None => assert_eq!(r.is_point_at_infinity(), true)
+        };
     }
 
     #[test]
-    fn integer_field_ec_add_same_x() {
-        let field = Rc::new(IntegerField::new(11).unwrap());
-        let a = IntegerFieldValue::new(0, Rc::clone(&field));
-        let b = IntegerFieldValue::new(1, Rc::clone(&field));
+    fn test_real_field_ec_mul() {
+        real_field_ec_mul(0.0, 7.0, 100, (0.5485734737553, -2.6767674127551), Some((25.313856020111334, 127.38877059767279)));
+    }
+
+    fn integer_field_ec_add(modulus: u64, a: u64, b: u64, p: (u64, u64), q: (u64, u64), expected: Option<(u64, u64)>) {
+        let field = Rc::new(IntegerField::new(modulus).unwrap());
+        let a = IntegerFieldValue::new(a, Rc::clone(&field));
+        let b = IntegerFieldValue::new(b, Rc::clone(&field));
         let ec = Rc::new(EllipticCurve::new(Rc::clone(&field), a, b).unwrap());
         let p = EllipticCurvePoint::new(
             Rc::clone(&ec),
             Some(Coordinates::new(
-                IntegerFieldValue::new(2, Rc::clone(&field)),
-                IntegerFieldValue::new(3, Rc::clone(&field)),
+                IntegerFieldValue::new(p.0, Rc::clone(&field)),
+                IntegerFieldValue::new(p.1, Rc::clone(&field)),
             ))
         );
         let q = EllipticCurvePoint::new(
             Rc::clone(&ec),
             Some(Coordinates::new(
-                IntegerFieldValue::new(2, Rc::clone(&field)),
-                IntegerFieldValue::new(8, Rc::clone(&field)),
+                IntegerFieldValue::new(q.0, Rc::clone(&field)),
+                IntegerFieldValue::new(q.1, Rc::clone(&field)),
             )),
         );
         let r = ec.add(&p, &q);
-        assert_eq!(r.is_point_at_infinity(), true);
+
+        match expected {
+            Some(expected) => {
+                assert_eq!(r.is_point_at_infinity(), false);
+                let coords = r.coords().unwrap();
+                assert!(coords.x().equals(&IntegerFieldValue::new(expected.0, Rc::clone(&field))));
+                assert!(coords.y().equals(&IntegerFieldValue::new(expected.1, Rc::clone(&field))));
+            },
+            None => assert_eq!(r.is_point_at_infinity(), true)
+        };
     }
 
     #[test]
-    fn integer_field_ec_add_debugging() {
-        let field = Rc::new(IntegerField::new(11).unwrap());
-        let a = IntegerFieldValue::new(0, Rc::clone(&field));
-        let b = IntegerFieldValue::new(1, Rc::clone(&field));
+    fn test_integer_field_ec_add() {
+        integer_field_ec_add(11, 0, 1, (2, 3), (2, 8), None);
+        integer_field_ec_add(11, 0, 1, (2, 3), (5, 7), Some((7, 5)));
+        integer_field_ec_add(11, 0, 7, (3, 1), (7, 3), Some((4, 4)));
+    }
+
+    fn integer_field_ec_mul(modulus: u64, a: u64, b: u64, factor: u64, p: (u64, u64), expected: Option<(u64, u64)>) {
+        let field = Rc::new(IntegerField::new(modulus).unwrap());
+        let a = IntegerFieldValue::new(a, Rc::clone(&field));
+        let b = IntegerFieldValue::new(b, Rc::clone(&field));
         let ec = Rc::new(EllipticCurve::new(Rc::clone(&field), a, b).unwrap());
         let p = EllipticCurvePoint::new(
             Rc::clone(&ec),
             Some(Coordinates::new(
-                IntegerFieldValue::new(2, Rc::clone(&field)),
-                IntegerFieldValue::new(3, Rc::clone(&field)),
+                IntegerFieldValue::new(p.0, Rc::clone(&field)),
+                IntegerFieldValue::new(p.1, Rc::clone(&field)),
             ))
         );
-        let q = EllipticCurvePoint::new(
-            Rc::clone(&ec),
-            Some(Coordinates::new(
-                IntegerFieldValue::new(5, Rc::clone(&field)),
-                IntegerFieldValue::new(7, Rc::clone(&field)),
-            )),
-        );
-        let r = ec.add(&p, &q);
-        assert_eq!(r.is_point_at_infinity(), false);
-        let coords = r.coords().unwrap();
-        assert!(coords.x().equals(&IntegerFieldValue::new(7, Rc::clone(&field))));
-        assert!(coords.y().equals(&IntegerFieldValue::new(5, Rc::clone(&field))));
+        let r = ec.mul(factor, &p);
+
+        match expected {
+            Some(expected) => {
+                assert_eq!(r.is_point_at_infinity(), false);
+                let coords = r.coords().unwrap();
+                assert!(coords.x().equals(&IntegerFieldValue::new(expected.0, Rc::clone(&field))));
+                assert!(coords.y().equals(&IntegerFieldValue::new(expected.1, Rc::clone(&field))));
+            },
+            None => assert_eq!(r.is_point_at_infinity(), true)
+        };
     }
 
     #[test]
-    fn integer_field_ec_add() {
-        let field = Rc::new(IntegerField::new(11).unwrap());
-        let a = IntegerFieldValue::new(0, Rc::clone(&field));
-        let b = IntegerFieldValue::new(7, Rc::clone(&field));
-        let ec = Rc::new(EllipticCurve::new(Rc::clone(&field), a, b).unwrap());
-        let p = EllipticCurvePoint::new(
-            Rc::clone(&ec),
-            Some(Coordinates::new(
-                IntegerFieldValue::new(3, Rc::clone(&field)),
-                IntegerFieldValue::new(1, Rc::clone(&field)),
-            ))
-        );
-        let q = EllipticCurvePoint::new(
-            Rc::clone(&ec),
-            Some(Coordinates::new(
-                IntegerFieldValue::new(7, Rc::clone(&field)),
-                IntegerFieldValue::new(3, Rc::clone(&field)),
-            )),
-        );
-        let r = ec.add(&p, &q);
-        assert_eq!(r.is_point_at_infinity(), false);
-        let coords = r.coords().unwrap();
-        assert!(coords.x().equals(&IntegerFieldValue::new(4, Rc::clone(&field))));
-        assert!(coords.y().equals(&IntegerFieldValue::new(4, Rc::clone(&field))));
-    }
-
-    #[test]
-    fn integer_field_ec_mul_inf() {
-        let field = Rc::new(IntegerField::new(11).unwrap());
-        let a = IntegerFieldValue::new(0, Rc::clone(&field));
-        let b = IntegerFieldValue::new(7, Rc::clone(&field));
-        let ec = Rc::new(EllipticCurve::new(Rc::clone(&field), a, b).unwrap());
-        let p = EllipticCurvePoint::new(
-            Rc::clone(&ec),
-            Some(Coordinates::new(
-                IntegerFieldValue::new(3, Rc::clone(&field)),
-                IntegerFieldValue::new(1, Rc::clone(&field)),
-            ))
-        );
-        let r = ec.mul(99, &p);
-        assert_eq!(r.is_point_at_infinity(), true);
-    }
-
-    #[test]
-    fn integer_field_ec_mul() {
-        let field = Rc::new(IntegerField::new(11).unwrap());
-        let a = IntegerFieldValue::new(0, Rc::clone(&field));
-        let b = IntegerFieldValue::new(7, Rc::clone(&field));
-        let ec = Rc::new(EllipticCurve::new(Rc::clone(&field), a, b).unwrap());
-        let p = EllipticCurvePoint::new(
-            Rc::clone(&ec),
-            Some(Coordinates::new(
-                IntegerFieldValue::new(7, Rc::clone(&field)),
-                IntegerFieldValue::new(8, Rc::clone(&field)),
-            ))
-        );
-        let r = ec.mul(99, &p);
-        assert_eq!(r.is_point_at_infinity(), false);
-        let coords = r.coords().unwrap();
-        assert!(coords.x().equals(&IntegerFieldValue::new(2, Rc::clone(&field))));
-        assert!(coords.y().equals(&IntegerFieldValue::new(2, Rc::clone(&field))));
+    fn test_integer_field_ec_mul() {
+        integer_field_ec_mul(11, 0, 7, 99, (3, 1), None);
+        integer_field_ec_mul(11, 0, 7, 99, (7, 8), Some((2, 2)));
     }
 }
