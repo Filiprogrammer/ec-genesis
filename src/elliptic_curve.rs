@@ -172,4 +172,9 @@ impl<F: Field<V>, V: FieldValue + Clone> EllipticCurve<F, V> {
 
         r
     }
+
+    pub fn get_y(&self, x: &V) -> Option<(V, V)> {
+        // sqrt(x^3 + ax + b)
+        x.mul(x).mul(x).add(&self.a.mul(x)).add(&self.b).sqrt()
+    }
 }

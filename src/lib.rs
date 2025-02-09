@@ -198,4 +198,26 @@ mod tests {
     fn test_integer_field_non_prime_p() {
         assert!(IntegerField::new(100).is_err());
     }
+
+    fn real_field_ec_get_y(a: f64, b: f64, x: f64, expected_y: Option<(f64, f64)>) {
+        let field = Rc::new(RealField);
+        let a = RealFieldValue::new(a);
+        let b = RealFieldValue::new(b);
+        let ec = Rc::new(EllipticCurve::new(field, a, b).unwrap());
+        let y = ec.get_y(&RealFieldValue::new(x));
+
+        match expected_y {
+            Some(expected_y) => {
+                let y = y.unwrap();
+                assert!(y.0.equals(&RealFieldValue::new(expected_y.0)));
+                assert!(y.1.equals(&RealFieldValue::new(expected_y.1)));
+            }
+            None => assert!(y.is_none()),
+        };
+    }
+
+    #[test]
+    fn test_real_field_ec_get_y() {
+        real_field_ec_get_y(1.0, 7.0, 1.0, Some((3.0, -3.0)));
+    }
 }
