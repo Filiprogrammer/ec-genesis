@@ -7,34 +7,34 @@ pub struct EllipticCurve<F: Field> {
     b: F::Value,
 }
 
-pub struct Coordinates<V> {
-    x: V,
-    y: V,
+pub struct Coordinates<F: Field> {
+    x: F::Value,
+    y: F::Value,
 }
 
-impl<V> Coordinates<V> {
-    pub fn new(x: V, y: V) -> Self {
+impl<F: Field> Coordinates<F> {
+    pub fn new(x: F::Value, y: F::Value) -> Self {
         Self { x, y }
     }
 
-    pub fn x(&self) -> &V {
+    pub fn x(&self) -> &F::Value {
         &self.x
     }
 
-    pub fn y(&self) -> &V {
+    pub fn y(&self) -> &F::Value {
         &self.y
     }
 }
 
-/*impl<V: FieldValue<F>> PartialEq for Coordinates<V> {
+impl<F: Field> PartialEq for Coordinates<F> {
     fn eq(&self, other: &Self) -> bool {
         (self.x.equals(&other.x)) && (self.y.equals(&other.y))
     }
 }
 
-impl<V: FieldValue<F>> Eq for Coordinates<V> {}*/
+impl<F: Field> Eq for Coordinates<F> {}
 
-impl<V: Clone> Clone for Coordinates<V> {
+impl<F: Field> Clone for Coordinates<F> {
     fn clone(&self) -> Self {
         Self {
             x: self.x.clone(),
@@ -43,13 +43,13 @@ impl<V: Clone> Clone for Coordinates<V> {
     }
 }
 
-pub struct EllipticCurvePoint<F: Field, V> {
+pub struct EllipticCurvePoint<F: Field> {
     curve: Rc<EllipticCurve<F>>,
-    coords: Option<Coordinates<V>>,
+    coords: Option<Coordinates<F>>,
 }
 
-impl<F: Field, V> EllipticCurvePoint<F, V> {
-    pub fn new(curve: Rc<EllipticCurve<F>>, coords: Option<Coordinates<V>>) -> Self {
+impl<F: Field> EllipticCurvePoint<F> {
+    pub fn new(curve: Rc<EllipticCurve<F>>, coords: Option<Coordinates<F>>) -> Self {
         Self { curve, coords }
     }
 
@@ -57,12 +57,12 @@ impl<F: Field, V> EllipticCurvePoint<F, V> {
         self.coords.is_none()
     }
 
-    pub fn coords(&self) -> Option<&Coordinates<V>> {
+    pub fn coords(&self) -> Option<&Coordinates<F>> {
         self.coords.as_ref()
     }
 }
 
-/*impl<F: Field, V: FieldValue<F>> PartialEq for EllipticCurvePoint<F, V> {
+impl<F: Field> PartialEq for EllipticCurvePoint<F> {
     fn eq(&self, other: &Self) -> bool {
         match (self.coords.as_ref(), other.coords.as_ref()) {
             (None, None) => true,
@@ -70,11 +70,11 @@ impl<F: Field, V> EllipticCurvePoint<F, V> {
             _ => false,
         }
     }
-}*/
+}
 
-//impl<F: Field, V: FieldValue<F>> Eq for EllipticCurvePoint<F, V> {}
+impl<F: Field> Eq for EllipticCurvePoint<F> {}
 
-impl<F: Field, V: Clone> Clone for EllipticCurvePoint<F, V> {
+impl<F: Field> Clone for EllipticCurvePoint<F> {
     fn clone(&self) -> Self {
         Self {
             curve: Rc::clone(&self.curve),
@@ -106,11 +106,11 @@ impl<F: Field> EllipticCurve<F> {
         Ok(instance)
     }
 
-/*    pub fn add(
+    pub fn add(
         &self,
-        p: &EllipticCurvePoint<F, V>,
-        q: &EllipticCurvePoint<F, V>,
-    ) -> EllipticCurvePoint<F, V> {
+        p: &EllipticCurvePoint<F>,
+        q: &EllipticCurvePoint<F>,
+    ) -> EllipticCurvePoint<F> {
         match (&p.coords, &q.coords) {
             (None, None) => EllipticCurvePoint {
                 curve: Rc::clone(&p.curve),
@@ -120,18 +120,15 @@ impl<F: Field> EllipticCurve<F> {
             (Some(_), None) => p.clone(),
             (Some(pc), Some(qc)) => {
                 let s = if pc == qc {
-                    pc.x.mul_factor(3)
-                        .mul(&pc.x)
-                        .add(&self.a)
-                        .div(&pc.y.mul_factor(2))
+                    self.field.div(&self.field.add(&self.field.mul(&self.field.mul_factor(3, &pc.x), &pc.x), &self.a), &self.field.mul_factor(2, &pc.y))
                 } else {
-                    qc.y.sub(&pc.y).div(&qc.x.sub(&pc.x))
+                    self.field.div(&self.field.sub(&qc.y, &pc.y), &self.field.sub(&qc.x, &pc.x))
                 };
 
                 match s {
                     Some(s) => {
-                        let x = s.mul(&s).sub(&pc.x).sub(&qc.x);
-                        let y = s.mul(&pc.x.sub(&x)).sub(&pc.y);
+                        let x = self.field.sub(&self.field.sub(&self.field.mul(&s, &s), &pc.x), &qc.x);
+                        let y = self.field.sub(&self.field.mul(&s, &self.field.sub(&pc.x, &x)), &pc.y);
 
                         EllipticCurvePoint {
                             curve: Rc::clone(&p.curve),
@@ -147,7 +144,7 @@ impl<F: Field> EllipticCurve<F> {
         }
     }
 
-    pub fn mul(&self, factor: u64, p: &EllipticCurvePoint<F, V>) -> EllipticCurvePoint<F, V> {
+    pub fn mul(&self, factor: u64, p: &EllipticCurvePoint<F>) -> EllipticCurvePoint<F> {
         let mut r = if factor % 2 == 0 {
             EllipticCurvePoint::new(Rc::clone(&p.curve), None)
         } else {
@@ -168,7 +165,7 @@ impl<F: Field> EllipticCurve<F> {
         }
 
         r
-    }*/
+    }
 
     pub fn get_y(&self, x: &F::Value) -> Option<(F::Value, F::Value)> {
         // sqrt(x^3 + ax + b)
