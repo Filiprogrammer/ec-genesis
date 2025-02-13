@@ -6,7 +6,6 @@ pub mod real_field;
 #[cfg(test)]
 mod tests {
     use crate::elliptic_curve::{Coordinates, EllipticCurve, EllipticCurvePoint};
-    use crate::field::Field;
     use crate::field::FieldValue;
     use crate::finite_integer_field::{IntegerField, IntegerFieldValue};
     use crate::real_field::{RealField, RealFieldValue};
@@ -112,14 +111,14 @@ mod tests {
         real_field_ec_mul(-7.0, 10.0, 3, (1.0, 2.0), Some((9.0, -26.0)));
     }
 
-    fn integer_field_ec_add<const modulus: u64>(
+    fn integer_field_ec_add<const MODULUS: u64>(
         a: u64,
         b: u64,
         p: (u64, u64),
         q: (u64, u64),
         expected: Option<(u64, u64)>,
     ) {
-        let field = Rc::new(IntegerField::<modulus>::new().unwrap());
+        let field = Rc::new(IntegerField::<MODULUS>::new().unwrap());
         let a = IntegerFieldValue::new(a);
         let b = IntegerFieldValue::new(b);
         let ec = Rc::new(EllipticCurve::new(Rc::clone(&field), a, b).unwrap());
@@ -151,14 +150,14 @@ mod tests {
         integer_field_ec_add::<11>(0, 7, (3, 1), (7, 3), Some((4, 4)));
     }
 
-    fn integer_field_ec_mul<const modulus: u64>(
+    fn integer_field_ec_mul<const MODULUS: u64>(
         a: u64,
         b: u64,
         factor: u64,
         p: (u64, u64),
         expected: Option<(u64, u64)>,
     ) {
-        let field = Rc::new(IntegerField::<modulus>::new().unwrap());
+        let field = Rc::new(IntegerField::<MODULUS>::new().unwrap());
         let a = IntegerFieldValue::new(a);
         let b = IntegerFieldValue::new(b);
         let ec = Rc::new(EllipticCurve::new(Rc::clone(&field), a, b).unwrap());

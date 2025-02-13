@@ -103,9 +103,9 @@ impl<const P: u64> Field for IntegerField<P> {
 
         Some(
             self.mul(
-                &lhs,
+                lhs,
                 &self
-                    .multiplicative_inverse(&rhs)
+                    .multiplicative_inverse(rhs)
                     .expect("rhs must not be zero"),
             ),
         )

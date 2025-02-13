@@ -182,7 +182,7 @@ impl<F: Field> EllipticCurve<F> {
 
     pub fn get_y(&self, x: &F::Value) -> Option<(F::Value, F::Value)> {
         // sqrt(x^3 + ax + b)
-        let xcube = self.field.mul(&self.field.mul(&x, &x), x);
+        let xcube = self.field.mul(&self.field.mul(x, x), x);
         let ax = self.field.mul(&self.a, x);
         let ysquare = self.field.add(&self.field.add(&xcube, &ax), &self.b);
         self.field.sqrt(&ysquare)

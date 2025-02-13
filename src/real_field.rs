@@ -13,6 +13,12 @@ impl RealField {
     }
 }
 
+impl Default for RealField {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Field for RealField {
     type Value = RealFieldValue;
 
