@@ -5,26 +5,26 @@ pub mod real_field;
 
 #[cfg(test)]
 mod tests {
-    use crate::field::Field;
     use crate::elliptic_curve::{Coordinates, EllipticCurve, EllipticCurvePoint};
+    use crate::field::Field;
     use crate::field::FieldValue;
     use crate::finite_integer_field::{IntegerField, IntegerFieldValue};
     use crate::real_field::{RealField, RealFieldValue};
     use std::rc::Rc;
 
-//    #[test]
-//    fn test_int_field_compilation_error() {
-//        let int11_field = Rc::new(IntegerField::<11>::new().unwrap());
-//        let int7_field = Rc::new(IntegerField::<7>::new().unwrap());
-//        let a = IntegerFieldValue::new(3);
-//        let b = IntegerFieldValue::new(1);
-//        let ec11 = EllipticCurve::new(Rc::clone(&int11_field), a, b).unwrap();
-//        let yval11 = ec11.get_y(&IntegerFieldValue::new(4)).unwrap().0;
-//        int11_field.add(&yval11, &yval11); // compiles
-//        //int7_field.add(&yval11, &yval11); // does not compile
-//        //int11_field.add(&yval11, &IntegerFieldValue::<7>::new(2)); // does not compile
-//        //int7_field.add(&yval11, &IntegerFieldValue::<7>::new(3)); // does not compile
-//    }
+    //    #[test]
+    //    fn test_int_field_compilation_error() {
+    //        let int11_field = Rc::new(IntegerField::<11>::new().unwrap());
+    //        let int7_field = Rc::new(IntegerField::<7>::new().unwrap());
+    //        let a = IntegerFieldValue::new(3);
+    //        let b = IntegerFieldValue::new(1);
+    //        let ec11 = EllipticCurve::new(Rc::clone(&int11_field), a, b).unwrap();
+    //        let yval11 = ec11.get_y(&IntegerFieldValue::new(4)).unwrap().0;
+    //        int11_field.add(&yval11, &yval11); // compiles
+    //        //int7_field.add(&yval11, &yval11); // does not compile
+    //        //int11_field.add(&yval11, &IntegerFieldValue::<7>::new(2)); // does not compile
+    //        //int7_field.add(&yval11, &IntegerFieldValue::<7>::new(3)); // does not compile
+    //    }
 
     fn real_field_ec_add(
         a: f64,
@@ -125,17 +125,11 @@ mod tests {
         let ec = Rc::new(EllipticCurve::new(Rc::clone(&field), a, b).unwrap());
         let p = EllipticCurvePoint::new(
             Rc::clone(&ec),
-            Some(Coordinates::new(
-                IntegerFieldValue::new(p.0),
-                IntegerFieldValue::new(p.1),
-            )),
+            Some(Coordinates::new(IntegerFieldValue::new(p.0), IntegerFieldValue::new(p.1))),
         );
         let q = EllipticCurvePoint::new(
             Rc::clone(&ec),
-            Some(Coordinates::new(
-                IntegerFieldValue::new(q.0),
-                IntegerFieldValue::new(q.1),
-            )),
+            Some(Coordinates::new(IntegerFieldValue::new(q.0), IntegerFieldValue::new(q.1))),
         );
         let r = ec.add(&p, &q);
 
@@ -143,12 +137,8 @@ mod tests {
             Some(expected) => {
                 assert_eq!(r.is_point_at_infinity(), false);
                 let coords = r.coords().unwrap();
-                assert!(coords
-                    .x()
-                    .equals(&IntegerFieldValue::new(expected.0)));
-                assert!(coords
-                    .y()
-                    .equals(&IntegerFieldValue::new(expected.1)));
+                assert!(coords.x().equals(&IntegerFieldValue::new(expected.0)));
+                assert!(coords.y().equals(&IntegerFieldValue::new(expected.1)));
             }
             None => assert_eq!(r.is_point_at_infinity(), true),
         };
@@ -174,10 +164,7 @@ mod tests {
         let ec = Rc::new(EllipticCurve::new(Rc::clone(&field), a, b).unwrap());
         let p = EllipticCurvePoint::new(
             Rc::clone(&ec),
-            Some(Coordinates::new(
-                IntegerFieldValue::new(p.0),
-                IntegerFieldValue::new(p.1),
-            )),
+            Some(Coordinates::new(IntegerFieldValue::new(p.0), IntegerFieldValue::new(p.1))),
         );
         let r = ec.mul(factor, &p);
 
@@ -185,12 +172,8 @@ mod tests {
             Some(expected) => {
                 assert_eq!(r.is_point_at_infinity(), false);
                 let coords = r.coords().unwrap();
-                assert!(coords
-                    .x()
-                    .equals(&IntegerFieldValue::new(expected.0)));
-                assert!(coords
-                    .y()
-                    .equals(&IntegerFieldValue::new(expected.1)));
+                assert!(coords.x().equals(&IntegerFieldValue::new(expected.0)));
+                assert!(coords.y().equals(&IntegerFieldValue::new(expected.1)));
             }
             None => assert_eq!(r.is_point_at_infinity(), true),
         };

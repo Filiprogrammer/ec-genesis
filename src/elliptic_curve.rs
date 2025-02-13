@@ -97,7 +97,10 @@ impl<F: Field> EllipticCurve<F> {
         //if (4 * a * a * a + 27 * b * b) == 0 {
         let acube = field.mul(&field.mul(&a, &a), &a);
         let bsquare = field.mul(&b, &b);
-        if field.add(&field.mul_factor(4, &acube), &field.mul_factor(27, &bsquare)).is_identity_element() {
+        if field
+            .add(&field.mul_factor(4, &acube), &field.mul_factor(27, &bsquare))
+            .is_identity_element()
+        {
             return Err(InvalidEllipticCurveParams);
         }
 
@@ -120,15 +123,25 @@ impl<F: Field> EllipticCurve<F> {
             (Some(_), None) => p.clone(),
             (Some(pc), Some(qc)) => {
                 let s = if pc == qc {
-                    self.field.div(&self.field.add(&self.field.mul(&self.field.mul_factor(3, &pc.x), &pc.x), &self.a), &self.field.mul_factor(2, &pc.y))
+                    self.field.div(
+                        &self
+                            .field
+                            .add(&self.field.mul(&self.field.mul_factor(3, &pc.x), &pc.x), &self.a),
+                        &self.field.mul_factor(2, &pc.y),
+                    )
                 } else {
-                    self.field.div(&self.field.sub(&qc.y, &pc.y), &self.field.sub(&qc.x, &pc.x))
+                    self.field
+                        .div(&self.field.sub(&qc.y, &pc.y), &self.field.sub(&qc.x, &pc.x))
                 };
 
                 match s {
                     Some(s) => {
-                        let x = self.field.sub(&self.field.sub(&self.field.mul(&s, &s), &pc.x), &qc.x);
-                        let y = self.field.sub(&self.field.mul(&s, &self.field.sub(&pc.x, &x)), &pc.y);
+                        let x = self
+                            .field
+                            .sub(&self.field.sub(&self.field.mul(&s, &s), &pc.x), &qc.x);
+                        let y = self
+                            .field
+                            .sub(&self.field.mul(&s, &self.field.sub(&pc.x, &x)), &pc.y);
 
                         EllipticCurvePoint {
                             curve: Rc::clone(&p.curve),

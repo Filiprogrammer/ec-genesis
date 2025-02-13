@@ -101,10 +101,14 @@ impl<const P: u64> Field for IntegerField<P> {
             return None;
         }
 
-        Some(self.mul(
-            &lhs,
-            &self.multiplicative_inverse(&rhs).expect("rhs must not be zero"),
-        ))
+        Some(
+            self.mul(
+                &lhs,
+                &self
+                    .multiplicative_inverse(&rhs)
+                    .expect("rhs must not be zero"),
+            ),
+        )
     }
 
     fn sqrt(&self, n: &Self::Value) -> Option<(Self::Value, Self::Value)> {
@@ -112,10 +116,7 @@ impl<const P: u64> Field for IntegerField<P> {
             todo!();
         }
 
-        let positive_root = n
-            .value
-            .pow((P as u32 + 1) / 4)
-            .rem_euclid(P);
+        let positive_root = n.value.pow((P as u32 + 1) / 4).rem_euclid(P);
 
         Some((
             Self::Value {
@@ -148,9 +149,7 @@ impl<const P: u64> FieldValue<IntegerField<P>> for IntegerFieldValue<P> {
 
 impl<const P: u64> Clone for IntegerFieldValue<P> {
     fn clone(&self) -> Self {
-        Self {
-            value: self.value,
-        }
+        Self { value: self.value }
     }
 }
 
