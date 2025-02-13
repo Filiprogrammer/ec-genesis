@@ -1,10 +1,10 @@
 use crate::field::{Field, FieldValue};
 use std::rc::Rc;
 
-pub struct EllipticCurve<F, V> {
+pub struct EllipticCurve<F: Field> {
     field: Rc<F>,
-    a: V,
-    b: V,
+    a: F::Value,
+    b: F::Value,
 }
 
 pub struct Coordinates<V> {
@@ -26,13 +26,13 @@ impl<V> Coordinates<V> {
     }
 }
 
-impl<V: FieldValue> PartialEq for Coordinates<V> {
+/*impl<V: FieldValue<F>> PartialEq for Coordinates<V> {
     fn eq(&self, other: &Self) -> bool {
         (self.x.equals(&other.x)) && (self.y.equals(&other.y))
     }
 }
 
-impl<V: FieldValue> Eq for Coordinates<V> {}
+impl<V: FieldValue<F>> Eq for Coordinates<V> {}*/
 
 impl<V: Clone> Clone for Coordinates<V> {
     fn clone(&self) -> Self {
@@ -43,13 +43,13 @@ impl<V: Clone> Clone for Coordinates<V> {
     }
 }
 
-pub struct EllipticCurvePoint<F, V> {
-    curve: Rc<EllipticCurve<F, V>>,
+pub struct EllipticCurvePoint<F: Field, V> {
+    curve: Rc<EllipticCurve<F>>,
     coords: Option<Coordinates<V>>,
 }
 
-impl<F, V> EllipticCurvePoint<F, V> {
-    pub fn new(curve: Rc<EllipticCurve<F, V>>, coords: Option<Coordinates<V>>) -> Self {
+impl<F: Field, V> EllipticCurvePoint<F, V> {
+    pub fn new(curve: Rc<EllipticCurve<F>>, coords: Option<Coordinates<V>>) -> Self {
         Self { curve, coords }
     }
 
@@ -62,7 +62,7 @@ impl<F, V> EllipticCurvePoint<F, V> {
     }
 }
 
-impl<F, V: FieldValue> PartialEq for EllipticCurvePoint<F, V> {
+/*impl<F: Field, V: FieldValue<F>> PartialEq for EllipticCurvePoint<F, V> {
     fn eq(&self, other: &Self) -> bool {
         match (self.coords.as_ref(), other.coords.as_ref()) {
             (None, None) => true,
@@ -70,11 +70,11 @@ impl<F, V: FieldValue> PartialEq for EllipticCurvePoint<F, V> {
             _ => false,
         }
     }
-}
+}*/
 
-impl<F, V: FieldValue> Eq for EllipticCurvePoint<F, V> {}
+//impl<F: Field, V: FieldValue<F>> Eq for EllipticCurvePoint<F, V> {}
 
-impl<F, V: Clone> Clone for EllipticCurvePoint<F, V> {
+impl<F: Field, V: Clone> Clone for EllipticCurvePoint<F, V> {
     fn clone(&self) -> Self {
         Self {
             curve: Rc::clone(&self.curve),
@@ -92,15 +92,12 @@ impl std::fmt::Display for InvalidEllipticCurveParams {
     }
 }
 
-impl<F: Field<V>, V: FieldValue + Clone> EllipticCurve<F, V> {
-    pub fn new(field: Rc<F>, a: V, b: V) -> Result<Self, InvalidEllipticCurveParams> {
+impl<F: Field> EllipticCurve<F> {
+    pub fn new(field: Rc<F>, a: F::Value, b: F::Value) -> Result<Self, InvalidEllipticCurveParams> {
         //if (4 * a * a * a + 27 * b * b) == 0 {
-        if a.mul_factor(4)
-            .mul(&a)
-            .mul(&a)
-            .add(&b.mul_factor(27).mul(&b))
-            .is_identity_element()
-        {
+        let acube = field.mul(&field.mul(&a, &a), &a);
+        let bsquare = field.mul(&b, &b);
+        if field.add(&field.mul_factor(4, &acube), &field.mul_factor(27, &bsquare)).is_identity_element() {
             return Err(InvalidEllipticCurveParams);
         }
 
@@ -109,7 +106,7 @@ impl<F: Field<V>, V: FieldValue + Clone> EllipticCurve<F, V> {
         Ok(instance)
     }
 
-    pub fn add(
+/*    pub fn add(
         &self,
         p: &EllipticCurvePoint<F, V>,
         q: &EllipticCurvePoint<F, V>,
@@ -171,10 +168,13 @@ impl<F: Field<V>, V: FieldValue + Clone> EllipticCurve<F, V> {
         }
 
         r
-    }
+    }*/
 
-    pub fn get_y(&self, x: &V) -> Option<(V, V)> {
+    pub fn get_y(&self, x: &F::Value) -> Option<(F::Value, F::Value)> {
         // sqrt(x^3 + ax + b)
-        x.mul(x).mul(x).add(&self.a.mul(x)).add(&self.b).sqrt()
+        let xcube = self.field.mul(&self.field.mul(&x, &x), x);
+        let ax = self.field.mul(&self.a, x);
+        let ysquare = self.field.add(&self.field.add(&xcube, &ax), &self.b);
+        self.field.sqrt(&ysquare)
     }
 }

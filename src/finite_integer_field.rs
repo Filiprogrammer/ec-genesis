@@ -1,62 +1,70 @@
 use crate::field::{Field, FieldValue};
-use std::rc::Rc;
 
 #[derive(PartialEq, Eq)]
-pub struct IntegerFieldValue {
+pub struct IntegerField<const P: u64>;
+
+#[derive(PartialEq, Eq)]
+pub struct IntegerFieldValue<const P: u64> {
     value: u64,
-    field: Rc<IntegerField>,
 }
 
-#[derive(PartialEq, Eq)]
-pub struct IntegerField {
-    p: u64,
-}
+#[derive(Debug)]
+pub struct NonPrimeModulusError;
 
-impl IntegerFieldValue {
-    pub fn new(value: u64, field: Rc<IntegerField>) -> Self {
-        Self {
-            value: value.rem_euclid(field.p),
-            field,
-        }
+impl std::fmt::Display for NonPrimeModulusError {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "Invalid parameter p: not a prime number")
     }
 }
 
-impl FieldValue for IntegerFieldValue {
-    fn add(&self, other: &Self) -> Self {
-        Self {
-            value: (self.value + other.value).rem_euclid(self.field.p),
-            field: Rc::new(IntegerField { p: self.field.p }),
+impl<const P: u64> IntegerField<P> {
+    pub fn new() -> Result<Self, NonPrimeModulusError> {
+        if !fermat_primality_test(P) {
+            return Err(NonPrimeModulusError);
+        }
+
+        Ok(Self)
+    }
+}
+
+impl<const P: u64> Field for IntegerField<P> {
+    type Value = IntegerFieldValue<P>;
+
+    fn identity_element(&self) -> Self::Value {
+        Self::Value { value: 0 }
+    }
+
+    fn add(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
+        Self::Value {
+            value: (lhs.value + rhs.value).rem_euclid(P),
         }
     }
 
-    fn sub(&self, rhs: &Self) -> Self {
-        Self {
-            value: (self.value + self.field.p - rhs.value).rem_euclid(self.field.p),
-            field: Rc::new(IntegerField { p: self.field.p }),
+    fn sub(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
+        Self::Value {
+            value: (lhs.value + P - rhs.value).rem_euclid(P),
         }
     }
 
-    fn mul(&self, other: &Self) -> Self {
-        Self {
-            value: (self.value * other.value).rem_euclid(self.field.p),
-            field: Rc::new(IntegerField { p: self.field.p }),
+    fn mul(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
+        Self::Value {
+            value: (lhs.value * rhs.value).rem_euclid(P),
         }
     }
 
-    fn mul_factor(&self, factor: u64) -> Self {
-        Self {
-            value: (factor * self.value).rem_euclid(self.field.p),
-            field: Rc::new(IntegerField { p: self.field.p }),
+    fn mul_factor(&self, factor: u64, n: &Self::Value) -> Self::Value {
+        Self::Value {
+            value: (factor * n.value).rem_euclid(P),
         }
     }
 
-    fn multiplicative_inverse(&self) -> Option<Self> {
-        if self.value == 0 {
+    fn multiplicative_inverse(&self, n: &Self::Value) -> Option<Self::Value> {
+        if n.value == 0 {
             return None;
         }
 
-        let mut a = self.field.p;
-        let mut b = self.value;
+        let mut a = P;
+        let mut b = n.value;
         let mut quotient = a / b;
         let mut remainder = a - quotient * b;
         let mut s1: i64 = 0;
@@ -80,52 +88,55 @@ impl FieldValue for IntegerFieldValue {
         }
 
         if b != 1 {
-            panic!("gcd({}, {}) must be 1 since p has to be prime. But the gcd is not 1, thus p is not prime", self.value, self.field.p);
+            panic!("gcd({}, {}) must be 1 since p has to be prime. But the gcd is not 1, thus p is not prime", n.value, P);
         }
 
-        Some(Self::new(
-            s2.rem_euclid(self.field.p.try_into().unwrap())
-                .try_into()
-                .unwrap(),
-            Rc::clone(&self.field),
+        Some(Self::Value {
+            value: s2.rem_euclid(P as i64) as u64,
+        })
+    }
+
+    fn div(&self, lhs: &Self::Value, rhs: &Self::Value) -> Option<Self::Value> {
+        if rhs.is_identity_element() {
+            return None;
+        }
+
+        Some(self.mul(
+            &lhs,
+            &self.multiplicative_inverse(&rhs).expect("rhs must not be zero"),
         ))
     }
 
-    fn div(&self, rhs: &Self) -> Option<Self> {
-        if rhs.is_identity_element() {
-            None
-        } else {
-            Some(
-                self.mul(
-                    &rhs.multiplicative_inverse()
-                        .expect("value must not be zero"),
-                ),
-            )
-        }
-    }
-
-    fn sqrt(&self) -> Option<(Self, Self)> {
-        if (((self.field.p + 1) / 2) % 2) != 0 {
+    fn sqrt(&self, n: &Self::Value) -> Option<(Self::Value, Self::Value)> {
+        if (((P + 1) / 2) % 2) != 0 {
             todo!();
         }
 
-        let positive_root = self
+        let positive_root = n
             .value
-            .pow((self.field.p as u32 + 1) / 4)
-            .rem_euclid(self.field.p);
+            .pow((P as u32 + 1) / 4)
+            .rem_euclid(P);
 
         Some((
-            Self {
+            Self::Value {
                 value: positive_root,
-                field: Rc::new(IntegerField { p: self.field.p }),
             },
-            Self {
-                value: self.field.p - positive_root,
-                field: Rc::new(IntegerField { p: self.field.p }),
+            Self::Value {
+                value: P - positive_root,
             },
         ))
     }
+}
 
+impl<const P: u64> IntegerFieldValue<P> {
+    pub fn new(value: u64) -> Self {
+        Self {
+            value: value.rem_euclid(P),
+        }
+    }
+}
+
+impl<const P: u64> FieldValue<IntegerField<P>> for IntegerFieldValue<P> {
     fn is_identity_element(&self) -> bool {
         self.value == 0
     }
@@ -135,21 +146,11 @@ impl FieldValue for IntegerFieldValue {
     }
 }
 
-impl Clone for IntegerFieldValue {
+impl<const P: u64> Clone for IntegerFieldValue<P> {
     fn clone(&self) -> Self {
         Self {
             value: self.value,
-            field: Rc::clone(&self.field),
         }
-    }
-}
-
-#[derive(Debug)]
-pub struct NonPrimeModulusError;
-
-impl std::fmt::Display for NonPrimeModulusError {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(f, "Invalid parameter p: not a prime number")
     }
 }
 
@@ -188,23 +189,4 @@ fn fermat_primality_test(n: u64) -> bool {
     }
 
     true
-}
-
-impl IntegerField {
-    pub fn new(p: u64) -> Result<Self, NonPrimeModulusError> {
-        if !fermat_primality_test(p) {
-            return Err(NonPrimeModulusError);
-        }
-
-        Ok(Self { p })
-    }
-}
-
-impl Field<IntegerFieldValue> for IntegerField {
-    fn identity_element(&self) -> IntegerFieldValue {
-        IntegerFieldValue {
-            value: 0,
-            field: Rc::new(IntegerField { p: self.p }),
-        }
-    }
 }

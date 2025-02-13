@@ -1,11 +1,86 @@
 use crate::field::{Field, FieldValue};
 
+pub struct RealField;
+
 #[derive(PartialEq)]
 pub struct RealFieldValue {
     value: f64,
 }
 
-pub struct RealField;
+impl RealField {
+    pub fn new() -> Self {
+        Self
+    }
+}
+
+impl Field for RealField {
+    type Value = RealFieldValue;
+
+    fn identity_element(&self) -> Self::Value {
+        RealFieldValue { value: 0.0 }
+    }
+
+    fn add(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
+        Self::Value {
+            value: lhs.value + rhs.value,
+        }
+    }
+
+    fn sub(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
+        Self::Value {
+            value: lhs.value - rhs.value,
+        }
+    }
+
+    fn mul(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
+        Self::Value {
+            value: lhs.value * rhs.value,
+        }
+    }
+
+    fn mul_factor(&self, factor: u64, n: &Self::Value) -> Self::Value {
+        Self::Value {
+            value: factor as f64 * n.value,
+        }
+    }
+
+    fn multiplicative_inverse(&self, n: &Self::Value) -> Option<Self::Value> {
+        if n.value == 0.0 {
+            None
+        } else {
+            Some(Self::Value {
+                value: 1.0 / n.value,
+            })
+        }
+    }
+
+    fn div(&self, lhs: &Self::Value, rhs: &Self::Value) -> Option<Self::Value> {
+        if rhs.is_identity_element() {
+            None
+        } else {
+            Some(Self::Value {
+                value: lhs.value / rhs.value,
+            })
+        }
+    }
+
+    fn sqrt(&self, n: &Self::Value) -> Option<(Self::Value, Self::Value)> {
+        let positive_root = n.value.sqrt();
+
+        if positive_root.is_nan() {
+            None
+        } else {
+            Some((
+                Self::Value {
+                    value: positive_root,
+                },
+                Self::Value {
+                    value: -positive_root,
+                },
+            ))
+        }
+    }
+}
 
 impl RealFieldValue {
     pub fn new(value: f64) -> Self {
@@ -13,68 +88,7 @@ impl RealFieldValue {
     }
 }
 
-impl FieldValue for RealFieldValue {
-    fn add(&self, other: &Self) -> Self {
-        Self {
-            value: self.value + other.value,
-        }
-    }
-
-    fn sub(&self, rhs: &Self) -> Self {
-        Self {
-            value: self.value - rhs.value,
-        }
-    }
-
-    fn mul(&self, other: &Self) -> Self {
-        Self {
-            value: self.value * other.value,
-        }
-    }
-
-    fn mul_factor(&self, factor: u64) -> Self {
-        Self {
-            value: factor as f64 * self.value,
-        }
-    }
-
-    fn multiplicative_inverse(&self) -> Option<Self> {
-        if self.value == 0.0 {
-            None
-        } else {
-            Some(Self {
-                value: 1.0 / self.value,
-            })
-        }
-    }
-
-    fn div(&self, rhs: &Self) -> Option<Self> {
-        if rhs.is_identity_element() {
-            None
-        } else {
-            Some(Self {
-                value: self.value / rhs.value,
-            })
-        }
-    }
-
-    fn sqrt(&self) -> Option<(Self, Self)> {
-        let positive_root = self.value.sqrt();
-
-        if positive_root.is_nan() {
-            None
-        } else {
-            Some((
-                Self {
-                    value: positive_root,
-                },
-                Self {
-                    value: -positive_root,
-                },
-            ))
-        }
-    }
-
+impl FieldValue<RealField> for RealFieldValue {
     fn is_identity_element(&self) -> bool {
         self.value == 0.0
     }
@@ -87,11 +101,5 @@ impl FieldValue for RealFieldValue {
 impl Clone for RealFieldValue {
     fn clone(&self) -> Self {
         Self { value: self.value }
-    }
-}
-
-impl Field<RealFieldValue> for RealField {
-    fn identity_element(&self) -> RealFieldValue {
-        RealFieldValue { value: 0.0 }
     }
 }
