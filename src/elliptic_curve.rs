@@ -2,7 +2,7 @@ use crate::field::{Field, FieldValue};
 use std::rc::Rc;
 
 pub struct EllipticCurve<F: Field> {
-    field: Rc<F>,
+    field: F,
     a: F::Value,
     b: F::Value,
 }
@@ -93,7 +93,7 @@ impl std::fmt::Display for InvalidEllipticCurveParams {
 }
 
 impl<F: Field> EllipticCurve<F> {
-    pub fn new(field: Rc<F>, a: F::Value, b: F::Value) -> Result<Self, InvalidEllipticCurveParams> {
+    pub fn new(field: F, a: F::Value, b: F::Value) -> Result<Self, InvalidEllipticCurveParams> {
         //if (4 * a * a * a + 27 * b * b) == 0 {
         let acube = field.mul(&field.mul(&a, &a), &a);
         let bsquare = field.mul(&b, &b);

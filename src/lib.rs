@@ -11,19 +11,19 @@ mod tests {
     use crate::real_field::{RealField, RealFieldValue};
     use std::rc::Rc;
 
-    //    #[test]
-    //    fn test_int_field_compilation_error() {
-    //        let int11_field = Rc::new(IntegerField::<11>::new().unwrap());
-    //        let int7_field = Rc::new(IntegerField::<7>::new().unwrap());
-    //        let a = IntegerFieldValue::new(3);
-    //        let b = IntegerFieldValue::new(1);
-    //        let ec11 = EllipticCurve::new(Rc::clone(&int11_field), a, b).unwrap();
-    //        let yval11 = ec11.get_y(&IntegerFieldValue::new(4)).unwrap().0;
-    //        int11_field.add(&yval11, &yval11); // compiles
-    //        //int7_field.add(&yval11, &yval11); // does not compile
-    //        //int11_field.add(&yval11, &IntegerFieldValue::<7>::new(2)); // does not compile
-    //        //int7_field.add(&yval11, &IntegerFieldValue::<7>::new(3)); // does not compile
-    //    }
+    //#[test]
+    //fn test_int_field_compilation_error() {
+    //    let int11_field = IntegerField::<11>::new().unwrap();
+    //    let int7_field = IntegerField::<7>::new().unwrap();
+    //    let a = IntegerFieldValue::new(3);
+    //    let b = IntegerFieldValue::new(1);
+    //    let ec11 = EllipticCurve::new(int11_field, a, b).unwrap();
+    //    let yval11 = ec11.get_y(&IntegerFieldValue::new(4)).unwrap().0;
+    //    int11_field.add(&yval11, &yval11); // compiles
+    //    //int7_field.add(&yval11, &yval11); // does not compile
+    //    //int11_field.add(&yval11, &IntegerFieldValue::<7>::new(2)); // does not compile
+    //    //int7_field.add(&yval11, &IntegerFieldValue::<7>::new(3)); // does not compile
+    //}
 
     fn real_field_ec_add(
         a: f64,
@@ -32,7 +32,7 @@ mod tests {
         q: (f64, f64),
         expected: Option<(f64, f64)>,
     ) {
-        let field = Rc::new(RealField);
+        let field = RealField::new();
         let a = RealFieldValue::new(a);
         let b = RealFieldValue::new(b);
         let ec = Rc::new(EllipticCurve::new(field, a, b).unwrap());
@@ -78,7 +78,7 @@ mod tests {
     }
 
     fn real_field_ec_mul(a: f64, b: f64, factor: u64, p: (f64, f64), expected: Option<(f64, f64)>) {
-        let field = Rc::new(RealField);
+        let field = RealField::new();
         let a = RealFieldValue::new(a);
         let b = RealFieldValue::new(b);
         let ec = Rc::new(EllipticCurve::new(field, a, b).unwrap());
@@ -118,10 +118,10 @@ mod tests {
         q: (u64, u64),
         expected: Option<(u64, u64)>,
     ) {
-        let field = Rc::new(IntegerField::<MODULUS>::new().unwrap());
+        let field = IntegerField::<MODULUS>::new().unwrap();
         let a = IntegerFieldValue::new(a);
         let b = IntegerFieldValue::new(b);
-        let ec = Rc::new(EllipticCurve::new(Rc::clone(&field), a, b).unwrap());
+        let ec = Rc::new(EllipticCurve::new(field, a, b).unwrap());
         let p = EllipticCurvePoint::new(
             Rc::clone(&ec),
             Some(Coordinates::new(IntegerFieldValue::new(p.0), IntegerFieldValue::new(p.1))),
@@ -157,10 +157,10 @@ mod tests {
         p: (u64, u64),
         expected: Option<(u64, u64)>,
     ) {
-        let field = Rc::new(IntegerField::<MODULUS>::new().unwrap());
+        let field = IntegerField::<MODULUS>::new().unwrap();
         let a = IntegerFieldValue::new(a);
         let b = IntegerFieldValue::new(b);
-        let ec = Rc::new(EllipticCurve::new(Rc::clone(&field), a, b).unwrap());
+        let ec = Rc::new(EllipticCurve::new(field, a, b).unwrap());
         let p = EllipticCurvePoint::new(
             Rc::clone(&ec),
             Some(Coordinates::new(IntegerFieldValue::new(p.0), IntegerFieldValue::new(p.1))),
@@ -195,7 +195,7 @@ mod tests {
     }
 
     fn real_field_ec_get_y(a: f64, b: f64, x: f64, expected_y: Option<(f64, f64)>) {
-        let field = Rc::new(RealField);
+        let field = RealField::new();
         let a = RealFieldValue::new(a);
         let b = RealFieldValue::new(b);
         let ec = Rc::new(EllipticCurve::new(field, a, b).unwrap());

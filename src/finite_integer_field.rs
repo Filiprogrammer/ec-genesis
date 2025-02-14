@@ -1,6 +1,7 @@
 use crate::field::{Field, FieldValue};
 
-pub struct IntegerField<const P: u64>;
+#[derive(Copy, Clone)]
+pub struct IntegerField<const P: u64>(());
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct IntegerFieldValue<const P: u64> {
@@ -22,7 +23,7 @@ impl<const P: u64> IntegerField<P> {
             return Err(NonPrimeModulusError);
         }
 
-        Ok(Self)
+        Ok(Self(()))
     }
 }
 

@@ -1,6 +1,7 @@
 use crate::field::{Field, FieldValue};
 
-pub struct RealField;
+#[derive(Copy, Clone)]
+pub struct RealField(());
 
 #[derive(Clone, Copy, PartialEq)]
 pub struct RealFieldValue {
@@ -9,7 +10,7 @@ pub struct RealFieldValue {
 
 impl RealField {
     pub fn new() -> Self {
-        Self
+        Self(())
     }
 }
 
