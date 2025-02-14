@@ -3,7 +3,7 @@ use crate::field::{Field, FieldValue};
 #[derive(PartialEq, Eq)]
 pub struct IntegerField<const P: u64>;
 
-#[derive(PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub struct IntegerFieldValue<const P: u64> {
     value: u64,
 }
@@ -144,12 +144,6 @@ impl<const P: u64> FieldValue<IntegerField<P>> for IntegerFieldValue<P> {
 
     fn equals(&self, other: &Self) -> bool {
         self.value == other.value
-    }
-}
-
-impl<const P: u64> Clone for IntegerFieldValue<P> {
-    fn clone(&self) -> Self {
-        Self { value: self.value }
     }
 }
 

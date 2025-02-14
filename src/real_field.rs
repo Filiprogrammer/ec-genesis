@@ -2,7 +2,7 @@ use crate::field::{Field, FieldValue};
 
 pub struct RealField;
 
-#[derive(PartialEq)]
+#[derive(Clone, Copy, PartialEq)]
 pub struct RealFieldValue {
     value: f64,
 }
@@ -101,11 +101,5 @@ impl FieldValue<RealField> for RealFieldValue {
 
     fn equals(&self, other: &Self) -> bool {
         self.value == other.value
-    }
-}
-
-impl Clone for RealFieldValue {
-    fn clone(&self) -> Self {
-        Self { value: self.value }
     }
 }
