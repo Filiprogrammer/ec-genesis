@@ -1,6 +1,6 @@
 use crate::field::{Field, FieldValue};
 
-#[derive(Copy, Clone)]
+#[derive(Clone, Copy)]
 pub struct IntegerField<const P: u64>(());
 
 #[derive(Clone, Copy, PartialEq, Eq)]

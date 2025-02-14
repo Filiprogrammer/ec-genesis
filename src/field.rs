@@ -1,5 +1,5 @@
 pub trait Field: Sized {
-    type Value: FieldValue<Self> + Clone;
+    type Value: FieldValue<Self> + Clone + Copy;
 
     fn identity_element(&self) -> Self::Value;
     fn add(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value;

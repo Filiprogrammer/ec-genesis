@@ -7,6 +7,7 @@ pub struct EllipticCurve<F: Field> {
     b: F::Value,
 }
 
+#[derive(Clone, Copy)]
 pub struct Coordinates<F: Field> {
     x: F::Value,
     y: F::Value,
@@ -17,12 +18,12 @@ impl<F: Field> Coordinates<F> {
         Self { x, y }
     }
 
-    pub fn x(&self) -> &F::Value {
-        &self.x
+    pub fn x(&self) -> F::Value {
+        self.x
     }
 
-    pub fn y(&self) -> &F::Value {
-        &self.y
+    pub fn y(&self) -> F::Value {
+        self.y
     }
 }
 
@@ -33,15 +34,6 @@ impl<F: Field> PartialEq for Coordinates<F> {
 }
 
 impl<F: Field> Eq for Coordinates<F> {}
-
-impl<F: Field> Clone for Coordinates<F> {
-    fn clone(&self) -> Self {
-        Self {
-            x: self.x.clone(),
-            y: self.y.clone(),
-        }
-    }
-}
 
 pub struct EllipticCurvePoint<F: Field> {
     curve: Rc<EllipticCurve<F>>,
@@ -74,11 +66,14 @@ impl<F: Field> PartialEq for EllipticCurvePoint<F> {
 
 impl<F: Field> Eq for EllipticCurvePoint<F> {}
 
-impl<F: Field> Clone for EllipticCurvePoint<F> {
+impl<F: Field> Clone for EllipticCurvePoint<F>
+where
+    Coordinates<F>: Clone + Copy,
+{
     fn clone(&self) -> Self {
         Self {
             curve: Rc::clone(&self.curve),
-            coords: self.coords.as_ref().cloned(),
+            coords: self.coords,
         }
     }
 }
@@ -92,7 +87,10 @@ impl std::fmt::Display for InvalidEllipticCurveParams {
     }
 }
 
-impl<F: Field> EllipticCurve<F> {
+impl<F: Field> EllipticCurve<F>
+where
+    EllipticCurvePoint<F>: Clone,
+{
     pub fn new(field: F, a: F::Value, b: F::Value) -> Result<Self, InvalidEllipticCurveParams> {
         //if (4 * a * a * a + 27 * b * b) == 0 {
         let acube = field.mul(&field.mul(&a, &a), &a);
