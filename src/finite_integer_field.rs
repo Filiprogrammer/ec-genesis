@@ -67,12 +67,9 @@ impl<const P: u64> Field for IntegerField<P> {
         let mut b = n.value;
         let mut quotient = a / b;
         let mut remainder = a - quotient * b;
-        let mut s1: i64 = 0;
-        let mut s2: i64 = 1;
-        let mut s3 = s1 - quotient as i64 * s2;
-        let mut t1: i64 = 1;
-        let mut t2: i64 = 0;
-        let mut t3 = t1 - quotient as i64 * t2;
+        let mut s1 = 0;
+        let mut s2 = 1;
+        let mut s3 = modular_subtraction(s1, quotient * s2, P);
 
         while remainder != 0 {
             a = b;
@@ -81,10 +78,7 @@ impl<const P: u64> Field for IntegerField<P> {
             remainder = a - quotient * b;
             s1 = s2;
             s2 = s3;
-            s3 = s1 - quotient as i64 * s2;
-            t1 = t2;
-            t2 = t3;
-            t3 = t1 - quotient as i64 * t2;
+            s3 = modular_subtraction(s1, modular_multiplication(quotient, s2, P), P);
         }
 
         if b != 1 {
@@ -92,7 +86,7 @@ impl<const P: u64> Field for IntegerField<P> {
         }
 
         Some(Self::Value {
-            value: s2.rem_euclid(P as i64) as u64,
+            value: s2.rem_euclid(P),
         })
     }
 
