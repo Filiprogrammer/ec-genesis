@@ -36,25 +36,25 @@ impl<const P: u64> Field for IntegerField<P> {
 
     fn add(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
         Self::Value {
-            value: (lhs.value + rhs.value).rem_euclid(P),
+            value: modular_addition(lhs.value, rhs.value, P),
         }
     }
 
     fn sub(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
         Self::Value {
-            value: (lhs.value + P - rhs.value).rem_euclid(P),
+            value: modular_subtraction(lhs.value, rhs.value, P),
         }
     }
 
     fn mul(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
         Self::Value {
-            value: (lhs.value * rhs.value).rem_euclid(P),
+            value: modular_multiplication(lhs.value, rhs.value, P),
         }
     }
 
     fn mul_factor(&self, factor: u64, n: &Self::Value) -> Self::Value {
         Self::Value {
-            value: (factor * n.value).rem_euclid(P),
+            value: modular_multiplication(factor, n.value, P),
         }
     }
 
@@ -147,18 +147,63 @@ impl<const P: u64> FieldValue<IntegerField<P>> for IntegerFieldValue<P> {
     }
 }
 
+/// Calculate a + b under modulus without an overflow
+fn modular_addition(a: u64, b: u64, modulus: u64) -> u64 {
+    let a = a % modulus;
+    let b = b % modulus;
+
+    // Overflow-safe alternative to if (a + b) >= modulus
+    if a >= (modulus - b) {
+        // a + b % modulus would overflow
+        a - (modulus - b)
+    } else {
+        // The numbers are small enough that this does not overflow
+        (a + b) % modulus
+    }
+}
+
+/// Calculate a - b under modulus without an overflow or underflow
+fn modular_subtraction(a: u64, b: u64, modulus: u64) -> u64 {
+    let a = a % modulus;
+    let b = b % modulus;
+
+    if a >= b {
+        // This will not underflow since b is not larger than a
+        a - b
+    } else {
+        // Overflow-safe alternative to a + modulus - b
+        modulus - (b - a)
+    }
+}
+
+fn modular_multiplication(a: u64, b: u64, modulus: u64) -> u64 {
+    let mut result = 0;
+    let mut a = a % modulus;
+    let mut b = b % modulus;
+
+    while b > 0 {
+        if (b & 1) == 1 {
+            result = modular_addition(result, a, modulus);
+        }
+
+        a = modular_addition(a, a, modulus);
+        b >>= 1;
+    }
+
+    result
+}
+
 fn modular_exponentiation(base: u64, exponent: u64, modulus: u64) -> u64 {
-    let mut result: u64 = 1;
-    let mut base: u128 = base.rem_euclid(modulus).into();
+    let mut result = 1;
     let exponent_msb = std::mem::size_of_val(&exponent) as u32 * 8 - exponent.leading_zeros();
 
-    for i in 1..exponent_msb {
+    for i in (0..exponent_msb).rev() {
         // Square
-        base = (base * base).rem_euclid(modulus.into());
+        result = modular_multiplication(result, result, modulus);
 
         if (exponent & (1 << i)) != 0 {
-            // and Multiply
-            result = (result as u128 * base).rem_euclid(modulus.into()) as u64;
+            // Multiply
+            result = modular_multiplication(result, base, modulus);
         }
     }
 

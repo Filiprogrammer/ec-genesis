@@ -150,6 +150,13 @@ mod tests {
         integer_field_ec_add::<11>(0, 7, (3, 1), (7, 3), Some((4, 4)));
     }
 
+    #[test]
+    fn test_integer_field_ec_add_bignum() {
+        integer_field_ec_add::<11927>(2, 3, (6385, 18), (23, 17), Some((5581, 5955)));
+        integer_field_ec_add::<65539>(2, 3, (7334, 23266), (36867, 59261), Some((47427, 8611)));
+        integer_field_ec_add::<65539>(486662, 1, (7148, 23365), (36866, 59303), Some((37671, 36711)));
+    }
+
     fn integer_field_ec_mul<const MODULUS: u64>(
         a: u64,
         b: u64,
