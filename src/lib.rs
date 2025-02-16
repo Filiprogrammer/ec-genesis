@@ -272,4 +272,36 @@ mod tests {
     fn test_real_field_ec_get_y() {
         real_field_ec_get_y(1.0, 7.0, 1.0, Some((3.0, -3.0)));
     }
+
+    fn integer_field_ec_get_y<const MODULUS: u64>(
+        a: u64,
+        b: u64,
+        x: u64,
+        expected_y: Option<(u64, u64)>,
+    ) {
+        let field = IntegerField::<MODULUS>::new().unwrap();
+        let a = IntegerFieldValue::new(a);
+        let b = IntegerFieldValue::new(b);
+        let ec = Rc::new(EllipticCurve::new(field, a, b).unwrap());
+        let y = ec.get_y(&IntegerFieldValue::new(x));
+
+        match expected_y {
+            Some(expected_y) => {
+                let y = y.unwrap();
+                assert!(y.0.equals(&IntegerFieldValue::new(expected_y.0)));
+                assert!(y.1.equals(&IntegerFieldValue::new(expected_y.1)));
+            }
+            None => assert!(y.is_none()),
+        };
+    }
+
+    #[test]
+    fn test_integer_field_ec_get_y() {
+        integer_field_ec_get_y::<18446744073709551427>(
+            486662,
+            1,
+            10606477980131936931,
+            Some((4713498379549080831, 13733245694160470596)),
+        );
+    }
 }
