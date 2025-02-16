@@ -110,7 +110,7 @@ impl<const P: u64> Field for IntegerField<P> {
             todo!();
         }
 
-        let positive_root = n.value.pow((P as u32 + 1) / 4).rem_euclid(P);
+        let positive_root = modular_exponentiation(n.value, (P + 1) / 4, P);
 
         Some((
             Self::Value {

@@ -248,6 +248,7 @@ mod tests {
     #[test]
     fn test_integer_field_non_prime_p() {
         assert!(IntegerField::<100>::new().is_err());
+        assert!(IntegerField::<12001664402606704623>::new().is_err())
     }
 
     fn real_field_ec_get_y(a: f64, b: f64, x: f64, expected_y: Option<(f64, f64)>) {
