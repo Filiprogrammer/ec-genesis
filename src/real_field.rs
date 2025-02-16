@@ -1,9 +1,9 @@
 use crate::field::{Field, FieldValue};
 
-#[derive(Copy, Clone)]
+#[derive(Clone, Copy)]
 pub struct RealField(());
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RealFieldValue {
     value: f64,
 }

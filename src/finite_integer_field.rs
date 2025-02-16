@@ -3,7 +3,7 @@ use crate::field::{Field, FieldValue};
 #[derive(Clone, Copy)]
 pub struct IntegerField<const P: u64>(());
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct IntegerFieldValue<const P: u64> {
     value: u64,
 }

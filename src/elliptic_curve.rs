@@ -7,7 +7,7 @@ pub struct EllipticCurve<F: Field> {
     b: F::Value,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub struct Coordinates<F: Field> {
     x: F::Value,
     y: F::Value,
@@ -18,12 +18,12 @@ impl<F: Field> Coordinates<F> {
         Self { x, y }
     }
 
-    pub fn x(&self) -> F::Value {
-        self.x
+    pub fn x(&self) -> &F::Value {
+        &self.x
     }
 
-    pub fn y(&self) -> F::Value {
-        self.y
+    pub fn y(&self) -> &F::Value {
+        &self.y
     }
 }
 
@@ -68,12 +68,12 @@ impl<F: Field> Eq for EllipticCurvePoint<F> {}
 
 impl<F: Field> Clone for EllipticCurvePoint<F>
 where
-    Coordinates<F>: Clone + Copy,
+    Coordinates<F>: Clone,
 {
     fn clone(&self) -> Self {
         Self {
             curve: Rc::clone(&self.curve),
-            coords: self.coords,
+            coords: self.coords.as_ref().cloned(),
         }
     }
 }
