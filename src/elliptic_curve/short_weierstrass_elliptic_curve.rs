@@ -8,22 +8,41 @@ pub struct ShortWeierstrassEllipticCurve<F: Field> {
 }
 
 #[derive(Debug)]
-pub struct InvalidEllipticCurveParams;
+pub enum ShortWeierstrassEllipticCurveConstructError {
+    DiscriminantWasZero,
+    InvalidFieldCharacteristic,
+}
 
-impl std::fmt::Display for InvalidEllipticCurveParams {
+impl std::fmt::Display for ShortWeierstrassEllipticCurveConstructError {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(f, "Invalid parameters a and b: 4a^3 + 27b^2 must not equal 0")
+        match self {
+            ShortWeierstrassEllipticCurveConstructError::DiscriminantWasZero => write!(
+                f,
+                "Invalid parameters a and b: The discriminant (4a^3 + 27b^2) must not equal 0"
+            ),
+            ShortWeierstrassEllipticCurveConstructError::InvalidFieldCharacteristic => {
+                write!(f, "The characteristic of the field must not be 2 or 3")
+            }
+        }
     }
 }
 
 impl<F: Field> ShortWeierstrassEllipticCurve<F> {
-    pub fn new(field: F, a: F::Value, b: F::Value) -> Result<Self, InvalidEllipticCurveParams> {
+    pub fn new(
+        field: F,
+        a: F::Value,
+        b: F::Value,
+    ) -> Result<Self, ShortWeierstrassEllipticCurveConstructError> {
+        if matches!(field.characteristic(), 2 | 3) {
+            return Err(ShortWeierstrassEllipticCurveConstructError::InvalidFieldCharacteristic);
+        }
+
         //if (4 * a * a * a + 27 * b * b) == 0 {
         let acube = field.mul(&field.mul(&a, &a), &a);
         let bsquare = field.mul(&b, &b);
         let discriminant = field.add(&field.mul_factor(4, &acube), &field.mul_factor(27, &bsquare));
         if discriminant.is_identity_element() {
-            return Err(InvalidEllipticCurveParams);
+            return Err(ShortWeierstrassEllipticCurveConstructError::DiscriminantWasZero);
         }
 
         let instance = Self { field, a, b };
