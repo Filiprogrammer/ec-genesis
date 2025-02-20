@@ -2,6 +2,7 @@ pub trait Field: Sized {
     type Value: FieldValue<Self> + Clone;
 
     fn identity_element(&self) -> Self::Value;
+    fn characteristic(&self) -> u64;
     fn add(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value;
     fn sub(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value;
     fn mul(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value;

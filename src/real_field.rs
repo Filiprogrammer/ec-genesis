@@ -27,6 +27,10 @@ impl Field for RealField {
         RealFieldValue { value: 0.0 }
     }
 
+    fn characteristic(&self) -> u64 {
+        0
+    }
+
     fn add(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
         Self::Value {
             value: lhs.value + rhs.value,

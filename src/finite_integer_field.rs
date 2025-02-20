@@ -34,6 +34,10 @@ impl<const P: u64> Field for IntegerField<P> {
         Self::Value { value: 0 }
     }
 
+    fn characteristic(&self) -> u64 {
+        P
+    }
+
     fn add(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
         Self::Value {
             value: modular_addition(lhs.value, rhs.value, P),
