@@ -146,6 +146,7 @@ impl<const P: u64> FieldValue<IntegerField<P>> for IntegerFieldValue<P> {
 }
 
 /// Calculate a + b under modulus without an overflow
+#[inline]
 fn modular_addition(a: u64, b: u64, modulus: u64) -> u64 {
     let a = a % modulus;
     let b = b % modulus;
@@ -161,6 +162,7 @@ fn modular_addition(a: u64, b: u64, modulus: u64) -> u64 {
 }
 
 /// Calculate a - b under modulus without an overflow or underflow
+#[inline]
 fn modular_subtraction(a: u64, b: u64, modulus: u64) -> u64 {
     let a = a % modulus;
     let b = b % modulus;
@@ -174,6 +176,7 @@ fn modular_subtraction(a: u64, b: u64, modulus: u64) -> u64 {
     }
 }
 
+#[inline]
 fn modular_multiplication(a: u64, b: u64, modulus: u64) -> u64 {
     let mut result = 0;
     let mut a = a % modulus;
