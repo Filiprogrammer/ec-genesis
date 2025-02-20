@@ -89,9 +89,7 @@ impl<const P: u64> Field for IntegerField<P> {
             panic!("gcd({}, {}) must be 1 since p has to be prime. But the gcd is not 1, thus p is not prime", n.value, P);
         }
 
-        Some(Self::Value {
-            value: s2.rem_euclid(P),
-        })
+        Some(Self::Value { value: s2 })
     }
 
     fn div(&self, lhs: &Self::Value, rhs: &Self::Value) -> Option<Self::Value> {
