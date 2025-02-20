@@ -95,10 +95,8 @@ where
         //if (4 * a * a * a + 27 * b * b) == 0 {
         let acube = field.mul(&field.mul(&a, &a), &a);
         let bsquare = field.mul(&b, &b);
-        if field
-            .add(&field.mul_factor(4, &acube), &field.mul_factor(27, &bsquare))
-            .is_identity_element()
-        {
+        let discriminant = field.add(&field.mul_factor(4, &acube), &field.mul_factor(27, &bsquare));
+        if discriminant.is_identity_element() {
             return Err(InvalidEllipticCurveParams);
         }
 
