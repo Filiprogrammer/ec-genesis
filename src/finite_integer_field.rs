@@ -56,9 +56,9 @@ impl<const P: u64> Field for IntegerField<P> {
         }
     }
 
-    fn mul_factor(&self, factor: u64, n: &Self::Value) -> Self::Value {
+    fn mul_factor(&self, factor: u32, n: &Self::Value) -> Self::Value {
         Self::Value {
-            value: modular_multiplication(factor, n.value, P),
+            value: modular_multiplication(factor.into(), n.value, P),
         }
     }
 

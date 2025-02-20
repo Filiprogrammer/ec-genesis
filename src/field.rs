@@ -6,7 +6,7 @@ pub trait Field: Sized {
     fn add(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value;
     fn sub(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value;
     fn mul(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value;
-    fn mul_factor(&self, factor: u64, n: &Self::Value) -> Self::Value;
+    fn mul_factor(&self, factor: u32, n: &Self::Value) -> Self::Value;
     fn multiplicative_inverse(&self, n: &Self::Value) -> Option<Self::Value>;
     fn div(&self, lhs: &Self::Value, rhs: &Self::Value) -> Option<Self::Value>;
     fn sqrt(&self, n: &Self::Value) -> Option<(Self::Value, Self::Value)>;

@@ -49,7 +49,7 @@ impl Field for RealField {
         }
     }
 
-    fn mul_factor(&self, factor: u64, n: &Self::Value) -> Self::Value {
+    fn mul_factor(&self, factor: u32, n: &Self::Value) -> Self::Value {
         Self::Value {
             value: factor as f64 * n.value,
         }
