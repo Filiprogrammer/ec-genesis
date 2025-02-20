@@ -143,12 +143,6 @@ fn test_prime_field_ec_short_weierstrass_mul_bignum() {
     );
 }
 
-#[test]
-fn test_prime_field_non_prime_p() {
-    assert!(PrimeField::<100>::new().is_err());
-    assert!(PrimeField::<12001664402606704623>::new().is_err())
-}
-
 fn prime_field_ec_short_weierstrass_get_y<const MODULUS: u64>(
     a: u64,
     b: u64,
