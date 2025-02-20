@@ -2,7 +2,7 @@
 extern crate test;
 
 use elliptic_curve_rs::elliptic_curve::{Coordinates, EllipticCurve, EllipticCurvePoint};
-use elliptic_curve_rs::prime_field::{PrimeField, PrimeFieldValue};
+use elliptic_curve_rs::field::prime_field::{PrimeField, PrimeFieldValue};
 use std::rc::Rc;
 use test::Bencher;
 

@@ -1,6 +1,6 @@
 use elliptic_curve_rs::elliptic_curve::{Coordinates, EllipticCurve, EllipticCurvePoint};
+use elliptic_curve_rs::field::real_field::{RealField, RealFieldValue};
 use elliptic_curve_rs::field::FieldValue;
-use elliptic_curve_rs::real_field::{RealField, RealFieldValue};
 use std::rc::Rc;
 
 fn real_field_ec_add(a: f64, b: f64, p: (f64, f64), q: (f64, f64), expected: Option<(f64, f64)>) {

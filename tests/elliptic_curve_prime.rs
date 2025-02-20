@@ -1,6 +1,6 @@
 use elliptic_curve_rs::elliptic_curve::{Coordinates, EllipticCurve, EllipticCurvePoint};
+use elliptic_curve_rs::field::prime_field::{PrimeField, PrimeFieldValue};
 use elliptic_curve_rs::field::FieldValue;
-use elliptic_curve_rs::prime_field::{PrimeField, PrimeFieldValue};
 use std::rc::Rc;
 
 fn prime_field_ec_add<const MODULUS: u64>(

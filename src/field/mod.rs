@@ -16,3 +16,6 @@ pub trait FieldValue<F: Field> {
     fn is_identity_element(&self) -> bool;
     fn equals(&self, other: &Self) -> bool;
 }
+
+pub mod prime_field;
+pub mod real_field;
