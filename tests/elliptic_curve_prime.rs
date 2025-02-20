@@ -1,7 +1,6 @@
 use elliptic_curve_rs::elliptic_curve::{Coordinates, EllipticCurve, EllipticCurvePoint};
 use elliptic_curve_rs::field::prime_field::{PrimeField, PrimeFieldValue};
 use elliptic_curve_rs::field::FieldValue;
-use std::rc::Rc;
 
 fn prime_field_ec_add<const MODULUS: u64>(
     a: u64,
@@ -13,15 +12,15 @@ fn prime_field_ec_add<const MODULUS: u64>(
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = PrimeFieldValue::new(a);
     let b = PrimeFieldValue::new(b);
-    let ec = Rc::new(EllipticCurve::new(field, a, b).unwrap());
-    let p = EllipticCurvePoint::new(
-        Rc::clone(&ec),
-        Some(Coordinates::new(PrimeFieldValue::new(p.0), PrimeFieldValue::new(p.1))),
-    );
-    let q = EllipticCurvePoint::new(
-        Rc::clone(&ec),
-        Some(Coordinates::new(PrimeFieldValue::new(q.0), PrimeFieldValue::new(q.1))),
-    );
+    let ec = EllipticCurve::new(field, a, b).unwrap();
+    let p = EllipticCurvePoint::new(Some(Coordinates::new(
+        PrimeFieldValue::new(p.0),
+        PrimeFieldValue::new(p.1),
+    )));
+    let q = EllipticCurvePoint::new(Some(Coordinates::new(
+        PrimeFieldValue::new(q.0),
+        PrimeFieldValue::new(q.1),
+    )));
     let r = ec.add(&p, &q);
 
     match expected {
@@ -80,11 +79,11 @@ fn prime_field_ec_mul<const MODULUS: u64>(
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = PrimeFieldValue::new(a);
     let b = PrimeFieldValue::new(b);
-    let ec = Rc::new(EllipticCurve::new(field, a, b).unwrap());
-    let p = EllipticCurvePoint::new(
-        Rc::clone(&ec),
-        Some(Coordinates::new(PrimeFieldValue::new(p.0), PrimeFieldValue::new(p.1))),
-    );
+    let ec = EllipticCurve::new(field, a, b).unwrap();
+    let p = EllipticCurvePoint::new(Some(Coordinates::new(
+        PrimeFieldValue::new(p.0),
+        PrimeFieldValue::new(p.1),
+    )));
     let r = ec.mul(factor, &p);
 
     match expected {
@@ -146,7 +145,7 @@ fn prime_field_ec_get_y<const MODULUS: u64>(
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = PrimeFieldValue::new(a);
     let b = PrimeFieldValue::new(b);
-    let ec = Rc::new(EllipticCurve::new(field, a, b).unwrap());
+    let ec = EllipticCurve::new(field, a, b).unwrap();
     let y = ec.get_y(&PrimeFieldValue::new(x));
 
     match expected_y {

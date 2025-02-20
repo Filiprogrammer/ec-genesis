@@ -1,5 +1,4 @@
 use crate::field::{Field, FieldValue};
-use std::rc::Rc;
 
 pub struct EllipticCurve<F: Field> {
     field: F,
@@ -36,13 +35,12 @@ impl<F: Field> PartialEq for Coordinates<F> {
 impl<F: Field> Eq for Coordinates<F> {}
 
 pub struct EllipticCurvePoint<F: Field> {
-    curve: Rc<EllipticCurve<F>>,
     coords: Option<Coordinates<F>>,
 }
 
 impl<F: Field> EllipticCurvePoint<F> {
-    pub fn new(curve: Rc<EllipticCurve<F>>, coords: Option<Coordinates<F>>) -> Self {
-        Self { curve, coords }
+    pub fn new(coords: Option<Coordinates<F>>) -> Self {
+        Self { coords }
     }
 
     pub fn is_point_at_infinity(&self) -> bool {
@@ -72,7 +70,6 @@ where
 {
     fn clone(&self) -> Self {
         Self {
-            curve: Rc::clone(&self.curve),
             coords: self.coords.as_ref().cloned(),
         }
     }
@@ -111,10 +108,7 @@ where
         q: &EllipticCurvePoint<F>,
     ) -> EllipticCurvePoint<F> {
         match (&p.coords, &q.coords) {
-            (None, None) => EllipticCurvePoint {
-                curve: Rc::clone(&p.curve),
-                coords: None,
-            },
+            (None, None) => EllipticCurvePoint { coords: None },
             (None, Some(_)) => q.clone(),
             (Some(_), None) => p.clone(),
             (Some(pc), Some(qc)) => {
@@ -140,14 +134,10 @@ where
                             .sub(&self.field.mul(&s, &self.field.sub(&pc.x, &x)), &pc.y);
 
                         EllipticCurvePoint {
-                            curve: Rc::clone(&p.curve),
                             coords: Some(Coordinates { x, y }),
                         }
                     }
-                    None => EllipticCurvePoint {
-                        curve: Rc::clone(&p.curve),
-                        coords: None,
-                    },
+                    None => EllipticCurvePoint { coords: None },
                 }
             }
         }
@@ -155,7 +145,7 @@ where
 
     pub fn mul(&self, factor: u64, p: &EllipticCurvePoint<F>) -> EllipticCurvePoint<F> {
         let mut r = if factor % 2 == 0 {
-            EllipticCurvePoint::new(Rc::clone(&p.curve), None)
+            EllipticCurvePoint::new(None)
         } else {
             p.clone()
         };

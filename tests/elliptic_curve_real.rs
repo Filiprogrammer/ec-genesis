@@ -1,21 +1,20 @@
 use elliptic_curve_rs::elliptic_curve::{Coordinates, EllipticCurve, EllipticCurvePoint};
 use elliptic_curve_rs::field::real_field::{RealField, RealFieldValue};
 use elliptic_curve_rs::field::FieldValue;
-use std::rc::Rc;
 
 fn real_field_ec_add(a: f64, b: f64, p: (f64, f64), q: (f64, f64), expected: Option<(f64, f64)>) {
     let field = RealField::new();
     let a = RealFieldValue::new(a);
     let b = RealFieldValue::new(b);
-    let ec = Rc::new(EllipticCurve::new(field, a, b).unwrap());
-    let p = EllipticCurvePoint::new(
-        Rc::clone(&ec),
-        Some(Coordinates::new(RealFieldValue::new(p.0), RealFieldValue::new(p.1))),
-    );
-    let q = EllipticCurvePoint::new(
-        Rc::clone(&ec),
-        Some(Coordinates::new(RealFieldValue::new(q.0), RealFieldValue::new(q.1))),
-    );
+    let ec = EllipticCurve::new(field, a, b).unwrap();
+    let p = EllipticCurvePoint::new(Some(Coordinates::new(
+        RealFieldValue::new(p.0),
+        RealFieldValue::new(p.1),
+    )));
+    let q = EllipticCurvePoint::new(Some(Coordinates::new(
+        RealFieldValue::new(q.0),
+        RealFieldValue::new(q.1),
+    )));
     let r = ec.add(&p, &q);
 
     match expected {
@@ -53,11 +52,11 @@ fn real_field_ec_mul(a: f64, b: f64, factor: u64, p: (f64, f64), expected: Optio
     let field = RealField::new();
     let a = RealFieldValue::new(a);
     let b = RealFieldValue::new(b);
-    let ec = Rc::new(EllipticCurve::new(field, a, b).unwrap());
-    let p = EllipticCurvePoint::new(
-        Rc::clone(&ec),
-        Some(Coordinates::new(RealFieldValue::new(p.0), RealFieldValue::new(p.1))),
-    );
+    let ec = EllipticCurve::new(field, a, b).unwrap();
+    let p = EllipticCurvePoint::new(Some(Coordinates::new(
+        RealFieldValue::new(p.0),
+        RealFieldValue::new(p.1),
+    )));
     let r = ec.mul(factor, &p);
 
     match expected {
@@ -87,7 +86,7 @@ fn real_field_ec_get_y(a: f64, b: f64, x: f64, expected_y: Option<(f64, f64)>) {
     let field = RealField::new();
     let a = RealFieldValue::new(a);
     let b = RealFieldValue::new(b);
-    let ec = Rc::new(EllipticCurve::new(field, a, b).unwrap());
+    let ec = EllipticCurve::new(field, a, b).unwrap();
     let y = ec.get_y(&RealFieldValue::new(x));
 
     match expected_y {
