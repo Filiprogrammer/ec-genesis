@@ -1,10 +1,10 @@
 use crate::field::{Field, FieldValue};
 
 #[derive(Clone, Copy)]
-pub struct IntegerField<const P: u64>(());
+pub struct PrimeField<const P: u64>(());
 
 #[derive(Clone, PartialEq, Eq)]
-pub struct IntegerFieldValue<const P: u64> {
+pub struct PrimeFieldValue<const P: u64> {
     value: u64,
 }
 
@@ -17,7 +17,7 @@ impl std::fmt::Display for NonPrimeModulusError {
     }
 }
 
-impl<const P: u64> IntegerField<P> {
+impl<const P: u64> PrimeField<P> {
     pub fn new() -> Result<Self, NonPrimeModulusError> {
         if !fermat_primality_test(P) {
             return Err(NonPrimeModulusError);
@@ -27,8 +27,8 @@ impl<const P: u64> IntegerField<P> {
     }
 }
 
-impl<const P: u64> Field for IntegerField<P> {
-    type Value = IntegerFieldValue<P>;
+impl<const P: u64> Field for PrimeField<P> {
+    type Value = PrimeFieldValue<P>;
 
     fn identity_element(&self) -> Self::Value {
         Self::Value { value: 0 }
@@ -125,7 +125,7 @@ impl<const P: u64> Field for IntegerField<P> {
     }
 }
 
-impl<const P: u64> IntegerFieldValue<P> {
+impl<const P: u64> PrimeFieldValue<P> {
     pub fn new(value: u64) -> Self {
         Self {
             value: value.rem_euclid(P),
@@ -133,7 +133,7 @@ impl<const P: u64> IntegerFieldValue<P> {
     }
 }
 
-impl<const P: u64> FieldValue<IntegerField<P>> for IntegerFieldValue<P> {
+impl<const P: u64> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
     fn is_identity_element(&self) -> bool {
         self.value == 0
     }
