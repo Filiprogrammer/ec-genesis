@@ -1,3 +1,5 @@
+use super::montgomery_elliptic_curve::MontgomeryEllipticCurve;
+use super::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
 use super::{Coordinates, EllipticCurve, EllipticCurvePoint};
 use crate::field::{Field, FieldValue};
 
@@ -9,19 +11,19 @@ pub struct ShortWeierstrassEllipticCurve<F: Field> {
 
 #[derive(Debug)]
 pub enum ShortWeierstrassEllipticCurveConstructError {
-    DiscriminantWasZero,
+    SingularCurve,
     InvalidFieldCharacteristic,
 }
 
 impl std::fmt::Display for ShortWeierstrassEllipticCurveConstructError {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            ShortWeierstrassEllipticCurveConstructError::DiscriminantWasZero => write!(
+            ShortWeierstrassEllipticCurveConstructError::SingularCurve => write!(
                 f,
-                "Invalid parameters a and b: The discriminant (4a^3 + 27b^2) must not equal 0"
+                "Curve is singular: Invalid parameters a and b: The discriminant -16(4a^3 + 27b^2) must not equal 0"
             ),
             ShortWeierstrassEllipticCurveConstructError::InvalidFieldCharacteristic => {
-                write!(f, "The characteristic of the field must not be 2 or 3")
+                write!(f, "The General Weierstrass Form cannot be transformed to the Short Weierstrass Form on a field of characteristic 2 or 3")
             }
         }
     }
@@ -34,20 +36,40 @@ impl<F: Field> ShortWeierstrassEllipticCurve<F> {
         b: F::Value,
     ) -> Result<Self, ShortWeierstrassEllipticCurveConstructError> {
         if matches!(field.characteristic(), 2 | 3) {
+            // Transforming the General Weierstrass Form to the Short Weierstrass Form involves division by 2 and 3.
+            // Thus the characteristic of the field must not be divisible by 2 or 3, since that would lead to division by zero.
+            // Since the characteristic of a finite field is always prime, the only characteristics divisible by 2 or 3 are 2 or 3 themselves.
             return Err(ShortWeierstrassEllipticCurveConstructError::InvalidFieldCharacteristic);
         }
 
         //if (4 * a * a * a + 27 * b * b) == 0 {
         let acube = field.mul(&field.mul(&a, &a), &a);
         let bsquare = field.mul(&b, &b);
-        let discriminant = field.add(&field.mul_factor(4, &acube), &field.mul_factor(27, &bsquare));
-        if discriminant.is_identity_element() {
-            return Err(ShortWeierstrassEllipticCurveConstructError::DiscriminantWasZero);
+        let discriminant_div_neg16 =
+            field.add(&field.mul_factor(4, &acube), &field.mul_factor(27, &bsquare));
+        if discriminant_div_neg16.is_identity_element() {
+            return Err(ShortWeierstrassEllipticCurveConstructError::SingularCurve);
         }
 
         let instance = Self { field, a, b };
 
         Ok(instance)
+    }
+}
+
+impl<F: Field> TryFrom<WeierstrassEllipticCurve<F>> for ShortWeierstrassEllipticCurve<F> {
+    type Error = &'static str;
+
+    fn try_from(weierstrass_curve: WeierstrassEllipticCurve<F>) -> Result<Self, Self::Error> {
+        todo!();
+    }
+}
+
+impl<F: Field> TryFrom<MontgomeryEllipticCurve<F>> for ShortWeierstrassEllipticCurve<F> {
+    type Error = &'static str;
+
+    fn try_from(montgomery_curve: MontgomeryEllipticCurve<F>) -> Result<Self, Self::Error> {
+        todo!();
     }
 }
 
@@ -66,7 +88,7 @@ where
                         &self
                             .field
                             .add(&self.field.mul(&self.field.mul_factor(3, &pc.x), &pc.x), &self.a),
-                        &self.field.mul_factor(2, &pc.y),
+                        &self.field.mul_factor(2, &pc.y), // TODO: What if pc.y is 0? Then this would divide by zero, right? Should we return the point at infinity in such a case?
                     )
                 } else {
                     self.field

@@ -1,0 +1,55 @@
+use super::montgomery_elliptic_curve::MontgomeryEllipticCurve;
+use super::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
+use super::{EllipticCurve, EllipticCurvePoint};
+use crate::field::Field;
+
+pub struct WeierstrassEllipticCurve<F: Field> {
+    field: F,
+    a: F::Value,
+    b: F::Value,
+    c: F::Value,
+    d: F::Value,
+    e: F::Value,
+}
+
+impl<F: Field> WeierstrassEllipticCurve<F> {
+    pub fn new(field: F, a: F::Value, b: F::Value, c: F::Value, d: F::Value, e: F::Value) -> Self {
+        Self {
+            field,
+            a,
+            b,
+            c,
+            d,
+            e,
+        }
+    }
+}
+
+impl<F: Field> From<ShortWeierstrassEllipticCurve<F>> for WeierstrassEllipticCurve<F> {
+    fn from(short_weierstrass_curve: ShortWeierstrassEllipticCurve<F>) -> Self {
+        todo!();
+    }
+}
+
+impl<F: Field> From<MontgomeryEllipticCurve<F>> for WeierstrassEllipticCurve<F> {
+    fn from(montgomery_curve: MontgomeryEllipticCurve<F>) -> Self {
+        todo!();
+    }
+}
+
+impl<F: Field> EllipticCurve<F> for WeierstrassEllipticCurve<F>
+where
+    EllipticCurvePoint<F>: Clone,
+{
+    fn add(&self, p: &EllipticCurvePoint<F>, q: &EllipticCurvePoint<F>) -> EllipticCurvePoint<F> {
+        todo!();
+    }
+
+    fn mul(&self, factor: u64, p: &EllipticCurvePoint<F>) -> EllipticCurvePoint<F> {
+        todo!();
+    }
+
+    fn get_y(&self, x: &F::Value) -> Option<(F::Value, F::Value)> {
+        todo!();
+    }
+}

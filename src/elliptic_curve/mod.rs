@@ -75,4 +75,6 @@ where
     }
 }
 
+pub mod montgomery_elliptic_curve;
 pub mod short_weierstrass_elliptic_curve;
+pub mod weierstrass_elliptic_curve;
