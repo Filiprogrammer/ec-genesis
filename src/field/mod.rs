@@ -1,5 +1,5 @@
 pub trait Field: Sized {
-    type Value: FieldValue<Self> + Clone;
+    type Value: FieldValue<Self> + Clone + From<u32>;
 
     fn identity_element(&self) -> Self::Value;
     fn characteristic(&self) -> u64;

@@ -8,6 +8,15 @@ pub struct PrimeFieldValue<const P: u64> {
     value: u64,
 }
 
+impl<const P: u64> From<u32> for PrimeFieldValue<P> {
+    fn from(number: u32) -> Self {
+        let mut number = number.into();
+        number %= P;
+
+        Self { value: number }
+    }
+}
+
 #[derive(Debug)]
 pub struct NonPrimeModulusError;
 

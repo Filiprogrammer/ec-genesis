@@ -8,6 +8,14 @@ pub struct RealFieldValue {
     value: f64,
 }
 
+impl From<u32> for RealFieldValue {
+    fn from(number: u32) -> Self {
+        Self {
+            value: number.into(),
+        }
+    }
+}
+
 impl RealField {
     pub fn new() -> Self {
         Self(())
