@@ -1,7 +1,6 @@
 use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use elliptic_curve_rs::elliptic_curve::{Coordinates, EllipticCurve, EllipticCurvePoint};
 use elliptic_curve_rs::field::prime_field::{PrimeField, PrimeFieldValue};
-use elliptic_curve_rs::field::FieldValue;
 
 fn prime_field_ec_short_weierstrass_add<const MODULUS: u64>(
     a: u64,
@@ -28,8 +27,8 @@ fn prime_field_ec_short_weierstrass_add<const MODULUS: u64>(
         Some(expected) => {
             assert_eq!(r.is_point_at_infinity(), false);
             let coords = r.coords().unwrap();
-            assert!(coords.x().equals(&PrimeFieldValue::new(expected.0)));
-            assert!(coords.y().equals(&PrimeFieldValue::new(expected.1)));
+            assert!(coords.x() == &PrimeFieldValue::new(expected.0));
+            assert!(coords.y() == &PrimeFieldValue::new(expected.1));
         }
         None => assert_eq!(r.is_point_at_infinity(), true),
     };
@@ -103,8 +102,8 @@ fn prime_field_ec_short_weierstrass_mul<const MODULUS: u64>(
         Some(expected) => {
             assert_eq!(r.is_point_at_infinity(), false);
             let coords = r.coords().unwrap();
-            assert!(coords.x().equals(&PrimeFieldValue::new(expected.0)));
-            assert!(coords.y().equals(&PrimeFieldValue::new(expected.1)));
+            assert!(coords.x() == &PrimeFieldValue::new(expected.0));
+            assert!(coords.y() == &PrimeFieldValue::new(expected.1));
         }
         None => assert_eq!(r.is_point_at_infinity(), true),
     };
@@ -158,8 +157,8 @@ fn prime_field_ec_short_weierstrass_get_y<const MODULUS: u64>(
     match expected_y {
         Some(expected_y) => {
             let y = y.unwrap();
-            assert!(y.0.equals(&PrimeFieldValue::new(expected_y.0)));
-            assert!(y.1.equals(&PrimeFieldValue::new(expected_y.1)));
+            assert!(y.0 == PrimeFieldValue::new(expected_y.0));
+            assert!(y.1 == PrimeFieldValue::new(expected_y.1));
         }
         None => assert!(y.is_none()),
     };

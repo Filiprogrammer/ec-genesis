@@ -1,4 +1,4 @@
-use crate::field::{Field, FieldValue};
+use crate::field::Field;
 
 pub trait EllipticCurve<F: Field> {
     fn add(&self, p: &EllipticCurvePoint<F>, q: &EllipticCurvePoint<F>) -> EllipticCurvePoint<F>;
@@ -28,7 +28,7 @@ impl<F: Field> Coordinates<F> {
 
 impl<F: Field> PartialEq for Coordinates<F> {
     fn eq(&self, other: &Self) -> bool {
-        (self.x.equals(&other.x)) && (self.y.equals(&other.y))
+        self.x == other.x && self.y == other.y
     }
 }
 

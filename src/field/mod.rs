@@ -1,5 +1,5 @@
 pub trait Field: Sized {
-    type Value: FieldValue<Self> + Clone + From<u32>;
+    type Value: FieldValue<Self> + Clone + From<u32> + PartialEq;
 
     fn identity_element(&self) -> Self::Value;
     fn characteristic(&self) -> u64;
@@ -14,7 +14,6 @@ pub trait Field: Sized {
 
 pub trait FieldValue<F: Field> {
     fn is_identity_element(&self) -> bool;
-    fn equals(&self, other: &Self) -> bool;
 }
 
 pub mod prime_field;

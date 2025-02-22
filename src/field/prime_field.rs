@@ -146,10 +146,6 @@ impl<const P: u64> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
     fn is_identity_element(&self) -> bool {
         self.value == 0
     }
-
-    fn equals(&self, other: &Self) -> bool {
-        self.value == other.value
-    }
 }
 
 /// Calculate a + b under modulus without an overflow

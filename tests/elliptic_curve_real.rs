@@ -1,7 +1,6 @@
 use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use elliptic_curve_rs::elliptic_curve::{Coordinates, EllipticCurve, EllipticCurvePoint};
 use elliptic_curve_rs::field::real_field::{RealField, RealFieldValue};
-use elliptic_curve_rs::field::FieldValue;
 
 fn real_field_ec_short_weierstrass_add(
     a: f64,
@@ -28,8 +27,8 @@ fn real_field_ec_short_weierstrass_add(
         Some(expected) => {
             assert_eq!(r.is_point_at_infinity(), false);
             let coords = r.coords().unwrap();
-            assert!(coords.x().equals(&RealFieldValue::new(expected.0)));
-            assert!(coords.y().equals(&RealFieldValue::new(expected.1)));
+            assert!(coords.x() == &RealFieldValue::new(expected.0));
+            assert!(coords.y() == &RealFieldValue::new(expected.1));
         }
         None => assert_eq!(r.is_point_at_infinity(), true),
     };
@@ -76,8 +75,8 @@ fn real_field_ec_short_weierstrass_mul(
         Some(expected) => {
             assert_eq!(r.is_point_at_infinity(), false);
             let coords = r.coords().unwrap();
-            assert!(coords.x().equals(&RealFieldValue::new(expected.0)));
-            assert!(coords.y().equals(&RealFieldValue::new(expected.1)));
+            assert!(coords.x() == &RealFieldValue::new(expected.0));
+            assert!(coords.y() == &RealFieldValue::new(expected.1));
         }
         None => assert_eq!(r.is_point_at_infinity(), true),
     };
@@ -105,8 +104,8 @@ fn real_field_ec_short_weierstrass_get_y(a: f64, b: f64, x: f64, expected_y: Opt
     match expected_y {
         Some(expected_y) => {
             let y = y.unwrap();
-            assert!(y.0.equals(&RealFieldValue::new(expected_y.0)));
-            assert!(y.1.equals(&RealFieldValue::new(expected_y.1)));
+            assert!(y.0 == RealFieldValue::new(expected_y.0));
+            assert!(y.1 == RealFieldValue::new(expected_y.1));
         }
         None => assert!(y.is_none()),
     };

@@ -111,8 +111,4 @@ impl FieldValue<RealField> for RealFieldValue {
     fn is_identity_element(&self) -> bool {
         self.value == 0.0
     }
-
-    fn equals(&self, other: &Self) -> bool {
-        self.value == other.value
-    }
 }

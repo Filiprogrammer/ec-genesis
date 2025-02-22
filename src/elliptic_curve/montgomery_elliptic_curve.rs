@@ -48,7 +48,7 @@ impl<F: Field> MontgomeryEllipticCurve<F> {
             todo!();
         }
 
-        if b.is_identity_element() || field.mul(&a, &a).equals(&F::Value::from(4)) {
+        if b.is_identity_element() || field.mul(&a, &a) == F::Value::from(4) {
             return Err(MontgomeryEllipticCurveConstructError::SingularCurve);
         }
 
