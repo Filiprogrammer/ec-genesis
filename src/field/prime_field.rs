@@ -64,7 +64,7 @@ impl<const P: u64> Field for PrimeField<P> {
 
     fn mul_factor(&self, factor: u32, n: &Self::Value) -> Self::Value {
         Self::Value {
-            value: modular_multiplication(factor.into(), n.value, P),
+            value: modular_multiplication(factor as u64 % P, n.value, P),
         }
     }
 
@@ -138,11 +138,9 @@ impl<const P: u64> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
 }
 
 /// Calculate a + b under modulus without an overflow
+/// This function assumes that a and b are within the bounds of modulus
 #[inline]
 fn modular_addition(a: u64, b: u64, modulus: u64) -> u64 {
-    let a = a % modulus;
-    let b = b % modulus;
-
     // Overflow-safe alternative to if (a + b) >= modulus
     if a >= (modulus - b) {
         // a + b % modulus would overflow
@@ -154,11 +152,9 @@ fn modular_addition(a: u64, b: u64, modulus: u64) -> u64 {
 }
 
 /// Calculate a - b under modulus without an overflow or underflow
+/// This function assumes that a and b are within the bounds of modulus
 #[inline]
 fn modular_subtraction(a: u64, b: u64, modulus: u64) -> u64 {
-    let a = a % modulus;
-    let b = b % modulus;
-
     if a >= b {
         // This will not underflow since b is not larger than a
         a - b
@@ -168,11 +164,12 @@ fn modular_subtraction(a: u64, b: u64, modulus: u64) -> u64 {
     }
 }
 
+/// This function assumes that a and b are within the bounds of modulus
 #[inline]
 fn modular_multiplication(a: u64, b: u64, modulus: u64) -> u64 {
     let mut result = 0;
-    let mut a = a % modulus;
-    let mut b = b % modulus;
+    let mut a = a;
+    let mut b = b; // <----- WHHHAAAAAAATTT?!
 
     while b > 0 {
         if (b & 1) == 1 {
