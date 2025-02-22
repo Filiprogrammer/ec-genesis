@@ -35,29 +35,22 @@ impl<F: Field> PartialEq for Coordinates<F> {
 impl<F: Field> Eq for Coordinates<F> {}
 
 #[derive(Clone)]
-pub struct EllipticCurvePoint<F: Field> {
-    coords: Option<Coordinates<F>>,
+pub enum EllipticCurvePoint<F: Field> {
+    PointAtInfinity,
+    Finite(Coordinates<F>),
 }
 
 impl<F: Field> EllipticCurvePoint<F> {
-    pub fn new(coords: Option<Coordinates<F>>) -> Self {
-        Self { coords }
-    }
-
     pub fn is_point_at_infinity(&self) -> bool {
-        self.coords.is_none()
-    }
-
-    pub fn coords(&self) -> Option<&Coordinates<F>> {
-        self.coords.as_ref()
+        matches!(self, Self::PointAtInfinity)
     }
 }
 
 impl<F: Field> PartialEq for EllipticCurvePoint<F> {
     fn eq(&self, other: &Self) -> bool {
-        match (self.coords.as_ref(), other.coords.as_ref()) {
-            (None, None) => true,
-            (Some(a), Some(b)) => a == b,
+        match (self, other) {
+            (Self::PointAtInfinity, Self::PointAtInfinity) => true,
+            (Self::Finite(a), Self::Finite(b)) => a == b,
             _ => false,
         }
     }

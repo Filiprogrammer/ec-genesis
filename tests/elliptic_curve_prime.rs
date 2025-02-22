@@ -13,22 +13,25 @@ fn prime_field_ec_short_weierstrass_add<const MODULUS: u64>(
     let a = PrimeFieldValue::from(a);
     let b = PrimeFieldValue::from(b);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
-    let p = EllipticCurvePoint::new(Some(Coordinates::new(
+    let p = EllipticCurvePoint::Finite(Coordinates::new(
         PrimeFieldValue::from(p.0),
         PrimeFieldValue::from(p.1),
-    )));
-    let q = EllipticCurvePoint::new(Some(Coordinates::new(
+    ));
+    let q = EllipticCurvePoint::Finite(Coordinates::new(
         PrimeFieldValue::from(q.0),
         PrimeFieldValue::from(q.1),
-    )));
+    ));
     let r = ec.add(&p, &q);
 
     match expected {
         Some(expected) => {
             assert_eq!(r.is_point_at_infinity(), false);
-            let coords = r.coords().unwrap();
-            assert!(coords.x() == &PrimeFieldValue::from(expected.0));
-            assert!(coords.y() == &PrimeFieldValue::from(expected.1));
+            if let EllipticCurvePoint::Finite(coords) = r {
+                assert!(coords.x() == &PrimeFieldValue::from(expected.0));
+                assert!(coords.y() == &PrimeFieldValue::from(expected.1));
+            } else {
+                panic!("Unexpected point at infinity");
+            }
         }
         None => assert_eq!(r.is_point_at_infinity(), true),
     };
@@ -92,18 +95,21 @@ fn prime_field_ec_short_weierstrass_mul<const MODULUS: u64>(
     let a = PrimeFieldValue::from(a);
     let b = PrimeFieldValue::from(b);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
-    let p = EllipticCurvePoint::new(Some(Coordinates::new(
+    let p = EllipticCurvePoint::Finite(Coordinates::new(
         PrimeFieldValue::from(p.0),
         PrimeFieldValue::from(p.1),
-    )));
+    ));
     let r = ec.mul(factor, &p);
 
     match expected {
         Some(expected) => {
             assert_eq!(r.is_point_at_infinity(), false);
-            let coords = r.coords().unwrap();
-            assert!(coords.x() == &PrimeFieldValue::from(expected.0));
-            assert!(coords.y() == &PrimeFieldValue::from(expected.1));
+            if let EllipticCurvePoint::Finite(coords) = r {
+                assert!(coords.x() == &PrimeFieldValue::from(expected.0));
+                assert!(coords.y() == &PrimeFieldValue::from(expected.1));
+            } else {
+                panic!("Unexpected point at infinity");
+            }
         }
         None => assert_eq!(r.is_point_at_infinity(), true),
     };

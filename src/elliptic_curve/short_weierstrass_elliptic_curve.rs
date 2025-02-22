@@ -78,11 +78,13 @@ where
     EllipticCurvePoint<F>: Clone,
 {
     fn add(&self, p: &EllipticCurvePoint<F>, q: &EllipticCurvePoint<F>) -> EllipticCurvePoint<F> {
-        match (&p.coords, &q.coords) {
-            (None, None) => EllipticCurvePoint { coords: None },
-            (None, Some(_)) => q.clone(),
-            (Some(_), None) => p.clone(),
-            (Some(pc), Some(qc)) => {
+        match (p, q) {
+            (EllipticCurvePoint::PointAtInfinity, EllipticCurvePoint::PointAtInfinity) => {
+                EllipticCurvePoint::PointAtInfinity
+            }
+            (EllipticCurvePoint::PointAtInfinity, EllipticCurvePoint::Finite(_)) => q.clone(),
+            (EllipticCurvePoint::Finite(_), EllipticCurvePoint::PointAtInfinity) => p.clone(),
+            (EllipticCurvePoint::Finite(pc), EllipticCurvePoint::Finite(qc)) => {
                 let s = if pc == qc {
                     self.field.div(
                         &self
@@ -104,11 +106,9 @@ where
                             .field
                             .sub(&self.field.mul(&s, &self.field.sub(&pc.x, &x)), &pc.y);
 
-                        EllipticCurvePoint {
-                            coords: Some(Coordinates { x, y }),
-                        }
+                        EllipticCurvePoint::Finite(Coordinates::new(x, y))
                     }
-                    None => EllipticCurvePoint { coords: None },
+                    None => EllipticCurvePoint::PointAtInfinity,
                 }
             }
         }
@@ -116,7 +116,7 @@ where
 
     fn mul(&self, factor: u64, p: &EllipticCurvePoint<F>) -> EllipticCurvePoint<F> {
         let mut r = if factor % 2 == 0 {
-            EllipticCurvePoint::new(None)
+            EllipticCurvePoint::PointAtInfinity
         } else {
             p.clone()
         };

@@ -13,22 +13,25 @@ fn real_field_ec_short_weierstrass_add(
     let a = RealFieldValue::from(a);
     let b = RealFieldValue::from(b);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
-    let p = EllipticCurvePoint::new(Some(Coordinates::new(
+    let p = EllipticCurvePoint::Finite(Coordinates::new(
         RealFieldValue::from(p.0),
         RealFieldValue::from(p.1),
-    )));
-    let q = EllipticCurvePoint::new(Some(Coordinates::new(
+    ));
+    let q = EllipticCurvePoint::Finite(Coordinates::new(
         RealFieldValue::from(q.0),
         RealFieldValue::from(q.1),
-    )));
+    ));
     let r = ec.add(&p, &q);
 
     match expected {
         Some(expected) => {
             assert_eq!(r.is_point_at_infinity(), false);
-            let coords = r.coords().unwrap();
-            assert!(coords.x() == &RealFieldValue::from(expected.0));
-            assert!(coords.y() == &RealFieldValue::from(expected.1));
+            if let EllipticCurvePoint::Finite(coords) = r {
+                assert!(coords.x() == &RealFieldValue::from(expected.0));
+                assert!(coords.y() == &RealFieldValue::from(expected.1));
+            } else {
+                panic!("Unexpected point at infinity");
+            }
         }
         None => assert_eq!(r.is_point_at_infinity(), true),
     };
@@ -65,18 +68,21 @@ fn real_field_ec_short_weierstrass_mul(
     let a = RealFieldValue::from(a);
     let b = RealFieldValue::from(b);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
-    let p = EllipticCurvePoint::new(Some(Coordinates::new(
+    let p = EllipticCurvePoint::Finite(Coordinates::new(
         RealFieldValue::from(p.0),
         RealFieldValue::from(p.1),
-    )));
+    ));
     let r = ec.mul(factor, &p);
 
     match expected {
         Some(expected) => {
             assert_eq!(r.is_point_at_infinity(), false);
-            let coords = r.coords().unwrap();
-            assert!(coords.x() == &RealFieldValue::from(expected.0));
-            assert!(coords.y() == &RealFieldValue::from(expected.1));
+            if let EllipticCurvePoint::Finite(coords) = r {
+                assert!(coords.x() == &RealFieldValue::from(expected.0));
+                assert!(coords.y() == &RealFieldValue::from(expected.1));
+            } else {
+                panic!("Unexpected point at infinity");
+            }
         }
         None => assert_eq!(r.is_point_at_infinity(), true),
     };
