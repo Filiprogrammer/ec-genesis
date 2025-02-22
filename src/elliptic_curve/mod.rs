@@ -34,6 +34,7 @@ impl<F: Field> PartialEq for Coordinates<F> {
 
 impl<F: Field> Eq for Coordinates<F> {}
 
+#[derive(Clone)]
 pub struct EllipticCurvePoint<F: Field> {
     coords: Option<Coordinates<F>>,
 }
@@ -63,17 +64,6 @@ impl<F: Field> PartialEq for EllipticCurvePoint<F> {
 }
 
 impl<F: Field> Eq for EllipticCurvePoint<F> {}
-
-impl<F: Field> Clone for EllipticCurvePoint<F>
-where
-    Coordinates<F>: Clone,
-{
-    fn clone(&self) -> Self {
-        Self {
-            coords: self.coords.as_ref().cloned(),
-        }
-    }
-}
 
 pub mod montgomery_elliptic_curve;
 pub mod short_weierstrass_elliptic_curve;
