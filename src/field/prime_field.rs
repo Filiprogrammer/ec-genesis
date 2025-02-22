@@ -8,12 +8,9 @@ pub struct PrimeFieldValue<const P: u64> {
     value: u64,
 }
 
-impl<const P: u64> From<u32> for PrimeFieldValue<P> {
-    fn from(number: u32) -> Self {
-        let mut number = number.into();
-        number %= P;
-
-        Self { value: number }
+impl<const P: u64> From<u64> for PrimeFieldValue<P> {
+    fn from(number: u64) -> Self {
+        Self { value: number % P }
     }
 }
 
@@ -131,14 +128,6 @@ impl<const P: u64> Field for PrimeField<P> {
                 value: P - positive_root,
             },
         ))
-    }
-}
-
-impl<const P: u64> PrimeFieldValue<P> {
-    pub fn new(value: u64) -> Self {
-        Self {
-            value: value.rem_euclid(P),
-        }
     }
 }
 

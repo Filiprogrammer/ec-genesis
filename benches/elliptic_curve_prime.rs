@@ -9,12 +9,12 @@ use test::Bencher;
 #[bench]
 fn bench_prime_field_ec_short_weierstrass_mul_bignum(bench: &mut Bencher) {
     let field = PrimeField::<15606866381837752733>::new().unwrap();
-    let a = PrimeFieldValue::new(0);
-    let b = PrimeFieldValue::new(7);
+    let a = PrimeFieldValue::from(0);
+    let b = PrimeFieldValue::from(7);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let p = EllipticCurvePoint::new(Some(Coordinates::new(
-        PrimeFieldValue::new(10232412865062192859),
-        PrimeFieldValue::new(13196661785484551053),
+        PrimeFieldValue::from(10232412865062192859),
+        PrimeFieldValue::from(13196661785484551053),
     )));
 
     bench.iter(|| {

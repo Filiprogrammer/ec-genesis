@@ -8,11 +8,17 @@ pub struct RealFieldValue {
     value: f64,
 }
 
-impl From<u32> for RealFieldValue {
-    fn from(number: u32) -> Self {
+impl From<u64> for RealFieldValue {
+    fn from(number: u64) -> Self {
         Self {
-            value: number.into(),
+            value: number as f64,
         }
+    }
+}
+
+impl From<f64> for RealFieldValue {
+    fn from(value: f64) -> Self {
+        Self { value }
     }
 }
 
@@ -98,12 +104,6 @@ impl Field for RealField {
                 },
             ))
         }
-    }
-}
-
-impl RealFieldValue {
-    pub fn new(value: f64) -> Self {
-        Self { value }
     }
 }
 
