@@ -1,6 +1,7 @@
 use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use elliptic_curve_rs::elliptic_curve::{Coordinates, EllipticCurve, EllipticCurvePoint};
 use elliptic_curve_rs::field::prime_field::{PrimeField, PrimeFieldValue};
+use elliptic_curve_rs::field::SqrtResult;
 
 fn prime_field_ec_short_weierstrass_add<const MODULUS: u64>(
     a: u64,
@@ -160,13 +161,13 @@ fn prime_field_ec_short_weierstrass_get_y<const MODULUS: u64>(
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let y = ec.get_y(&PrimeFieldValue::from(x));
 
-    match expected_y {
-        Some(expected_y) => {
-            let y = y.unwrap();
-            assert!(y.0 == PrimeFieldValue::from(expected_y.0));
-            assert!(y.1 == PrimeFieldValue::from(expected_y.1));
+    match (expected_y, y) {
+        (Some(expected_y), SqrtResult::Two(y1, y2)) => {
+            assert!(y1 == PrimeFieldValue::from(expected_y.0));
+            assert!(y2 == PrimeFieldValue::from(expected_y.1));
         }
-        None => assert!(y.is_none()),
+        (None, SqrtResult::None) => {}
+        _ => panic!("Got unexpected y value"),
     };
 }
 

@@ -1,6 +1,7 @@
 use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use elliptic_curve_rs::elliptic_curve::{Coordinates, EllipticCurve, EllipticCurvePoint};
 use elliptic_curve_rs::field::real_field::{RealField, RealFieldValue};
+use elliptic_curve_rs::field::SqrtResult;
 
 fn real_field_ec_short_weierstrass_add(
     a: f64,
@@ -107,13 +108,13 @@ fn real_field_ec_short_weierstrass_get_y(a: f64, b: f64, x: f64, expected_y: Opt
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let y = ec.get_y(&RealFieldValue::from(x));
 
-    match expected_y {
-        Some(expected_y) => {
-            let y = y.unwrap();
-            assert!(y.0 == RealFieldValue::from(expected_y.0));
-            assert!(y.1 == RealFieldValue::from(expected_y.1));
+    match (expected_y, y) {
+        (Some(expected_y), SqrtResult::Two(y1, y2)) => {
+            assert!(y1 == RealFieldValue::from(expected_y.0));
+            assert!(y2 == RealFieldValue::from(expected_y.1));
         }
-        None => assert!(y.is_none()),
+        (None, SqrtResult::None) => {}
+        _ => panic!("Got unexpected y value"),
     };
 }
 

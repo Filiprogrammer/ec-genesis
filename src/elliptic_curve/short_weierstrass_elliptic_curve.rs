@@ -1,7 +1,7 @@
 use super::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use super::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
 use super::{Coordinates, EllipticCurve, EllipticCurvePoint};
-use crate::field::{Field, FieldValue};
+use crate::field::{Field, FieldValue, SqrtResult};
 
 pub struct ShortWeierstrassEllipticCurve<F: Field> {
     field: F,
@@ -137,7 +137,7 @@ where
         r
     }
 
-    fn get_y(&self, x: &F::Value) -> Option<(F::Value, F::Value)> {
+    fn get_y(&self, x: &F::Value) -> SqrtResult<F> {
         // sqrt(x^3 + ax + b)
         let xcube = self.field.mul(&self.field.mul(x, x), x);
         let ax = self.field.mul(&self.a, x);

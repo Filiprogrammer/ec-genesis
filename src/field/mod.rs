@@ -1,3 +1,9 @@
+pub enum SqrtResult<F: Field> {
+    None,
+    One(F::Value),
+    Two(F::Value, F::Value),
+}
+
 pub trait Field: Sized {
     type Value: FieldValue<Self> + Clone + From<u64> + PartialEq;
 
@@ -9,7 +15,7 @@ pub trait Field: Sized {
     fn mul_factor(&self, factor: u32, n: &Self::Value) -> Self::Value;
     fn multiplicative_inverse(&self, n: &Self::Value) -> Option<Self::Value>;
     fn div(&self, lhs: &Self::Value, rhs: &Self::Value) -> Option<Self::Value>;
-    fn sqrt(&self, n: &Self::Value) -> Option<(Self::Value, Self::Value)>;
+    fn sqrt(&self, n: &Self::Value) -> SqrtResult<Self>;
 }
 
 pub trait FieldValue<F: Field> {

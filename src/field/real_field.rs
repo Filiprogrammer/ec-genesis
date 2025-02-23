@@ -1,4 +1,4 @@
-use crate::field::{Field, FieldValue};
+use super::{Field, FieldValue, SqrtResult};
 
 #[derive(Clone, Copy)]
 pub struct RealField(());
@@ -89,20 +89,24 @@ impl Field for RealField {
         }
     }
 
-    fn sqrt(&self, n: &Self::Value) -> Option<(Self::Value, Self::Value)> {
+    fn sqrt(&self, n: &Self::Value) -> SqrtResult<Self> {
+        if n.value == 0.0 {
+            return SqrtResult::One(Self::Value { value: 0.0 });
+        }
+
         let positive_root = n.value.sqrt();
 
         if positive_root.is_nan() {
-            None
+            SqrtResult::None
         } else {
-            Some((
+            SqrtResult::Two(
                 Self::Value {
                     value: positive_root,
                 },
                 Self::Value {
                     value: -positive_root,
                 },
-            ))
+            )
         }
     }
 }

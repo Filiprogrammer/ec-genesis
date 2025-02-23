@@ -1,4 +1,4 @@
-use crate::field::{Field, FieldValue};
+use super::{Field, FieldValue, SqrtResult};
 
 #[derive(Clone, Copy)]
 pub struct PrimeField<const P: u64>(());
@@ -113,21 +113,27 @@ impl<const P: u64> Field for PrimeField<P> {
         )
     }
 
-    fn sqrt(&self, n: &Self::Value) -> Option<(Self::Value, Self::Value)> {
+    fn sqrt(&self, n: &Self::Value) -> SqrtResult<Self> {
         if (((P + 1) / 2) % 2) != 0 {
             todo!();
         }
 
-        let positive_root = modular_exponentiation(n.value, (P + 1) / 4, P);
+        match legendre(n.value, P) {
+            1 => {
+                let positive_root = modular_exponentiation(n.value, (P + 1) / 4, P);
 
-        Some((
-            Self::Value {
-                value: positive_root,
-            },
-            Self::Value {
-                value: P - positive_root,
-            },
-        ))
+                SqrtResult::Two(
+                    Self::Value {
+                        value: positive_root,
+                    },
+                    Self::Value {
+                        value: P - positive_root,
+                    },
+                )
+            }
+            0 => SqrtResult::One(Self::Value { value: 0 }),
+            _ => SqrtResult::None,
+        }
     }
 }
 
@@ -217,4 +223,13 @@ fn fermat_primality_test(n: u64) -> bool {
     }
 
     true
+}
+
+/// This function expects modulus to be at least 3.
+fn legendre(a: u64, modulus: u64) -> i8 {
+    match modular_exponentiation(a, (modulus - 1) / 2, modulus) {
+        1 => 1,
+        0 => 0,
+        _ => -1,
+    }
 }

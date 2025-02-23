@@ -1,7 +1,7 @@
 use super::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use super::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use super::{EllipticCurve, EllipticCurvePoint};
-use crate::field::Field;
+use crate::field::{Field, SqrtResult};
 
 pub struct WeierstrassEllipticCurve<F: Field> {
     field: F,
@@ -49,7 +49,7 @@ where
         todo!();
     }
 
-    fn get_y(&self, x: &F::Value) -> Option<(F::Value, F::Value)> {
+    fn get_y(&self, x: &F::Value) -> SqrtResult<F> {
         todo!();
     }
 }
