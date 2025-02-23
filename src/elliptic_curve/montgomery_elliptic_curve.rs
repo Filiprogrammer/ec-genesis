@@ -91,4 +91,8 @@ where
     fn get_y(&self, x: &F::Value) -> SqrtResult<F> {
         todo!();
     }
+
+    fn is_point_on_curve(&self, p: &EllipticCurvePoint<F>) -> bool {
+        todo!();
+    }
 }

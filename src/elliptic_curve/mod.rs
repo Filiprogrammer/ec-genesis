@@ -4,6 +4,7 @@ pub trait EllipticCurve<F: Field> {
     fn add(&self, p: &EllipticCurvePoint<F>, q: &EllipticCurvePoint<F>) -> EllipticCurvePoint<F>;
     fn mul(&self, factor: u64, p: &EllipticCurvePoint<F>) -> EllipticCurvePoint<F>;
     fn get_y(&self, x: &F::Value) -> SqrtResult<F>;
+    fn is_point_on_curve(&self, p: &EllipticCurvePoint<F>) -> bool;
 }
 
 #[derive(Clone)]

@@ -144,4 +144,21 @@ where
         let ysquare = self.field.add(&self.field.add(&xcube, &ax), &self.b);
         self.field.sqrt(&ysquare)
     }
+
+    fn is_point_on_curve(&self, p: &EllipticCurvePoint<F>) -> bool {
+        match p {
+            EllipticCurvePoint::PointAtInfinity => true,
+            EllipticCurvePoint::Finite(coords) => {
+                let x = &coords.x;
+                let xcube = self.field.mul(&self.field.mul(x, x), x);
+                let ax = self.field.mul(&self.a, x);
+                let rhs = self.field.add(&self.field.add(&xcube, &ax), &self.b);
+
+                let y = &coords.y;
+                let lhs = self.field.mul(y, y);
+
+                lhs == rhs
+            }
+        }
+    }
 }
