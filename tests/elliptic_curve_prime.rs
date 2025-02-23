@@ -1,5 +1,7 @@
 use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
-use elliptic_curve_rs::elliptic_curve::{Coordinates, EllipticCurve, EllipticCurvePoint};
+use elliptic_curve_rs::elliptic_curve::{
+    Coordinates, EllipticCurve, EllipticCurvePoint, NonZeroU128WithInfinity,
+};
 use elliptic_curve_rs::field::prime_field::{PrimeField, PrimeFieldValue};
 use elliptic_curve_rs::field::SqrtResult;
 
@@ -179,4 +181,32 @@ fn test_prime_field_ec_short_weierstrass_get_y() {
         10606477980131936931,
         Some((4713498379549080831, 13733245694160470596)),
     );
+}
+
+fn prime_field_ec_short_weierstrass_order<const MODULUS: u64>(
+    a: u64,
+    b: u64,
+    expected_order: u128,
+) {
+    let field = PrimeField::<MODULUS>::new().unwrap();
+    let a = PrimeFieldValue::from(a);
+    let b = PrimeFieldValue::from(b);
+    let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
+
+    let order = ec.order();
+
+    match order {
+        NonZeroU128WithInfinity::Infinity => {
+            panic!("Order of elliptic curve cannot be infinite on a finite field")
+        }
+        NonZeroU128WithInfinity::Finite(order) => assert_eq!(order.get(), expected_order),
+    }
+}
+
+#[test]
+fn test_prime_field_ec_short_weierstrass_order() {
+    prime_field_ec_short_weierstrass_order::<43>(2, 3, 46);
+    prime_field_ec_short_weierstrass_order::<379>(9, 1, 348);
+    prime_field_ec_short_weierstrass_order::<1223>(2, 3, 1230);
+    prime_field_ec_short_weierstrass_order::<2399>(0, 7, 2400);
 }

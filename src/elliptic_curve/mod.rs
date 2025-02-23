@@ -1,10 +1,20 @@
 use crate::field::{Field, SqrtResult};
+use std::num::NonZeroU128;
+
+pub enum NonZeroU128WithInfinity {
+    Finite(NonZeroU128),
+    Infinity,
+}
 
 pub trait EllipticCurve<F: Field> {
     fn add(&self, p: &EllipticCurvePoint<F>, q: &EllipticCurvePoint<F>) -> EllipticCurvePoint<F>;
     fn mul(&self, factor: u64, p: &EllipticCurvePoint<F>) -> EllipticCurvePoint<F>;
     fn get_y(&self, x: &F::Value) -> SqrtResult<F>;
     fn is_point_on_curve(&self, p: &EllipticCurvePoint<F>) -> bool;
+
+    // Find the total number of points on the curve.
+    // On a finite field this number is within the interval [p+1-2*sqrt(p), p+1+2*sqrt(p)]
+    fn order(&self) -> NonZeroU128WithInfinity;
 }
 
 #[derive(Clone)]

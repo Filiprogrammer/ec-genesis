@@ -1,6 +1,6 @@
 use super::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use super::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
-use super::{EllipticCurve, EllipticCurvePoint};
+use super::{EllipticCurve, EllipticCurvePoint, NonZeroU128WithInfinity};
 use crate::field::{Field, SqrtResult};
 
 pub struct WeierstrassEllipticCurve<F: Field> {
@@ -54,6 +54,10 @@ where
     }
 
     fn is_point_on_curve(&self, p: &EllipticCurvePoint<F>) -> bool {
+        todo!();
+    }
+
+    fn order(&self) -> NonZeroU128WithInfinity {
         todo!();
     }
 }

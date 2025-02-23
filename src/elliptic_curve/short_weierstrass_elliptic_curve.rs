@@ -1,7 +1,8 @@
 use super::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use super::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
-use super::{Coordinates, EllipticCurve, EllipticCurvePoint};
+use super::{Coordinates, EllipticCurve, EllipticCurvePoint, NonZeroU128WithInfinity};
 use crate::field::{Field, FieldValue, SqrtResult};
+use std::num::NonZeroU128;
 
 pub struct ShortWeierstrassEllipticCurve<F: Field> {
     field: F,
@@ -160,5 +161,32 @@ where
                 lhs == rhs
             }
         }
+    }
+
+    fn order(&self) -> NonZeroU128WithInfinity {
+        if self.field.characteristic() == 0 {
+            // The field is infinite, thus there is an infinite number of points on the curve, meaning the order is infinite.
+            return NonZeroU128WithInfinity::Infinity;
+        }
+
+        // Naive approach
+        let mut order = 1; // Start at 1, since this includes the point at infinity
+        for x in 0..self.field.characteristic() {
+            match self.get_y(&F::Value::from(x)) {
+                SqrtResult::Two(_, _) => {
+                    order += 2;
+                }
+                SqrtResult::One(_) => {
+                    order += 1;
+                }
+                SqrtResult::None => {}
+            }
+        }
+
+        NonZeroU128WithInfinity::Finite(unsafe { NonZeroU128::new_unchecked(order) })
+
+        // TODO: Schoof–Elkies–Atkin algorithm
+        // order = P + 1 - t
+        // We need to find the Frobenius trace t
     }
 }
