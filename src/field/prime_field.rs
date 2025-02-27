@@ -1,4 +1,5 @@
 use super::{Field, FieldValue, SqrtResult};
+use std::fmt::Display;
 
 #[derive(Clone, Copy)]
 pub struct PrimeField<const P: u64>(());
@@ -17,7 +18,7 @@ impl<const P: u64> From<u64> for PrimeFieldValue<P> {
 #[derive(Debug)]
 pub struct NonPrimeModulusError;
 
-impl std::fmt::Display for NonPrimeModulusError {
+impl Display for NonPrimeModulusError {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         write!(f, "Invalid parameter p: not a prime number")
     }

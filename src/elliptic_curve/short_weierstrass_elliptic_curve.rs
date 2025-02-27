@@ -2,6 +2,7 @@ use super::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use super::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
 use super::{Coordinates, EllipticCurve, EllipticCurvePoint, NonZeroU128WithInfinity};
 use crate::field::{Field, FieldValue, SqrtResult};
+use std::fmt::Display;
 use std::num::NonZeroU128;
 
 pub struct ShortWeierstrassEllipticCurve<F: Field> {
@@ -16,7 +17,7 @@ pub enum ShortWeierstrassEllipticCurveConstructError {
     InvalidFieldCharacteristic,
 }
 
-impl std::fmt::Display for ShortWeierstrassEllipticCurveConstructError {
+impl Display for ShortWeierstrassEllipticCurveConstructError {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
             ShortWeierstrassEllipticCurveConstructError::SingularCurve => write!(
