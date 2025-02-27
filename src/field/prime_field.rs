@@ -47,25 +47,25 @@ impl<const P: u64> Field for PrimeField<P> {
 
     fn add(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
         Self::Value {
-            value: modular_addition(lhs.value, rhs.value, P),
+            value: modular_add(lhs.value, rhs.value, P),
         }
     }
 
     fn sub(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
         Self::Value {
-            value: modular_subtraction(lhs.value, rhs.value, P),
+            value: modular_subtract(lhs.value, rhs.value, P),
         }
     }
 
     fn mul(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
         Self::Value {
-            value: modular_multiplication(lhs.value, rhs.value, P),
+            value: modular_multiply(lhs.value, rhs.value, P),
         }
     }
 
     fn mul_factor(&self, factor: u32, n: &Self::Value) -> Self::Value {
         Self::Value {
-            value: modular_multiplication(factor as u64 % P, n.value, P),
+            value: modular_multiply(factor as u64 % P, n.value, P),
         }
     }
 
@@ -80,7 +80,7 @@ impl<const P: u64> Field for PrimeField<P> {
         let mut remainder = a - quotient * b;
         let mut s1 = 0;
         let mut s2 = 1;
-        let mut s3 = modular_subtraction(s1, quotient * s2, P);
+        let mut s3 = modular_subtract(s1, quotient * s2, P);
 
         while remainder != 0 {
             a = b;
@@ -89,7 +89,7 @@ impl<const P: u64> Field for PrimeField<P> {
             remainder = a - quotient * b;
             s1 = s2;
             s2 = s3;
-            s3 = modular_subtraction(s1, modular_multiplication(quotient, s2, P), P);
+            s3 = modular_subtract(s1, modular_multiply(quotient, s2, P), P);
         }
 
         if b != 1 {
@@ -121,7 +121,7 @@ impl<const P: u64> Field for PrimeField<P> {
 
         match legendre(n.value, P) {
             1 => {
-                let positive_root = modular_exponentiation(n.value, (P + 1) / 4, P);
+                let positive_root = modular_exponentiate(n.value, (P + 1) / 4, P);
 
                 SqrtResult::Two(
                     Self::Value {
@@ -147,7 +147,7 @@ impl<const P: u64> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
 /// Calculate a + b under modulus without an overflow
 /// This function assumes that a and b are within the bounds of modulus
 #[inline]
-fn modular_addition(a: u64, b: u64, modulus: u64) -> u64 {
+fn modular_add(a: u64, b: u64, modulus: u64) -> u64 {
     // Overflow-safe alternative to if (a + b) >= modulus
     if a >= (modulus - b) {
         // a + b % modulus would overflow
@@ -161,7 +161,7 @@ fn modular_addition(a: u64, b: u64, modulus: u64) -> u64 {
 /// Calculate a - b under modulus without an overflow or underflow
 /// This function assumes that a and b are within the bounds of modulus
 #[inline]
-fn modular_subtraction(a: u64, b: u64, modulus: u64) -> u64 {
+fn modular_subtract(a: u64, b: u64, modulus: u64) -> u64 {
     if a >= b {
         // This will not underflow since b is not larger than a
         a - b
@@ -173,34 +173,34 @@ fn modular_subtraction(a: u64, b: u64, modulus: u64) -> u64 {
 
 /// This function assumes that a and b are within the bounds of modulus
 #[inline]
-fn modular_multiplication(a: u64, b: u64, modulus: u64) -> u64 {
+fn modular_multiply(a: u64, b: u64, modulus: u64) -> u64 {
     let mut result = 0;
     let mut a = a;
     let mut b = b; // <----- WHHHAAAAAAATTT?!
 
     while b > 0 {
         if (b & 1) == 1 {
-            result = modular_addition(result, a, modulus);
+            result = modular_add(result, a, modulus);
         }
 
-        a = modular_addition(a, a, modulus);
+        a = modular_add(a, a, modulus);
         b >>= 1;
     }
 
     result
 }
 
-fn modular_exponentiation(base: u64, exponent: u64, modulus: u64) -> u64 {
+fn modular_exponentiate(base: u64, exponent: u64, modulus: u64) -> u64 {
     let mut result = 1;
     let exponent_msb = std::mem::size_of_val(&exponent) as u32 * 8 - exponent.leading_zeros();
 
     for i in (0..exponent_msb).rev() {
         // Square
-        result = modular_multiplication(result, result, modulus);
+        result = modular_multiply(result, result, modulus);
 
         if (exponent & (1 << i)) != 0 {
             // Multiply
-            result = modular_multiplication(result, base, modulus);
+            result = modular_multiply(result, base, modulus);
         }
     }
 
@@ -218,7 +218,7 @@ fn fermat_primality_test(n: u64) -> bool {
 
     for a in 2..std::cmp::min(10, n) {
         //if (a.pow((n - 1).try_into().unwrap()) % n) != 1 {
-        if modular_exponentiation(a, n - 1, n) != 1 {
+        if modular_exponentiate(a, n - 1, n) != 1 {
             return false;
         }
     }
@@ -228,7 +228,7 @@ fn fermat_primality_test(n: u64) -> bool {
 
 /// This function expects modulus to be at least 3.
 fn legendre(a: u64, modulus: u64) -> i8 {
-    match modular_exponentiation(a, (modulus - 1) / 2, modulus) {
+    match modular_exponentiate(a, (modulus - 1) / 2, modulus) {
         1 => 1,
         0 => 0,
         _ => -1,
