@@ -1,5 +1,27 @@
 use super::{Field, FieldValue, SqrtResult};
 use std::fmt::Display;
+use std::ops::{Add, BitAnd, Div, Mul, Rem, ShrAssign, Sub};
+
+// Workaround until feature(trait_alias) gets stabilized
+macro_rules! define_trait_with_impl {
+    ($name:ident, $($bounds:tt)+) => {
+        trait $name: $($bounds)+ {}
+        impl<T: $($bounds)+> $name for T {}
+    };
+}
+
+define_trait_with_impl!(
+    Integer,
+    Add<Output = Self>
+        + BitAnd<Output = Self>
+        + Div<Output = Self>
+        + From<u8>
+        + Mul<Output = Self>
+        + PartialOrd
+        + Rem<Output = Self>
+        + ShrAssign<u8>
+        + Sub<Output = Self>
+);
 
 #[derive(Clone, Copy)]
 pub struct PrimeField<const P: u64>(());
@@ -34,6 +56,16 @@ impl<const P: u64> PrimeField<P> {
     }
 }
 
+macro_rules! auto_integer_size_call {
+    ($func:ident, $max:expr, $($arg:expr),+) => {
+        if $max < u32::MAX.into() {
+            $func($($arg as u32),+, $max as u32).into()
+        } else {
+            $func($($arg as u64),+, $max as u64).into()
+        }
+    };
+}
+
 impl<const P: u64> Field for PrimeField<P> {
     type Value = PrimeFieldValue<P>;
 
@@ -47,25 +79,25 @@ impl<const P: u64> Field for PrimeField<P> {
 
     fn add(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
         Self::Value {
-            value: modular_add(lhs.value, rhs.value, P),
+            value: auto_integer_size_call!(modular_add, P, lhs.value, rhs.value),
         }
     }
 
     fn sub(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
         Self::Value {
-            value: modular_subtract(lhs.value, rhs.value, P),
+            value: auto_integer_size_call!(modular_subtract, P, lhs.value, rhs.value),
         }
     }
 
     fn mul(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
         Self::Value {
-            value: modular_multiply(lhs.value, rhs.value, P),
+            value: auto_integer_size_call!(modular_multiply, P, lhs.value, rhs.value),
         }
     }
 
     fn mul_factor(&self, factor: u32, n: &Self::Value) -> Self::Value {
         Self::Value {
-            value: modular_multiply(factor as u64 % P, n.value, P),
+            value: auto_integer_size_call!(modular_multiply, P, factor as u64 % P, n.value),
         }
     }
 
@@ -74,29 +106,35 @@ impl<const P: u64> Field for PrimeField<P> {
             return None;
         }
 
-        let mut a = P;
-        let mut b = n.value;
-        let mut quotient = a / b;
-        let mut remainder = a - quotient * b;
-        let mut s1 = 0;
-        let mut s2 = 1;
-        let mut s3 = modular_subtract(s1, quotient * s2, P);
+        #[inline(always)]
+        fn extended_euclidian_algorithm<T: Integer + Copy + Display>(value: T, modulus: T) -> T {
+            let mut a = modulus;
+            let mut b = value;
+            let mut quotient = a / b;
+            let mut remainder = a - quotient * b;
+            let mut s2 = T::from(1);
+            let mut s3 = modulus - quotient;
 
-        while remainder != 0 {
-            a = b;
-            b = remainder;
-            quotient = a / b;
-            remainder = a - quotient * b;
-            s1 = s2;
-            s2 = s3;
-            s3 = modular_subtract(s1, modular_multiply(quotient, s2, P), P);
+            while remainder != T::from(0) {
+                a = b;
+                b = remainder;
+                quotient = a / b;
+                remainder = a - quotient * b;
+                let s1 = s2;
+                s2 = s3;
+                s3 = modular_subtract(s1, modular_multiply(quotient, s2, modulus), modulus);
+            }
+
+            if b != T::from(1) {
+                panic!("gcd({}, {}) must be 1 since p has to be prime. But the gcd is not 1, thus p is not prime", value, modulus);
+            }
+
+            s2
         }
 
-        if b != 1 {
-            panic!("gcd({}, {}) must be 1 since p has to be prime. But the gcd is not 1, thus p is not prime", n.value, P);
-        }
-
-        Some(Self::Value { value: s2 })
+        Some(Self::Value {
+            value: auto_integer_size_call!(extended_euclidian_algorithm, P, n.value),
+        })
     }
 
     fn div(&self, lhs: &Self::Value, rhs: &Self::Value) -> Option<Self::Value> {
@@ -147,7 +185,7 @@ impl<const P: u64> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
 /// Calculate a + b under modulus without an overflow
 /// This function assumes that a and b are within the bounds of modulus
 #[inline]
-fn modular_add(a: u64, b: u64, modulus: u64) -> u64 {
+fn modular_add<T: Integer + Copy>(a: T, b: T, modulus: T) -> T {
     // Overflow-safe alternative to if (a + b) >= modulus
     if a >= (modulus - b) {
         // a + b % modulus would overflow
@@ -161,7 +199,7 @@ fn modular_add(a: u64, b: u64, modulus: u64) -> u64 {
 /// Calculate a - b under modulus without an overflow or underflow
 /// This function assumes that a and b are within the bounds of modulus
 #[inline]
-fn modular_subtract(a: u64, b: u64, modulus: u64) -> u64 {
+fn modular_subtract<T: Integer + Copy>(a: T, b: T, modulus: T) -> T {
     if a >= b {
         // This will not underflow since b is not larger than a
         a - b
@@ -173,13 +211,13 @@ fn modular_subtract(a: u64, b: u64, modulus: u64) -> u64 {
 
 /// This function assumes that a and b are within the bounds of modulus
 #[inline]
-fn modular_multiply(a: u64, b: u64, modulus: u64) -> u64 {
-    let mut result = 0;
+fn modular_multiply<T: Integer + Copy>(a: T, b: T, modulus: T) -> T {
+    let mut result = T::from(0);
     let mut a = a;
     let mut b = b; // <----- WHHHAAAAAAATTT?!
 
-    while b > 0 {
-        if (b & 1) == 1 {
+    while b > T::from(0) {
+        if (b & T::from(1)) == T::from(1) {
             result = modular_add(result, a, modulus);
         }
 

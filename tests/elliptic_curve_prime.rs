@@ -133,6 +133,13 @@ fn test_prime_field_ec_short_weierstrass_mul() {
 fn test_prime_field_ec_short_weierstrass_mul_bignum() {
     prime_field_ec_short_weierstrass_mul::<11927>(2, 3, 7675, (23, 17), Some((99, 3578)));
     prime_field_ec_short_weierstrass_mul::<65539>(2, 3, 15956, (37013, 161), Some((46762, 36947)));
+    prime_field_ec_short_weierstrass_mul::<4294967291>(
+        0,
+        7,
+        3935292802,
+        (2778988650, 3039179689),
+        Some((4111548049, 3863700411)),
+    );
 
     // These large multiplications actually take a few milliseconds to compute in a debug build
     prime_field_ec_short_weierstrass_mul::<15606866381837752733>(

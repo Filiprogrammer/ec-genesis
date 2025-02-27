@@ -7,7 +7,23 @@ use elliptic_curve_rs::field::prime_field::{PrimeField, PrimeFieldValue};
 use test::Bencher;
 
 #[bench]
-fn bench_prime_field_ec_short_weierstrass_mul_bignum(bench: &mut Bencher) {
+fn bench_prime_field_ec_short_weierstrass_mul_32bit(bench: &mut Bencher) {
+    let field = PrimeField::<4294967291>::new().unwrap();
+    let a = PrimeFieldValue::from(0);
+    let b = PrimeFieldValue::from(7);
+    let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
+    let p = EllipticCurvePoint::Finite(Coordinates::new(
+        PrimeFieldValue::from(2778988650),
+        PrimeFieldValue::from(3039179689),
+    ));
+
+    bench.iter(|| {
+        ec.mul(3935292802, &p);
+    });
+}
+
+#[bench]
+fn bench_prime_field_ec_short_weierstrass_mul_64bit(bench: &mut Bencher) {
     let field = PrimeField::<15606866381837752733>::new().unwrap();
     let a = PrimeFieldValue::from(0);
     let b = PrimeFieldValue::from(7);
