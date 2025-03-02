@@ -12,7 +12,7 @@ pub struct WeierstrassEllipticCurve<F: Field> {
     e: F::Value,
 }
 
-impl<F: Field> WeierstrassEllipticCurve<F> {
+impl<F: Field + Copy> WeierstrassEllipticCurve<F> {
     pub fn new(field: F, a: F::Value, b: F::Value, c: F::Value, d: F::Value, e: F::Value) -> Self {
         Self {
             field,
@@ -22,6 +22,30 @@ impl<F: Field> WeierstrassEllipticCurve<F> {
             d,
             e,
         }
+    }
+
+    pub fn field(&self) -> F {
+        self.field
+    }
+
+    pub fn a(&self) -> &F::Value {
+        &self.a
+    }
+
+    pub fn b(&self) -> &F::Value {
+        &self.b
+    }
+
+    pub fn c(&self) -> &F::Value {
+        &self.c
+    }
+
+    pub fn d(&self) -> &F::Value {
+        &self.d
+    }
+
+    pub fn e(&self) -> &F::Value {
+        &self.e
     }
 }
 

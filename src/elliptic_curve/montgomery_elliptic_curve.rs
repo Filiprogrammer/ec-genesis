@@ -30,7 +30,7 @@ impl Display for MontgomeryEllipticCurveConstructError {
     }
 }
 
-impl<F: Field> MontgomeryEllipticCurve<F> {
+impl<F: Field + Copy> MontgomeryEllipticCurve<F> {
     pub fn new(
         field: F,
         a: F::Value,
@@ -56,6 +56,18 @@ impl<F: Field> MontgomeryEllipticCurve<F> {
         let instance = Self { field, a, b };
 
         Ok(instance)
+    }
+
+    pub fn field(&self) -> F {
+        self.field
+    }
+
+    pub fn a(&self) -> &F::Value {
+        &self.a
+    }
+
+    pub fn b(&self) -> &F::Value {
+        &self.b
     }
 }
 
