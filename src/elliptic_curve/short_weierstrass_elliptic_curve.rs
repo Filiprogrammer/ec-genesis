@@ -44,12 +44,8 @@ impl<F: Field> ShortWeierstrassEllipticCurve<F> {
             return Err(ShortWeierstrassEllipticCurveConstructError::InvalidFieldCharacteristic);
         }
 
-        //if (4 * a * a * a + 27 * b * b) == 0 {
-        let acube = field.mul(&field.mul(&a, &a), &a);
-        let bsquare = field.mul(&b, &b);
-        let discriminant_div_neg16 =
-            field.add(&field.mul_factor(4, &acube), &field.mul_factor(27, &bsquare));
-        if discriminant_div_neg16.is_identity_element() {
+        // If the discriminant is 0, then the curve is singular. Which means that it has a cusp or self-intersection.
+        if depressed_cubic_reduced_discriminant(&field, &a, &b).is_identity_element() {
             return Err(ShortWeierstrassEllipticCurveConstructError::SingularCurve);
         }
 
@@ -145,6 +141,12 @@ where
         self.field.sqrt(&ysquare)
     }
 
+    fn discriminant(&self) -> F::Value {
+        let reduced_disc = depressed_cubic_reduced_discriminant(&self.field, &self.a, &self.b);
+        self.field
+            .mul_factor(16, &self.field.sub(&self.field.identity_element(), &reduced_disc))
+    }
+
     fn is_point_on_curve(&self, p: &EllipticCurvePoint<F>) -> bool {
         match p {
             EllipticCurvePoint::PointAtInfinity => true,
@@ -188,4 +190,15 @@ where
         // order = P + 1 - t
         // We need to find the Frobenius trace t
     }
+}
+
+/// 4*a^3 + 27*b^2
+fn depressed_cubic_reduced_discriminant<F: Field>(
+    field: &F,
+    a: &F::Value,
+    b: &F::Value,
+) -> F::Value {
+    let acube = field.mul(&field.mul(a, a), a);
+    let bsquare = field.mul(b, b);
+    field.add(&field.mul_factor(4, &acube), &field.mul_factor(27, &bsquare))
 }

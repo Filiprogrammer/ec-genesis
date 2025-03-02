@@ -53,6 +53,11 @@ where
         todo!();
     }
 
+    fn discriminant(&self) -> F::Value {
+        // -b_2^2 * b_8 - 8b_4^3 - 27b_6^2 + 9b_2 * b_4 * b_6
+        todo!();
+    }
+
     fn is_point_on_curve(&self, p: &EllipticCurvePoint<F>) -> bool {
         todo!();
     }

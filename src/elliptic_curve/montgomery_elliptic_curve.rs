@@ -93,6 +93,12 @@ where
         todo!();
     }
 
+    fn discriminant(&self) -> F::Value {
+        let reduced_disc = self.field.sub(&self.field.mul(&self.a, &self.a), &F::Value::from(4));
+        self.field
+            .mul_factor(16, &self.field.mul(&self.field.mul(&self.b, &self.b), &reduced_disc))
+    }
+
     fn is_point_on_curve(&self, p: &EllipticCurvePoint<F>) -> bool {
         todo!();
     }
