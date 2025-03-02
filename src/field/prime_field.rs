@@ -142,14 +142,7 @@ impl<const P: u64> Field for PrimeField<P> {
             return None;
         }
 
-        Some(
-            self.mul(
-                lhs,
-                &self
-                    .multiplicative_inverse(rhs)
-                    .expect("rhs must not be zero"),
-            ),
-        )
+        Some(self.mul(lhs, &self.multiplicative_inverse(rhs).expect("rhs must not be zero")))
     }
 
     fn sqrt(&self, n: &Self::Value) -> SqrtResult<Self> {

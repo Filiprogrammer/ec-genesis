@@ -101,12 +101,10 @@ where
 
                 match s {
                     Some(s) => {
-                        let x = self
-                            .field
-                            .sub(&self.field.sub(&self.field.mul(&s, &s), &pc.x), &qc.x);
-                        let y = self
-                            .field
-                            .sub(&self.field.mul(&s, &self.field.sub(&pc.x, &x)), &pc.y);
+                        let x =
+                            self.field.sub(&self.field.sub(&self.field.mul(&s, &s), &pc.x), &qc.x);
+                        let y =
+                            self.field.sub(&self.field.mul(&s, &self.field.sub(&pc.x, &x)), &pc.y);
 
                         EllipticCurvePoint::Finite(Coordinates::new(x, y))
                     }
