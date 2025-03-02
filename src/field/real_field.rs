@@ -109,6 +109,12 @@ impl Field for RealField {
             )
         }
     }
+
+    fn cbrt(&self, n: &Self::Value) -> Self::Value {
+        Self::Value {
+            value: n.value.cbrt(),
+        }
+    }
 }
 
 impl FieldValue<RealField> for RealFieldValue {

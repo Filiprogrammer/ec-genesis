@@ -16,6 +16,7 @@ pub trait Field: Sized {
     fn multiplicative_inverse(&self, n: &Self::Value) -> Option<Self::Value>;
     fn div(&self, lhs: &Self::Value, rhs: &Self::Value) -> Option<Self::Value>;
     fn sqrt(&self, n: &Self::Value) -> SqrtResult<Self>;
+    fn cbrt(&self, n: &Self::Value) -> Self::Value;
 }
 
 pub trait FieldValue<F: Field> {

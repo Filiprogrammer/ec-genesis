@@ -167,6 +167,26 @@ impl<const P: u64> Field for PrimeField<P> {
             _ => SqrtResult::None,
         }
     }
+
+    fn cbrt(&self, n: &Self::Value) -> Self::Value {
+        if n.value == 0 {
+            todo!();
+        }
+
+        // https://pdf.sciencedirectassets.com/280203/1-s2.0-S1877050921X00026/1-s2.0-S1877050921001022/main.pdf?X-Amz-Security-Token=IQoJb3JpZ2luX2VjEFcaCXVzLWVhc3QtMSJIMEYCIQC3PbylJIVe1jODKVx6xN2AsEyc9jfGrcnVYD9a3EURqgIhAP9IuZmi18y7TeCx9fDSCCI6n5pQ4TJw6bsWHtQWh3n5KrwFCJD%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEQBRoMMDU5MDAzNTQ2ODY1IgxCszhXGl3HLZIng8cqkAV6E8BklkkpOGyrRIF5gNMk8%2FD1YF381G%2FBdYaTAppo4Z02AfPBnqPb357rD44qAsOUGtzrDWeF0W%2BLpWTqbLmBzXDeFsYJIhRU1E1YIH0UZnAr2dTUE2HVe8CGRVLpktb0WP0xjExL7fYFO95MctsJQtqdTKK7Q1vthfjL6kryBXbkePwr142JAosbUPbSszLW0obtYfvqbNVZPSjUkGtsrsFR1FFeXgG5%2BmsZ6FAiQjc4WdN5nBdk0KuLnyRvVP4cwcQOJ5hgzkLxsIXknKama33pRoRKzAJ1zuySVbAu83QlHnRrWNj%2Bey%2Bz8kLDfBPiq%2F5qyLdPwmGuQ8P1cx2%2F0VXrDVjqK%2FoP0SVk248b1fNiQXOXLmTkBu%2BCJtB2FKnMqhDSmJCrWTLjh21ZzqGQafmWXQMXOhv7uvbLPZPDouIQZLg3U0N9zTZp8xIcRjm70yDCRJO5RsqLgNPvNV9%2FZ6YuScUwnzpOPmYXtyU0nZAiYDV32x8173NLMUm1fro9EO1Ag%2FI6oWjxENJfriRU8bCm%2BUI8%2B1SYy44E4iBKeUfrNy5sqbPHloWLrlwyn1dm2XRHVwCsXUlP4fw%2FqKrI0482VzwCT3IY5ZgLABP7txMIxJR9GQPRbCehDc%2FRYsO%2B3mm5gwMhobpHgEmT%2FnzX%2FAc17cM8Nw0cJP5xJfTle4jaJQdqTqQd1muEpxDghnzjQXKo5zRJOEx1PJvD4KPofkGIlTGvBGSQO6iL9v22Ml1VJdmhv4QwheY5hoaYJmiE1h9INA1du1qHGd00CU974D02%2FXC21dK5fAWHEb13DmDu6W8nAvwqpE5qm2wo2jumzM99ztCvTNfppDllSl5iOtM5QNjn1UMTN30XXo3LGzDIloe%2BBjqwATusclbPF5o4yLk8OQuqg3wmIRrQnfZ%2FTLPD4lpXxIri0SVPmt%2BS%2FQumQRZyBtnJDq%2BCuBnsoRaOdcXVvf48IZ4LZhQ14yqO3fLmkYbZ867P4cGIVZYkO7T3aoUozFUiCaOMij50gHBBU6TCoJ%2B8J57M6QdvNftgI5iSHorgZw0pvGvmWGkqY%2BBJK5vjcbme6%2B0HHReIPg1ioz0ECnUV7ZUm3KzvBAA2r6erfooUy1cJ&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20250228T145807Z&X-Amz-SignedHeaders=host&X-Amz-Expires=300&X-Amz-Credential=ASIAQ3PHCVTYV45K4XRY%2F20250228%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=c27c6e9a5971998c6b9de0bfec810d9a589dd5c292da00f853932326e453eb54&hash=483f8c92eabff4d24c2a2ead236b7ea0fe962ef0333375f58904270bea7b4835&host=68042c943591013ac2b2430a89b270f6af2c76d8dfd086a07176afe7c76c2c61&pii=S1877050921001022&tid=spdf-e5b08ff2-15ab-42ff-adfe-63749a13b9b7&sid=c71e306f329d16489e4882919365863acfc1gxrqb&type=client&tsoh=d3d3LnNjaWVuY2VkaXJlY3QuY29t&rh=d3d3LnNjaWVuY2VkaXJlY3QuY29t&ua=071a5f52595454505006&rr=9191455b2845d8dc&cc=at
+        let result = if P % 3 == 0 {
+            let exponent = P / 3;
+            modular_exponentiate(n.value, exponent, P)
+        } else if P % 3 == 2 {
+            let exponent = 2 * (P / 3) + 1;
+            modular_exponentiate(n.value, exponent, P)
+        } else {
+            // if P % 3 == 1
+            todo!()
+        };
+
+        Self::Value { value: result }
+    }
 }
 
 impl<const P: u64> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
