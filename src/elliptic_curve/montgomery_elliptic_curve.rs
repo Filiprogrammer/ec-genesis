@@ -1,7 +1,7 @@
 use super::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use super::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
 use super::{EllipticCurve, EllipticCurvePoint, NonZeroU128WithInfinity};
-use crate::field::{Field, FieldValue, SqrtResult};
+use crate::field::{DepressedCubicRoots, Field, FieldValue, SqrtResult};
 use std::fmt::Display;
 
 pub struct MontgomeryEllipticCurve<F: Field> {
@@ -79,13 +79,52 @@ impl<F: Field> TryFrom<WeierstrassEllipticCurve<F>> for MontgomeryEllipticCurve<
     }
 }
 
-impl<F: Field> TryFrom<ShortWeierstrassEllipticCurve<F>> for MontgomeryEllipticCurve<F> {
+impl<F: Field + Copy> TryFrom<ShortWeierstrassEllipticCurve<F>> for MontgomeryEllipticCurve<F> {
     type Error = &'static str;
 
     fn try_from(
         short_weierstrass_curve: ShortWeierstrassEllipticCurve<F>,
     ) -> Result<Self, Self::Error> {
-        todo!();
+        if let NonZeroU128WithInfinity::Finite(order) = short_weierstrass_curve.order() {
+            if order.get() % 4 != 0 {
+                return Err("Order is not divisible by 4");
+            }
+        }
+
+        let field = short_weierstrass_curve.field();
+        let short_weierstrass_a = short_weierstrass_curve.a();
+        let short_weierstrass_b = short_weierstrass_curve.b();
+
+        let x = match field.solve_depressed_cubic(short_weierstrass_a, short_weierstrass_b) {
+            DepressedCubicRoots::None => {
+                panic!("An elliptic curve with even order must have at least one nontrivial 2-torsion point on a field with odd characteristic.")
+                // A 2-torsion point on an elliptic curve is any point that, when added to itself, results in the point at infinity.
+                // In the case of the short Weierstrass form, a nontrivial 2-torsion point has y = 0.
+                // The trivial 2-torsion point is just the point at infinity.
+            }
+            DepressedCubicRoots::One(x) => x,
+            DepressedCubicRoots::Two(x, _) => x, // Choose one result arbitrarily
+            DepressedCubicRoots::Three(x, _, _) => x, // Choose one result arbitrarily
+        };
+
+        let s_inverse = match field
+            .sqrt(&field.add(&field.mul_factor(3, &field.mul(&x, &x)), short_weierstrass_a))
+        {
+            SqrtResult::Two(v1, _) => v1, // Choose one result arbitrarily
+            SqrtResult::One(v) => v,
+            SqrtResult::None => return Err("3x^2 + a is not a quadratic residue in the field"),
+        };
+
+        let s = match field.multiplicative_inverse(&s_inverse) {
+            Some(s) => s,
+            None => return Err("3x^2 + a must not be 0"),
+        };
+
+        Ok(Self {
+            field,
+            a: field.mul_factor(3, &field.mul(&x, &s)),
+            b: s,
+        })
     }
 }
 

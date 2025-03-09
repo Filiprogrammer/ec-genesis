@@ -1,3 +1,4 @@
+use elliptic_curve_rs::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use elliptic_curve_rs::elliptic_curve::{
     Coordinates, EllipticCurve, EllipticCurvePoint, NonZeroU128WithInfinity,
@@ -216,4 +217,38 @@ fn test_prime_field_ec_short_weierstrass_order() {
     prime_field_ec_short_weierstrass_order::<379>(9, 1, 348);
     prime_field_ec_short_weierstrass_order::<1223>(2, 3, 1230);
     prime_field_ec_short_weierstrass_order::<2399>(0, 7, 2400);
+}
+
+fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: u64>(
+    short_weierstrass_params: (u64, u64),
+    expected_montgomery_params: Option<(u64, u64)>,
+) {
+    let field = PrimeField::<MODULUS>::new().unwrap();
+    let a = PrimeFieldValue::from(short_weierstrass_params.0);
+    let b = PrimeFieldValue::from(short_weierstrass_params.1);
+    let ec_short_weierstrass = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
+
+    let ec_montgomery = MontgomeryEllipticCurve::try_from(ec_short_weierstrass);
+
+    match (ec_montgomery, expected_montgomery_params) {
+        (Ok(ec_montgomery), Some(expected_montgomery_params)) => {
+            assert!(ec_montgomery.a() == &PrimeFieldValue::from(expected_montgomery_params.0));
+
+            // This check is not strictly necessary since B can be chosen arbitrarily as long as it's not 0.
+            // It's more important to test whether the point arithmetics work out correctly.
+            assert!(ec_montgomery.b() == &PrimeFieldValue::from(expected_montgomery_params.1));
+        }
+        (Err(_), None) => return,
+        (Ok(_), None) => panic!("Unexpectedly succeeded to convert curve"),
+        (Err(_), Some(_)) => panic!("Unexpectedly failed to convert curve"),
+    };
+}
+
+#[test]
+fn test_prime_field_ec_montgomery_from_short_weierstrass() {
+    // TODO: Confirm whether this is actually correct
+    prime_field_ec_montgomery_from_short_weierstrass::<59>((58, 1), None);
+
+    // TODO: Confirm whether this is actually correct. So far I have only confirmed with ChatGPT.
+    prime_field_ec_montgomery_from_short_weierstrass::<19>((2, 16), Some((13, 17)));
 }

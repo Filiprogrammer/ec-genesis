@@ -1,3 +1,4 @@
+use elliptic_curve_rs::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use elliptic_curve_rs::elliptic_curve::{Coordinates, EllipticCurve, EllipticCurvePoint};
 use elliptic_curve_rs::field::real_field::{RealField, RealFieldValue};
@@ -121,4 +122,34 @@ fn real_field_ec_short_weierstrass_get_y(a: f64, b: f64, x: f64, expected_y: Opt
 #[test]
 fn test_real_field_ec_short_weierstrass_get_y() {
     real_field_ec_short_weierstrass_get_y(1.0, 7.0, 1.0, Some((3.0, -3.0)));
+}
+
+fn real_field_ec_montgomery_from_short_weierstrass(
+    short_weierstrass_params: (f64, f64),
+    expected_montgomery_params: (f64, f64),
+) {
+    let field = RealField::new();
+    let a = RealFieldValue::from(short_weierstrass_params.0);
+    let b = RealFieldValue::from(short_weierstrass_params.1);
+    let ec_short_weierstrass = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
+
+    let ec_montgomery = MontgomeryEllipticCurve::try_from(ec_short_weierstrass).unwrap();
+
+    assert!(ec_montgomery.a() == &RealFieldValue::from(expected_montgomery_params.0));
+
+    // This check is not strictly necessary since B can be chosen arbitrarily as long as it's not 0.
+    // It's more important to test whether the point arithmetics work out correctly.
+    assert!(ec_montgomery.b() == &RealFieldValue::from(expected_montgomery_params.1));
+}
+
+#[test]
+fn test_real_field_ec_montgomery_from_short_weierstrass() {
+    real_field_ec_montgomery_from_short_weierstrass(
+        (-1.0, 1.0),
+        (-1.9244376575934621, 0.48423833593380167),
+    );
+    real_field_ec_montgomery_from_short_weierstrass(
+        (-1.0, 0.0),
+        (2.1213203435596424, 0.70710678118654746),
+    );
 }
