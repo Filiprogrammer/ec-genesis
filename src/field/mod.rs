@@ -4,6 +4,13 @@ pub enum SqrtResult<F: Field> {
     Two(F::Value, F::Value),
 }
 
+pub enum DepressedCubicRoots<F: Field> {
+    None,
+    One(F::Value),
+    Two(F::Value, F::Value),
+    Three(F::Value, F::Value, F::Value),
+}
+
 pub trait Field: Sized {
     type Value: FieldValue<Self> + Clone + From<u64> + PartialEq;
 
@@ -17,6 +24,7 @@ pub trait Field: Sized {
     fn div(&self, lhs: &Self::Value, rhs: &Self::Value) -> Option<Self::Value>;
     fn sqrt(&self, n: &Self::Value) -> SqrtResult<Self>;
     fn cbrt(&self, n: &Self::Value) -> Self::Value;
+    fn solve_depressed_cubic(&self, a: &Self::Value, b: &Self::Value) -> DepressedCubicRoots<Self>;
 }
 
 pub trait FieldValue<F: Field> {

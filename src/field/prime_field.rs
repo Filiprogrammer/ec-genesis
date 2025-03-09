@@ -1,4 +1,5 @@
-use super::{Field, FieldValue, SqrtResult};
+use super::{DepressedCubicRoots, Field, FieldValue, SqrtResult};
+use crate::polynomial::Polynomial;
 use crate::random;
 use std::fmt::Display;
 use std::ops::{Add, BitAnd, Div, Mul, Rem, ShrAssign, Sub};
@@ -187,6 +188,132 @@ impl<const P: u64> Field for PrimeField<P> {
         };
 
         Self::Value { value: result }
+    }
+
+    fn solve_depressed_cubic(&self, a: &Self::Value, b: &Self::Value) -> DepressedCubicRoots<Self> {
+        if self.characteristic() == 2 {
+            // The Cantor-Zassenhaus algorithm does not work on fields with characteristic 2.
+            todo!()
+        }
+
+        // Check whether the depressed cubic is square-free,
+        // if it is not, remove its repeated factors, to make it square-free.
+        let acube = self.mul(&self.mul(a, a), a);
+        let bsquare = self.mul(b, b);
+        if self
+            .add(&self.mul_factor(4, &acube), &self.mul_factor(27, &bsquare))
+            .is_identity_element()
+        {
+            // The depressed cubic is non-square-free
+            // Make it square-free, so it can be used by the Cantor-Zassenhaus algorithm.
+            // TODO: Make it square-free
+            todo!();
+        }
+
+        // The Cantor-Zassenhaus algorithm can now be used on the square-free cubic.
+        // f(x) = x^3 + ax + b
+        let f = Polynomial::new(
+            *self,
+            vec![
+                b.clone(),
+                a.clone(),
+                self.identity_element(),
+                Self::Value { value: 1 },
+            ],
+        );
+
+        let polynomial_pow = |base: Polynomial<Self>, exponent: u64| {
+            let mut result = Polynomial::new(*self, vec![Self::Value { value: 1 }]);
+            let exponent_msb =
+                std::mem::size_of_val(&exponent) as u32 * 8 - exponent.leading_zeros();
+
+            for i in (0..exponent_msb).rev() {
+                // Square
+                result = &result * &result;
+
+                if (exponent & (1 << i)) != 0 {
+                    // Multiply
+                    result = &result * &base;
+                }
+            }
+
+            result
+        };
+
+        let mut iteration_count = 0;
+
+        let g = loop {
+            // Choose a random polynomial with degree less than 3
+            let rnd_poly = Polynomial::random(*self, 1, 2);
+
+            // Determine the exponent
+            let e_double = Self::Value {
+                value: modular_subtract(modular_exponentiate(P, rnd_poly.degree() as u64, P), 1, P),
+            };
+            let exponent = self
+                .div(&e_double, &Self::Value { value: 2 })
+                .expect("div by 2 must succeed")
+                .value;
+
+            // Compute the test polynomial
+            let rnd_poly_pow_e = polynomial_pow(rnd_poly, exponent);
+            let h = rnd_poly_pow_e % &f;
+
+            // Compute a nontrivial factor
+            let g = (h - Polynomial::new(*self, vec![Self::Value { value: 1 }])).gcd(&f);
+
+            // Check whether g is a nontrivial factor. If not, try again.
+            if g.degree() >= 1 && g.degree() < f.degree() {
+                // Found a nontrivial factor
+                break g;
+            }
+
+            // TODO: This is not the most elegant solution, since it is not deterministic.
+            if iteration_count >= 50 {
+                // Still did not find a nontrivial factor after 50 iterations.
+                // Assuming that there is none.
+                return DepressedCubicRoots::None;
+            }
+
+            iteration_count += 1;
+        };
+
+        let reduced_quadratic_formula = |p: &Self::Value, q: &Self::Value| {
+            let p_half = self.div(p, &Self::Value { value: 2 }).expect("div by 2 must succeed");
+            let p_half_squared = self.mul(&p_half, &p_half);
+            match self.sqrt(&self.sub(&p_half_squared, q)) {
+                SqrtResult::None => SqrtResult::<Self>::None,
+                SqrtResult::One(v) => SqrtResult::One(self.sub(&v, &p_half)),
+                SqrtResult::Two(v1, v2) => {
+                    SqrtResult::Two(self.sub(&v1, &p_half), self.sub(&v2, &p_half))
+                }
+            }
+        };
+
+        let (x1, quadratic) = match g.degree() {
+            1 => {
+                let x1 = self.sub(&self.identity_element(), &g.coefficients()[0]);
+                let q = f / &g;
+
+                (x1, q)
+            }
+            2 => {
+                let h = f / &g;
+                assert_eq!(h.degree(), 1);
+                let x1 = self.sub(&self.identity_element(), &h.coefficients()[0]);
+
+                (x1, g)
+            }
+            _ => panic!("Unexpected degree of g"),
+        };
+
+        // Find the other roots
+        match reduced_quadratic_formula(&quadratic.coefficients()[1], &quadratic.coefficients()[0])
+        {
+            SqrtResult::None => DepressedCubicRoots::One(x1),
+            SqrtResult::One(x2) => DepressedCubicRoots::Two(x1, x2),
+            SqrtResult::Two(x2, x3) => DepressedCubicRoots::Three(x1, x2, x3),
+        }
     }
 }
 
