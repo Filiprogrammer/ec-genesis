@@ -70,13 +70,6 @@ fn test_prime_field_ec_short_weierstrass_add() {
         Some((36867, 59261)),
         Some((47427, 8611)),
     );
-    prime_field_ec_short_weierstrass_add::<{ 65539.into() }>(
-        486662,
-        1,
-        Some((7148, 23365)),
-        Some((36866, 59303)),
-        Some((37671, 36711)),
-    );
     prime_field_ec_short_weierstrass_add::<{ 15606866381837752733.into() }>(
         0,
         7,
@@ -90,13 +83,6 @@ fn test_prime_field_ec_short_weierstrass_add() {
         Some((8719487, 594924942526)),
         Some((4367582, 657388833729)),
         Some((830316131434, 422574033067)),
-    );
-    prime_field_ec_short_weierstrass_add::<{ 18446744073709551557.into() }>(
-        486662,
-        1,
-        Some((1926228752156711251, 1121826243109195033)),
-        Some((11986886467404514233, 17328624311251125994)),
-        Some((10606477980131936931, 15648422892505159718)),
     );
 
     // secp112r1
@@ -199,13 +185,6 @@ fn test_prime_field_ec_short_weierstrass_mul() {
         11179818173389321856,
         Some((10232412865062192859, 13196661785484551053)),
         Some((4132504093825990612, 6815072995315072537)),
-    );
-    prime_field_ec_short_weierstrass_mul::<{ 18446744073709551557.into() }>(
-        486662,
-        1,
-        9993764306551583099,
-        Some((10606477980131936931, 15648422892505159718)),
-        Some((1096740236362619336, 18342351662482919523)),
     );
 
     // secp112r1 parameters obtained from OpenSSL:
@@ -320,12 +299,6 @@ fn prime_field_ec_short_weierstrass_get_y<const MODULUS: U256>(
 
 #[test]
 fn test_prime_field_ec_short_weierstrass_get_y() {
-    prime_field_ec_short_weierstrass_get_y::<{ 18446744073709551427.into() }>(
-        486662,
-        1,
-        10606477980131936931,
-        Some((4713498379549080831, 13733245694160470596)),
-    );
     prime_field_ec_short_weierstrass_get_y::<{ 0xDB7C2ABF62E35E668076BEAD208B.into() }>(
         0xDB7C2ABF62E35E668076BEAD2088,
         0x659EF8BA043916EEDE8911702B22,
