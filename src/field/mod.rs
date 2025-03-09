@@ -20,6 +20,7 @@ pub trait Field: Sized {
 }
 
 pub trait FieldValue<F: Field> {
+    fn random() -> Self;
     fn is_identity_element(&self) -> bool;
 }
 

@@ -1,4 +1,5 @@
 use super::{Field, FieldValue, SqrtResult};
+use crate::random;
 use std::fmt::Display;
 use std::ops::{Add, BitAnd, Div, Mul, Rem, ShrAssign, Sub};
 
@@ -190,6 +191,12 @@ impl<const P: u64> Field for PrimeField<P> {
 }
 
 impl<const P: u64> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
+    fn random() -> Self {
+        Self {
+            value: random::random() % P,
+        }
+    }
+
     fn is_identity_element(&self) -> bool {
         self.value == 0
     }

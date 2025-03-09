@@ -1,4 +1,5 @@
 use super::{Field, FieldValue, SqrtResult};
+use crate::random;
 
 #[derive(Clone, Copy)]
 pub struct RealField(());
@@ -118,6 +119,12 @@ impl Field for RealField {
 }
 
 impl FieldValue<RealField> for RealFieldValue {
+    fn random() -> Self {
+        Self {
+            value: random::random() as f64,
+        }
+    }
+
     fn is_identity_element(&self) -> bool {
         self.value == 0.0
     }
