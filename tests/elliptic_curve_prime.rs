@@ -251,4 +251,8 @@ fn test_prime_field_ec_montgomery_from_short_weierstrass() {
 
     // TODO: Confirm whether this is actually correct. So far I have only confirmed with ChatGPT.
     prime_field_ec_montgomery_from_short_weierstrass::<19>((2, 16), Some((13, 17)));
+
+    // This conversion might need multiple attempts internally,
+    // since not all roots satisfy the 3x^2 + a being a quadratic residue condition.
+    prime_field_ec_montgomery_from_short_weierstrass::<11>((1, 9), Some((4, 5)));
 }
