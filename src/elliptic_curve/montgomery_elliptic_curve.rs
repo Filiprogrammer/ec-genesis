@@ -74,23 +74,19 @@ impl<F: Field + Copy> MontgomeryEllipticCurve<F> {
 #[derive(Debug)]
 pub enum MontgomeryEllipticCurveFromWeierstrassError {
     OrderNotDivisibleBy4,
-    NonQuadraticResidue,
-    ZeroMultiplicativeInverse,
+    NoValidAffine2TorsionPoint,
 }
 
 impl Display for MontgomeryEllipticCurveFromWeierstrassError {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
             Self::OrderNotDivisibleBy4 => write!(f, "Order of the curve is not divisible by 4"),
-            Self::NonQuadraticResidue => {
-                write!(
-                    f,
-                    "3x^2 + a is not a quadratic residue, where x is a root of x^3 + ax + b = 0"
-                )
-            }
-            Self::ZeroMultiplicativeInverse => {
-                write!(f, "(3x^2 + a)^(-1) requires 3x^2 + a != 0 at some root of x^3 + ax + b")
-            }
+            Self::NoValidAffine2TorsionPoint => write!(
+                f,
+                r#"No root of the polynomial (x^3 + ax + b) satisfies both conditions:,
+                1. (3x^2 + a != 0), which is necessary for (3x^2 + a)^(-1) to exist
+                2. (3x^2 + a) is a quadratic residue in the field"#
+            ),
         }
     }
 }
@@ -119,28 +115,36 @@ impl<F: Field + Copy> TryFrom<ShortWeierstrassEllipticCurve<F>> for MontgomeryEl
         let short_weierstrass_a = short_weierstrass_curve.a();
         let short_weierstrass_b = short_weierstrass_curve.b();
 
-        let x = match field.solve_depressed_cubic(short_weierstrass_a, short_weierstrass_b) {
+        let calculate_s = |x: &F::Value| {
+            let quadratic_residue =
+                field.add(&field.mul_factor(3, &field.mul(x, x)), short_weierstrass_a);
+            match field.multiplicative_inverse(&quadratic_residue) {
+                Some(v) => match field.sqrt(&v) {
+                    SqrtResult::Two(s1, _) => Some(s1), // Choose one result arbitrarily
+                    SqrtResult::One(s) => Some(s),
+                    SqrtResult::None => None,
+                },
+                None => None,
+            }
+        };
+
+        let (x, s) = match field.solve_depressed_cubic(short_weierstrass_a, short_weierstrass_b) {
             DepressedCubicRoots::None => {
                 panic!("An elliptic curve with even order must have at least one nontrivial 2-torsion point on a field with odd characteristic.")
                 // A 2-torsion point on an elliptic curve is any point that, when added to itself, results in the point at infinity.
                 // In the case of the short Weierstrass form, a nontrivial 2-torsion point has y = 0.
                 // The trivial 2-torsion point is just the point at infinity.
             }
-            DepressedCubicRoots::One(x) => x,
+            DepressedCubicRoots::One(x) => calculate_s(&x)
+                .map(|s| (x, s))
+                .ok_or(Self::Error::NoValidAffine2TorsionPoint)?,
             DepressedCubicRoots::Two(_, _) => {
                 panic!("Depressed cubic must not have exactly two roots when discriminant != 0")
             }
-            DepressedCubicRoots::Three(x, _, _) => x, // Choose one result arbitrarily
-        };
-
-        let quad_residue = field.add(&field.mul_factor(3, &field.mul(&x, &x)), short_weierstrass_a);
-        let s = match field.multiplicative_inverse(&quad_residue) {
-            Some(v) => match field.sqrt(&v) {
-                SqrtResult::Two(s1, _) => s1, // Choose one result arbitrarily
-                SqrtResult::One(s) => s,
-                SqrtResult::None => return Err(Self::Error::NonQuadraticResidue), // TODO: Maybe attempt with a different root
-            },
-            None => return Err(Self::Error::ZeroMultiplicativeInverse), // TODO: Maybe attempt with a different root
+            DepressedCubicRoots::Three(x1, x2, x3) => [x1, x2, x3]
+                .into_iter()
+                .find_map(|x| calculate_s(&x).map(|s| (x, s)))
+                .ok_or(Self::Error::NoValidAffine2TorsionPoint)?,
         };
 
         Ok(Self {

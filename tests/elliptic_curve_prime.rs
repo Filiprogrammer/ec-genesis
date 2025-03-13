@@ -221,7 +221,7 @@ fn test_prime_field_ec_short_weierstrass_order() {
 
 fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: u64>(
     short_weierstrass_params: (u64, u64),
-    expected_montgomery_params: Option<(u64, u64)>,
+    expected_montgomery_params: Vec<(u64, u64)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = PrimeFieldValue::from(short_weierstrass_params.0);
@@ -230,29 +230,39 @@ fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: u64>(
 
     let ec_montgomery = MontgomeryEllipticCurve::try_from(ec_short_weierstrass);
 
-    match (ec_montgomery, expected_montgomery_params) {
-        (Ok(ec_montgomery), Some(expected_montgomery_params)) => {
-            assert!(ec_montgomery.a() == &PrimeFieldValue::from(expected_montgomery_params.0));
+    match (ec_montgomery, expected_montgomery_params.is_empty()) {
+        (Ok(ec_montgomery), false) => {
+            for (expected_a, expected_b) in expected_montgomery_params {
+                if ec_montgomery.a() != &PrimeFieldValue::from(expected_a) {
+                    continue;
+                }
 
-            // This check is not strictly necessary since B can be chosen arbitrarily as long as it's not 0.
-            // It's more important to test whether the point arithmetics work out correctly.
-            assert!(ec_montgomery.b() == &PrimeFieldValue::from(expected_montgomery_params.1));
+                // This check is not strictly necessary since B can be chosen arbitrarily as long as it's not 0.
+                // It's more important to test whether the point arithmetics work out correctly.
+                assert!(ec_montgomery.b() == &PrimeFieldValue::from(expected_b));
+                return;
+            }
+
+            panic!("Unexpected curve parameters");
         }
-        (Err(_), None) => return,
-        (Ok(_), None) => panic!("Unexpectedly succeeded to convert curve"),
-        (Err(_), Some(_)) => panic!("Unexpectedly failed to convert curve"),
+        (Err(_), true) => return,
+        (Ok(_), true) => panic!("Unexpectedly succeeded to convert curve"),
+        (Err(_), false) => panic!("Unexpectedly failed to convert curve"),
     };
 }
 
 #[test]
 fn test_prime_field_ec_montgomery_from_short_weierstrass() {
     // TODO: Confirm whether this is actually correct
-    prime_field_ec_montgomery_from_short_weierstrass::<59>((58, 1), None);
+    prime_field_ec_montgomery_from_short_weierstrass::<59>((58, 1), vec![]);
 
     // TODO: Confirm whether this is actually correct. So far I have only confirmed with ChatGPT.
-    prime_field_ec_montgomery_from_short_weierstrass::<19>((2, 16), Some((13, 17)));
+    prime_field_ec_montgomery_from_short_weierstrass::<19>((2, 16), vec![(13, 17)]);
 
+    // When multiple affine 2-torsion points exist, there can be multiple correct conversions,
+    // but they are isomorphic and represent the same elliptic curve,
+    // just written in different coordinates.
     // This conversion might need multiple attempts internally,
     // since not all roots satisfy the 3x^2 + a being a quadratic residue condition.
-    prime_field_ec_montgomery_from_short_weierstrass::<11>((1, 9), Some((4, 5)));
+    prime_field_ec_montgomery_from_short_weierstrass::<11>((1, 9), vec![(4, 5), (3, 3)]);
 }
