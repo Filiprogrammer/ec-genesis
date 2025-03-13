@@ -19,11 +19,11 @@ pub enum MontgomeryEllipticCurveConstructError {
 impl Display for MontgomeryEllipticCurveConstructError {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            MontgomeryEllipticCurveConstructError::SingularCurve => write!(
+            Self::SingularCurve => write!(
                 f,
                 "Curve is singular: Invalid parameters A and B: A^2 must not be 4 and B must not be 0, so to satisfy the discriminant 16(A^2 - 4)B^2 not being 0."
             ),
-            MontgomeryEllipticCurveConstructError::InvalidFieldCharacteristic => {
+            Self::InvalidFieldCharacteristic => {
                 write!(f, "Montgomery form is not compatible with a field of characteristic 2")
             }
         }

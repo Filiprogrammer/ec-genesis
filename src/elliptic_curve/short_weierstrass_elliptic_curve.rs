@@ -20,11 +20,11 @@ pub enum ShortWeierstrassEllipticCurveConstructError {
 impl Display for ShortWeierstrassEllipticCurveConstructError {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            ShortWeierstrassEllipticCurveConstructError::SingularCurve => write!(
+            Self::SingularCurve => write!(
                 f,
                 "Curve is singular: Invalid parameters a and b: The discriminant -16(4a^3 + 27b^2) must not equal 0"
             ),
-            ShortWeierstrassEllipticCurveConstructError::InvalidFieldCharacteristic => {
+            Self::InvalidFieldCharacteristic => {
                 write!(f, "The General Weierstrass Form cannot be transformed to the Short Weierstrass Form on a field of characteristic 2 or 3")
             }
         }
