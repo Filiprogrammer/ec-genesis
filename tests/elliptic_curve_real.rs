@@ -3,6 +3,7 @@ use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWe
 use elliptic_curve_rs::elliptic_curve::{Coordinates, EllipticCurve, EllipticCurvePoint};
 use elliptic_curve_rs::field::real_field::{RealField, RealFieldValue};
 use elliptic_curve_rs::field::SqrtResult;
+use std::f64::consts::FRAC_1_SQRT_2;
 
 fn real_field_ec_short_weierstrass_add(
     a: f64,
@@ -150,6 +151,6 @@ fn test_real_field_ec_montgomery_from_short_weierstrass() {
     );
     real_field_ec_montgomery_from_short_weierstrass(
         (-1.0, 0.0),
-        (2.1213203435596424, 0.70710678118654746),
+        (3.0 * FRAC_1_SQRT_2, FRAC_1_SQRT_2),
     );
 }

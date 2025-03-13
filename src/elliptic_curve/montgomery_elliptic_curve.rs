@@ -71,8 +71,32 @@ impl<F: Field + Copy> MontgomeryEllipticCurve<F> {
     }
 }
 
+#[derive(Debug)]
+pub enum MontgomeryEllipticCurveFromWeierstrassError {
+    OrderNotDivisibleBy4,
+    NonQuadraticResidue,
+    ZeroMultiplicativeInverse,
+}
+
+impl Display for MontgomeryEllipticCurveFromWeierstrassError {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match self {
+            Self::OrderNotDivisibleBy4 => write!(f, "Order of the curve is not divisible by 4"),
+            Self::NonQuadraticResidue => {
+                write!(
+                    f,
+                    "3x^2 + a is not a quadratic residue, where x is a root of x^3 + ax + b = 0"
+                )
+            }
+            Self::ZeroMultiplicativeInverse => {
+                write!(f, "(3x^2 + a)^(-1) requires 3x^2 + a != 0 at some root of x^3 + ax + b")
+            }
+        }
+    }
+}
+
 impl<F: Field> TryFrom<WeierstrassEllipticCurve<F>> for MontgomeryEllipticCurve<F> {
-    type Error = &'static str;
+    type Error = MontgomeryEllipticCurveFromWeierstrassError;
 
     fn try_from(weierstrass_curve: WeierstrassEllipticCurve<F>) -> Result<Self, Self::Error> {
         todo!();
@@ -80,14 +104,14 @@ impl<F: Field> TryFrom<WeierstrassEllipticCurve<F>> for MontgomeryEllipticCurve<
 }
 
 impl<F: Field + Copy> TryFrom<ShortWeierstrassEllipticCurve<F>> for MontgomeryEllipticCurve<F> {
-    type Error = &'static str;
+    type Error = MontgomeryEllipticCurveFromWeierstrassError;
 
     fn try_from(
         short_weierstrass_curve: ShortWeierstrassEllipticCurve<F>,
     ) -> Result<Self, Self::Error> {
         if let NonZeroU128WithInfinity::Finite(order) = short_weierstrass_curve.order() {
             if order.get() % 4 != 0 {
-                return Err("Order is not divisible by 4");
+                return Err(Self::Error::OrderNotDivisibleBy4);
             }
         }
 
@@ -103,21 +127,20 @@ impl<F: Field + Copy> TryFrom<ShortWeierstrassEllipticCurve<F>> for MontgomeryEl
                 // The trivial 2-torsion point is just the point at infinity.
             }
             DepressedCubicRoots::One(x) => x,
-            DepressedCubicRoots::Two(x, _) => x, // Choose one result arbitrarily
+            DepressedCubicRoots::Two(_, _) => {
+                panic!("Depressed cubic must not have exactly two roots when discriminant != 0")
+            }
             DepressedCubicRoots::Three(x, _, _) => x, // Choose one result arbitrarily
         };
 
-        let s_inverse = match field
-            .sqrt(&field.add(&field.mul_factor(3, &field.mul(&x, &x)), short_weierstrass_a))
-        {
-            SqrtResult::Two(v1, _) => v1, // Choose one result arbitrarily
-            SqrtResult::One(v) => v,
-            SqrtResult::None => return Err("3x^2 + a is not a quadratic residue in the field"),
-        };
-
-        let s = match field.multiplicative_inverse(&s_inverse) {
-            Some(s) => s,
-            None => return Err("3x^2 + a must not be 0"),
+        let quad_residue = field.add(&field.mul_factor(3, &field.mul(&x, &x)), short_weierstrass_a);
+        let s = match field.multiplicative_inverse(&quad_residue) {
+            Some(v) => match field.sqrt(&v) {
+                SqrtResult::Two(s1, _) => s1, // Choose one result arbitrarily
+                SqrtResult::One(s) => s,
+                SqrtResult::None => return Err(Self::Error::NonQuadraticResidue), // TODO: Maybe attempt with a different root
+            },
+            None => return Err(Self::Error::ZeroMultiplicativeInverse), // TODO: Maybe attempt with a different root
         };
 
         Ok(Self {
