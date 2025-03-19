@@ -1,6 +1,6 @@
 use super::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use super::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
-use super::{EllipticCurve, EllipticCurvePoint, NonZeroU128WithInfinity};
+use super::{EllipticCurve, NonZeroU128WithInfinity};
 use crate::field::{Field, SqrtResult};
 
 pub struct WeierstrassEllipticCurve<F: Field> {
@@ -61,28 +61,13 @@ impl<F: Field> From<MontgomeryEllipticCurve<F>> for WeierstrassEllipticCurve<F> 
     }
 }
 
-impl<F: Field> EllipticCurve<F> for WeierstrassEllipticCurve<F>
-where
-    EllipticCurvePoint<F>: Clone,
-{
-    fn add(&self, p: &EllipticCurvePoint<F>, q: &EllipticCurvePoint<F>) -> EllipticCurvePoint<F> {
-        todo!();
-    }
-
-    fn mul(&self, factor: u64, p: &EllipticCurvePoint<F>) -> EllipticCurvePoint<F> {
-        todo!();
-    }
-
+impl<F: Field> EllipticCurve<F> for WeierstrassEllipticCurve<F> {
     fn get_y(&self, x: &F::Value) -> SqrtResult<F> {
         todo!();
     }
 
     fn discriminant(&self) -> F::Value {
         // -b_2^2 * b_8 - 8b_4^3 - 27b_6^2 + 9b_2 * b_4 * b_6
-        todo!();
-    }
-
-    fn is_point_on_curve(&self, p: &EllipticCurvePoint<F>) -> bool {
         todo!();
     }
 

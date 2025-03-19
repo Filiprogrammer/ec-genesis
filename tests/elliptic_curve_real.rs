@@ -1,6 +1,12 @@
+use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::affine_elliptic_curve_point::{
+    AffineEllipticCurvePoint, CoordinatesXY,
+};
+use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::{
+    EllipticCurvePoint, EllipticCurvePointOps,
+};
 use elliptic_curve_rs::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
-use elliptic_curve_rs::elliptic_curve::{Coordinates, EllipticCurve, EllipticCurvePoint};
+use elliptic_curve_rs::elliptic_curve::EllipticCurve;
 use elliptic_curve_rs::field::real_field::RealField;
 use elliptic_curve_rs::field::SqrtResult;
 use std::f64::consts::FRAC_1_SQRT_2;
@@ -16,14 +22,16 @@ fn real_field_ec_short_weierstrass_add(
     let a = field.value(a);
     let b = field.value(b);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
-    let p = EllipticCurvePoint::Finite(Coordinates::new(field.value(p.0), field.value(p.1)));
-    let q = EllipticCurvePoint::Finite(Coordinates::new(field.value(q.0), field.value(q.1)));
-    let r = ec.add(&p, &q);
+    let p =
+        AffineEllipticCurvePoint::Finite(CoordinatesXY::new(field.value(p.0), field.value(p.1)));
+    let q =
+        AffineEllipticCurvePoint::Finite(CoordinatesXY::new(field.value(q.0), field.value(q.1)));
+    let r = p.add(&q, &ec);
 
     match expected {
         Some(expected) => {
             assert_eq!(r.is_point_at_infinity(), false);
-            if let EllipticCurvePoint::Finite(coords) = r {
+            if let AffineEllipticCurvePoint::Finite(coords) = r {
                 assert!(coords.x() == &field.value(expected.0));
                 assert!(coords.y() == &field.value(expected.1));
             } else {
@@ -65,13 +73,14 @@ fn real_field_ec_short_weierstrass_mul(
     let a = field.value(a);
     let b = field.value(b);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
-    let p = EllipticCurvePoint::Finite(Coordinates::new(field.value(p.0), field.value(p.1)));
-    let r = ec.mul(factor, &p);
+    let p =
+        AffineEllipticCurvePoint::Finite(CoordinatesXY::new(field.value(p.0), field.value(p.1)));
+    let r = p.mul(factor, &ec);
 
     match expected {
         Some(expected) => {
             assert_eq!(r.is_point_at_infinity(), false);
-            if let EllipticCurvePoint::Finite(coords) = r {
+            if let AffineEllipticCurvePoint::Finite(coords) = r {
                 assert!(coords.x() == &field.value(expected.0));
                 assert!(coords.y() == &field.value(expected.1));
             } else {

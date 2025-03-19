@@ -1,6 +1,6 @@
 use super::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use super::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
-use super::{EllipticCurve, EllipticCurvePoint, NonZeroU128WithInfinity};
+use super::{EllipticCurve, NonZeroU128WithInfinity};
 use crate::field::{DepressedCubicRoots, Field, FieldValue, SqrtResult};
 use std::fmt::Display;
 
@@ -154,18 +154,7 @@ impl<F: Field + Copy> TryFrom<ShortWeierstrassEllipticCurve<F>> for MontgomeryEl
     }
 }
 
-impl<F: Field> EllipticCurve<F> for MontgomeryEllipticCurve<F>
-where
-    EllipticCurvePoint<F>: Clone,
-{
-    fn add(&self, p: &EllipticCurvePoint<F>, q: &EllipticCurvePoint<F>) -> EllipticCurvePoint<F> {
-        todo!();
-    }
-
-    fn mul(&self, factor: u64, p: &EllipticCurvePoint<F>) -> EllipticCurvePoint<F> {
-        todo!();
-    }
-
+impl<F: Field> EllipticCurve<F> for MontgomeryEllipticCurve<F> {
     fn get_y(&self, x: &F::Value) -> SqrtResult<F> {
         todo!();
     }
@@ -173,10 +162,6 @@ where
     fn discriminant(&self) -> F::Value {
         let reduced_disc = F::Value::mul(&self.a, &self.a) - self.field.value(4);
         (F::Value::mul(&self.b, &self.b) * reduced_disc).mul_factor(16)
-    }
-
-    fn is_point_on_curve(&self, p: &EllipticCurvePoint<F>) -> bool {
-        todo!();
     }
 
     fn order(&self) -> NonZeroU128WithInfinity {
