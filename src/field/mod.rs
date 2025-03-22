@@ -1,3 +1,5 @@
+use std::ops::{Add, AddAssign, Div, Mul, Sub};
+
 pub enum SqrtResult<F: Field> {
     None,
     One(F::Value),
@@ -12,24 +14,36 @@ pub enum DepressedCubicRoots<F: Field> {
 }
 
 pub trait Field: Sized {
-    type Value: FieldValue<Self> + Clone + From<u64> + PartialEq;
+    type Value: FieldValue<Self>
+        + Clone
+        + PartialEq
+        + Add<Self::Value, Output = Self::Value>
+        + for<'a> Add<&'a Self::Value, Output = Self::Value>
+        + AddAssign
+        + Sub<Self::Value, Output = Self::Value>
+        + for<'a> Sub<&'a Self::Value, Output = Self::Value>
+        + Mul<Self::Value, Output = Self::Value>
+        + for<'a> Mul<&'a Self::Value, Output = Self::Value>
+        + Div<Self::Value, Output = Option<Self::Value>>
+        + for<'a> Div<&'a Self::Value, Output = Option<Self::Value>>;
 
     fn identity_element(&self) -> Self::Value;
+    fn value(&self, value: u64) -> Self::Value;
+    fn random_value(&self) -> Self::Value;
     fn characteristic(&self) -> u64;
-    fn add(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value;
-    fn sub(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value;
-    fn mul(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value;
-    fn mul_factor(&self, factor: u32, n: &Self::Value) -> Self::Value;
-    fn multiplicative_inverse(&self, n: &Self::Value) -> Option<Self::Value>;
-    fn div(&self, lhs: &Self::Value, rhs: &Self::Value) -> Option<Self::Value>;
-    fn sqrt(&self, n: &Self::Value) -> SqrtResult<Self>;
-    fn cbrt(&self, n: &Self::Value) -> Self::Value;
     fn solve_depressed_cubic(&self, a: &Self::Value, b: &Self::Value) -> DepressedCubicRoots<Self>;
 }
 
-pub trait FieldValue<F: Field> {
-    fn random() -> Self;
+pub trait FieldValue<F: Field>: Sized {
     fn is_identity_element(&self) -> bool;
+    fn add(&self, other: &Self) -> Self;
+    fn sub(&self, rhs: &Self) -> Self;
+    fn mul(&self, other: &Self) -> Self;
+    fn mul_factor(&self, factor: u32) -> Self;
+    fn multiplicative_inverse(&self) -> Option<Self>;
+    fn div(&self, rhs: &Self) -> Option<Self>;
+    fn sqrt(&self) -> SqrtResult<F>;
+    fn cbrt(&self) -> Self;
 }
 
 pub mod prime_field;

@@ -38,7 +38,7 @@ impl<F: Field + Copy> Polynomial<F> {
             let mut coefficients = Vec::with_capacity(coefficients_len);
 
             for _ in 0..coefficients_len {
-                coefficients.push(F::Value::random());
+                coefficients.push(field.random_value());
             }
 
             prune_highest_zero_coefficients::<F>(&mut coefficients);
@@ -72,7 +72,7 @@ impl<F: Field + Copy> Polynomial<F> {
     }
 
     pub fn is_monic(&self) -> bool {
-        self.leading_coefficient() == &F::Value::from(1)
+        self.leading_coefficient() == &self.field.value(1)
     }
 
     pub fn divrem(&self, divisor: &Self) -> Option<(Self, Self)> {
@@ -104,13 +104,13 @@ impl<F: Field + Copy> Polynomial<F> {
 
         while !remainder.is_zero() && remainder.degree() >= divisor.degree() {
             // t = lead(r) / lead(d)
-            let t_coeff = field
-                .div(remainder.leading_coefficient(), divisor.leading_coefficient())
-                .expect("divisor must not be zero");
+            let t_coeff =
+                FieldValue::div(remainder.leading_coefficient(), divisor.leading_coefficient())
+                    .expect("divisor must not be zero");
             let t_degree = remainder.degree() - divisor.degree();
 
             // quotient += t
-            quotient[t_degree] = field.add(&quotient[t_degree], &t_coeff);
+            quotient[t_degree] = FieldValue::add(&quotient[t_degree], &t_coeff);
 
             let mut t_coeffs = Vec::with_capacity(t_degree + 1);
             t_coeffs.resize(t_degree, field.identity_element());
@@ -135,14 +135,14 @@ impl<F: Field + Copy> Polynomial<F> {
 
     pub fn normalize(&self) -> Self {
         let lead_coeff = self.leading_coefficient();
-        let normalization_factor = match self.field.multiplicative_inverse(lead_coeff) {
+        let normalization_factor = match lead_coeff.multiplicative_inverse() {
             Some(inverse) => inverse,
             None => return self.clone(),
         };
         let mut result = Vec::with_capacity(self.coefficients.len());
 
         for coeff in &self.coefficients {
-            result.push(self.field.mul(coeff, &normalization_factor));
+            result.push(FieldValue::mul(coeff, &normalization_factor));
         }
 
         Self {
@@ -226,7 +226,7 @@ fn add<F: Field + Copy>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<
     };
 
     for (a, b) in acoeffs.iter().zip(bcoeffs.iter()) {
-        result.push(field.add(a, b));
+        result.push(a.add(b));
     }
 
     result.extend_from_slice(&bcoeffs[acoeffs.len()..]);
@@ -248,12 +248,12 @@ fn sub<F: Field + Copy>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<
     let rcoeffs = &rhs.coefficients;
 
     for (l, r) in lcoeffs.iter().zip(rcoeffs.iter()) {
-        result.push(field.sub(l, r));
+        result.push(FieldValue::sub(l, r));
     }
 
     if lcoeffs.len() < rcoeffs.len() {
         for r in &rcoeffs[lcoeffs.len()..] {
-            result.push(field.sub(&field.identity_element(), r));
+            result.push(field.identity_element() - r);
         }
     } else {
         result.extend_from_slice(&lcoeffs[rcoeffs.len()..]);
@@ -280,7 +280,7 @@ fn mul<F: Field + Copy>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<
             let res_exp = a_exp + b_exp;
 
             // Multiply the coefficients
-            result[res_exp] = field.add(&result[res_exp], &field.mul(a, b));
+            result[res_exp] += FieldValue::mul(a, b);
         }
     }
 

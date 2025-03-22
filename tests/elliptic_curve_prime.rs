@@ -3,8 +3,8 @@ use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWe
 use elliptic_curve_rs::elliptic_curve::{
     Coordinates, EllipticCurve, EllipticCurvePoint, NonZeroU128WithInfinity,
 };
-use elliptic_curve_rs::field::prime_field::{PrimeField, PrimeFieldValue};
-use elliptic_curve_rs::field::SqrtResult;
+use elliptic_curve_rs::field::prime_field::PrimeField;
+use elliptic_curve_rs::field::{Field, SqrtResult};
 
 fn prime_field_ec_short_weierstrass_add<const MODULUS: u64>(
     a: u64,
@@ -14,25 +14,19 @@ fn prime_field_ec_short_weierstrass_add<const MODULUS: u64>(
     expected: Option<(u64, u64)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
-    let a = PrimeFieldValue::from(a);
-    let b = PrimeFieldValue::from(b);
+    let a = field.value(a);
+    let b = field.value(b);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
-    let p = EllipticCurvePoint::Finite(Coordinates::new(
-        PrimeFieldValue::from(p.0),
-        PrimeFieldValue::from(p.1),
-    ));
-    let q = EllipticCurvePoint::Finite(Coordinates::new(
-        PrimeFieldValue::from(q.0),
-        PrimeFieldValue::from(q.1),
-    ));
+    let p = EllipticCurvePoint::Finite(Coordinates::new(field.value(p.0), field.value(p.1)));
+    let q = EllipticCurvePoint::Finite(Coordinates::new(field.value(q.0), field.value(q.1)));
     let r = ec.add(&p, &q);
 
     match expected {
         Some(expected) => {
             assert_eq!(r.is_point_at_infinity(), false);
             if let EllipticCurvePoint::Finite(coords) = r {
-                assert!(coords.x() == &PrimeFieldValue::from(expected.0));
-                assert!(coords.y() == &PrimeFieldValue::from(expected.1));
+                assert!(coords.x() == &field.value(expected.0));
+                assert!(coords.y() == &field.value(expected.1));
             } else {
                 panic!("Unexpected point at infinity");
             }
@@ -96,21 +90,18 @@ fn prime_field_ec_short_weierstrass_mul<const MODULUS: u64>(
     expected: Option<(u64, u64)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
-    let a = PrimeFieldValue::from(a);
-    let b = PrimeFieldValue::from(b);
+    let a = field.value(a);
+    let b = field.value(b);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
-    let p = EllipticCurvePoint::Finite(Coordinates::new(
-        PrimeFieldValue::from(p.0),
-        PrimeFieldValue::from(p.1),
-    ));
+    let p = EllipticCurvePoint::Finite(Coordinates::new(field.value(p.0), field.value(p.1)));
     let r = ec.mul(factor, &p);
 
     match expected {
         Some(expected) => {
             assert_eq!(r.is_point_at_infinity(), false);
             if let EllipticCurvePoint::Finite(coords) = r {
-                assert!(coords.x() == &PrimeFieldValue::from(expected.0));
-                assert!(coords.y() == &PrimeFieldValue::from(expected.1));
+                assert!(coords.x() == &field.value(expected.0));
+                assert!(coords.y() == &field.value(expected.1));
             } else {
                 panic!("Unexpected point at infinity");
             }
@@ -166,15 +157,15 @@ fn prime_field_ec_short_weierstrass_get_y<const MODULUS: u64>(
     expected_y: Option<(u64, u64)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
-    let a = PrimeFieldValue::from(a);
-    let b = PrimeFieldValue::from(b);
+    let a = field.value(a);
+    let b = field.value(b);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
-    let y = ec.get_y(&PrimeFieldValue::from(x));
+    let y = ec.get_y(&field.value(x));
 
     match (expected_y, y) {
         (Some(expected_y), SqrtResult::Two(y1, y2)) => {
-            assert!(y1 == PrimeFieldValue::from(expected_y.0));
-            assert!(y2 == PrimeFieldValue::from(expected_y.1));
+            assert!(y1 == field.value(expected_y.0));
+            assert!(y2 == field.value(expected_y.1));
         }
         (None, SqrtResult::None) => {}
         _ => panic!("Got unexpected y value"),
@@ -197,8 +188,8 @@ fn prime_field_ec_short_weierstrass_order<const MODULUS: u64>(
     expected_order: u128,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
-    let a = PrimeFieldValue::from(a);
-    let b = PrimeFieldValue::from(b);
+    let a = field.value(a);
+    let b = field.value(b);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
 
     let order = ec.order();
@@ -224,8 +215,8 @@ fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: u64>(
     expected_montgomery_params: Vec<(u64, u64)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
-    let a = PrimeFieldValue::from(short_weierstrass_params.0);
-    let b = PrimeFieldValue::from(short_weierstrass_params.1);
+    let a = field.value(short_weierstrass_params.0);
+    let b = field.value(short_weierstrass_params.1);
     let ec_short_weierstrass = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
 
     let ec_montgomery = MontgomeryEllipticCurve::try_from(ec_short_weierstrass);
@@ -233,13 +224,13 @@ fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: u64>(
     match (ec_montgomery, expected_montgomery_params.is_empty()) {
         (Ok(ec_montgomery), false) => {
             for (expected_a, expected_b) in expected_montgomery_params {
-                if ec_montgomery.a() != &PrimeFieldValue::from(expected_a) {
+                if ec_montgomery.a() != &field.value(expected_a) {
                     continue;
                 }
 
                 // This check is not strictly necessary since B can be chosen arbitrarily as long as it's not 0.
                 // It's more important to test whether the point arithmetics work out correctly.
-                assert!(ec_montgomery.b() == &PrimeFieldValue::from(expected_b));
+                assert!(ec_montgomery.b() == &field.value(expected_b));
                 return;
             }
 

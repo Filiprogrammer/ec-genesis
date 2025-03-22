@@ -1,12 +1,13 @@
 use elliptic_curve_rs::field::prime_field::{PrimeField, PrimeFieldValue};
 use elliptic_curve_rs::field::real_field::{RealField, RealFieldValue};
+use elliptic_curve_rs::field::Field;
 use elliptic_curve_rs::polynomial::Polynomial;
 
 fn real_field_polynomial_add(acoeffs: Vec<f64>, bcoeffs: Vec<f64>, expected: Vec<f64>) {
     let field = RealField::new();
-    let a = Polynomial::new(field, acoeffs.into_iter().map(RealFieldValue::from).collect());
-    let b = Polynomial::new(field, bcoeffs.into_iter().map(RealFieldValue::from).collect());
-    let expected: Vec<RealFieldValue> = expected.into_iter().map(RealFieldValue::from).collect();
+    let a = Polynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = Polynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
+    let expected: Vec<RealFieldValue> = expected.into_iter().map(|x| field.value(x)).collect();
 
     let c = a + b;
 
@@ -29,10 +30,10 @@ fn prime_field_polynomial_add<const MODULUS: u64>(
     expected: Vec<u64>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
-    let a = Polynomial::new(field, acoeffs.into_iter().map(PrimeFieldValue::from).collect());
-    let b = Polynomial::new(field, bcoeffs.into_iter().map(PrimeFieldValue::from).collect());
+    let a = Polynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = Polynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
     let expected: Vec<PrimeFieldValue<MODULUS>> =
-        expected.into_iter().map(PrimeFieldValue::from).collect();
+        expected.into_iter().map(|x| field.value(x)).collect();
 
     let c = a + b;
 
@@ -47,9 +48,9 @@ fn test_prime_field_polynomial_add() {
 
 fn real_field_polynomial_sub(acoeffs: Vec<f64>, bcoeffs: Vec<f64>, expected: Vec<f64>) {
     let field = RealField::new();
-    let a = Polynomial::new(field, acoeffs.into_iter().map(RealFieldValue::from).collect());
-    let b = Polynomial::new(field, bcoeffs.into_iter().map(RealFieldValue::from).collect());
-    let expected: Vec<RealFieldValue> = expected.into_iter().map(RealFieldValue::from).collect();
+    let a = Polynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = Polynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
+    let expected: Vec<RealFieldValue> = expected.into_iter().map(|x| field.value(x)).collect();
 
     let c = a - b;
 
@@ -72,10 +73,10 @@ fn prime_field_polynomial_sub<const MODULUS: u64>(
     expected: Vec<u64>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
-    let a = Polynomial::new(field, acoeffs.into_iter().map(PrimeFieldValue::from).collect());
-    let b = Polynomial::new(field, bcoeffs.into_iter().map(PrimeFieldValue::from).collect());
+    let a = Polynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = Polynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
     let expected: Vec<PrimeFieldValue<MODULUS>> =
-        expected.into_iter().map(PrimeFieldValue::from).collect();
+        expected.into_iter().map(|x| field.value(x)).collect();
 
     let c = a - b;
 
@@ -90,9 +91,9 @@ fn test_prime_field_polynomial_sub() {
 
 fn real_field_polynomial_mul(acoeffs: Vec<f64>, bcoeffs: Vec<f64>, expected: Vec<f64>) {
     let field = RealField::new();
-    let a = Polynomial::new(field, acoeffs.into_iter().map(RealFieldValue::from).collect());
-    let b = Polynomial::new(field, bcoeffs.into_iter().map(RealFieldValue::from).collect());
-    let expected: Vec<RealFieldValue> = expected.into_iter().map(RealFieldValue::from).collect();
+    let a = Polynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = Polynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
+    let expected: Vec<RealFieldValue> = expected.into_iter().map(|x| field.value(x)).collect();
 
     let c = a * b;
 
@@ -111,10 +112,10 @@ fn prime_field_polynomial_mul<const MODULUS: u64>(
     expected: Vec<u64>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
-    let a = Polynomial::new(field, acoeffs.into_iter().map(PrimeFieldValue::from).collect());
-    let b = Polynomial::new(field, bcoeffs.into_iter().map(PrimeFieldValue::from).collect());
+    let a = Polynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = Polynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
     let expected: Vec<PrimeFieldValue<MODULUS>> =
-        expected.into_iter().map(PrimeFieldValue::from).collect();
+        expected.into_iter().map(|x| field.value(x)).collect();
 
     let c = a * b;
 
@@ -133,17 +134,17 @@ fn real_field_polynomial_div(
     expected: Option<(Vec<f64>, Vec<f64>)>,
 ) {
     let field = RealField::new();
-    let a = Polynomial::new(field, acoeffs.into_iter().map(RealFieldValue::from).collect());
-    let b = Polynomial::new(field, bcoeffs.into_iter().map(RealFieldValue::from).collect());
+    let a = Polynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = Polynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
 
     let result = a.divrem(&b);
 
     match (expected, result) {
         (Some((expected_quotient, expected_remainder)), Some((quotient, remainder))) => {
             let expected_quotient: Vec<RealFieldValue> =
-                expected_quotient.into_iter().map(RealFieldValue::from).collect();
+                expected_quotient.into_iter().map(|x| field.value(x)).collect();
             let expected_remainder: Vec<RealFieldValue> =
-                expected_remainder.into_iter().map(RealFieldValue::from).collect();
+                expected_remainder.into_iter().map(|x| field.value(x)).collect();
             assert!(quotient.coefficients() == &expected_quotient);
             assert!(remainder.coefficients() == &expected_remainder);
         }
@@ -182,17 +183,17 @@ fn prime_field_polynomial_div<const MODULUS: u64>(
     expected: Option<(Vec<u64>, Vec<u64>)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
-    let a = Polynomial::new(field, acoeffs.into_iter().map(PrimeFieldValue::from).collect());
-    let b = Polynomial::new(field, bcoeffs.into_iter().map(PrimeFieldValue::from).collect());
+    let a = Polynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = Polynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
 
     let result = a.divrem(&b);
 
     match (expected, result) {
         (Some((expected_quotient, expected_remainder)), Some((quotient, remainder))) => {
             let expected_quotient: Vec<PrimeFieldValue<MODULUS>> =
-                expected_quotient.into_iter().map(PrimeFieldValue::from).collect();
+                expected_quotient.into_iter().map(|x| field.value(x)).collect();
             let expected_remainder: Vec<PrimeFieldValue<MODULUS>> =
-                expected_remainder.into_iter().map(PrimeFieldValue::from).collect();
+                expected_remainder.into_iter().map(|x| field.value(x)).collect();
             assert!(quotient.coefficients() == &expected_quotient);
             assert!(remainder.coefficients() == &expected_remainder);
         }
@@ -212,9 +213,9 @@ fn test_prime_field_polynomial_div() {
 
 fn real_field_polynomial_gcd(acoeffs: Vec<f64>, bcoeffs: Vec<f64>, expected: Vec<f64>) {
     let field = RealField::new();
-    let a = Polynomial::new(field, acoeffs.into_iter().map(RealFieldValue::from).collect());
-    let b = Polynomial::new(field, bcoeffs.into_iter().map(RealFieldValue::from).collect());
-    let expected: Vec<RealFieldValue> = expected.into_iter().map(RealFieldValue::from).collect();
+    let a = Polynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = Polynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
+    let expected: Vec<RealFieldValue> = expected.into_iter().map(|x| field.value(x)).collect();
 
     let result = a.gcd(&b);
 
@@ -252,10 +253,10 @@ fn prime_field_polynomial_gcd<const MODULUS: u64>(
     expected: Vec<u64>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
-    let a = Polynomial::new(field, acoeffs.into_iter().map(PrimeFieldValue::from).collect());
-    let b = Polynomial::new(field, bcoeffs.into_iter().map(PrimeFieldValue::from).collect());
+    let a = Polynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = Polynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
     let expected: Vec<PrimeFieldValue<MODULUS>> =
-        expected.into_iter().map(PrimeFieldValue::from).collect();
+        expected.into_iter().map(|x| field.value(x)).collect();
 
     let result = a.gcd(&b);
 

@@ -2,7 +2,7 @@ use super::{DepressedCubicRoots, Field, FieldValue, SqrtResult};
 use crate::polynomial::Polynomial;
 use crate::random;
 use std::fmt::Display;
-use std::ops::{Add, BitAnd, Div, Mul, Rem, ShrAssign, Sub};
+use std::ops::{Add, AddAssign, BitAnd, Div, Mul, Rem, ShrAssign, Sub};
 
 // Workaround until feature(trait_alias) gets stabilized
 macro_rules! define_trait_with_impl {
@@ -31,12 +31,6 @@ pub struct PrimeField<const P: u64>(());
 #[derive(Clone, PartialEq, Eq)]
 pub struct PrimeFieldValue<const P: u64> {
     value: u64,
-}
-
-impl<const P: u64> From<u64> for PrimeFieldValue<P> {
-    fn from(number: u64) -> Self {
-        Self { value: number % P }
-    }
 }
 
 #[derive(Debug)]
@@ -75,119 +69,18 @@ impl<const P: u64> Field for PrimeField<P> {
         Self::Value { value: 0 }
     }
 
+    fn value(&self, number: u64) -> Self::Value {
+        Self::Value { value: number % P }
+    }
+
+    fn random_value(&self) -> Self::Value {
+        Self::Value {
+            value: random::random() % P,
+        }
+    }
+
     fn characteristic(&self) -> u64 {
         P
-    }
-
-    fn add(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
-        Self::Value {
-            value: auto_integer_size_call!(modular_add, P, lhs.value, rhs.value),
-        }
-    }
-
-    fn sub(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
-        Self::Value {
-            value: auto_integer_size_call!(modular_subtract, P, lhs.value, rhs.value),
-        }
-    }
-
-    fn mul(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
-        Self::Value {
-            value: auto_integer_size_call!(modular_multiply, P, lhs.value, rhs.value),
-        }
-    }
-
-    fn mul_factor(&self, factor: u32, n: &Self::Value) -> Self::Value {
-        Self::Value {
-            value: auto_integer_size_call!(modular_multiply, P, factor as u64 % P, n.value),
-        }
-    }
-
-    fn multiplicative_inverse(&self, n: &Self::Value) -> Option<Self::Value> {
-        if n.value == 0 {
-            return None;
-        }
-
-        #[inline(always)]
-        fn extended_euclidian_algorithm<T: Integer + Copy + Display>(value: T, modulus: T) -> T {
-            let mut a = modulus;
-            let mut b = value;
-            let mut quotient = a / b;
-            let mut remainder = a - quotient * b;
-            let mut s2 = T::from(1);
-            let mut s3 = modulus - quotient;
-
-            while remainder != T::from(0) {
-                a = b;
-                b = remainder;
-                quotient = a / b;
-                remainder = a - quotient * b;
-                let s1 = s2;
-                s2 = s3;
-                s3 = modular_subtract(s1, modular_multiply(quotient, s2, modulus), modulus);
-            }
-
-            if b != T::from(1) {
-                panic!("gcd({}, {}) must be 1 since p has to be prime. But the gcd is not 1, thus p is not prime", value, modulus);
-            }
-
-            s2
-        }
-
-        Some(Self::Value {
-            value: auto_integer_size_call!(extended_euclidian_algorithm, P, n.value),
-        })
-    }
-
-    fn div(&self, lhs: &Self::Value, rhs: &Self::Value) -> Option<Self::Value> {
-        if rhs.is_identity_element() {
-            return None;
-        }
-
-        Some(self.mul(lhs, &self.multiplicative_inverse(rhs).expect("rhs must not be zero")))
-    }
-
-    fn sqrt(&self, n: &Self::Value) -> SqrtResult<Self> {
-        if (((P + 1) / 2) % 2) != 0 {
-            todo!();
-        }
-
-        match legendre(n.value, P) {
-            1 => {
-                let positive_root = modular_exponentiate(n.value, (P + 1) / 4, P);
-
-                SqrtResult::Two(
-                    Self::Value {
-                        value: positive_root,
-                    },
-                    Self::Value {
-                        value: P - positive_root,
-                    },
-                )
-            }
-            0 => SqrtResult::One(Self::Value { value: 0 }),
-            _ => SqrtResult::None,
-        }
-    }
-
-    fn cbrt(&self, n: &Self::Value) -> Self::Value {
-        if n.value == 0 {
-            todo!();
-        }
-
-        // https://www.sciencedirect.com/science/article/pii/S1877050921001022
-        let result = if P % 3 == 0 {
-            let exponent = P / 3;
-            modular_exponentiate(n.value, exponent, P)
-        } else if P % 3 == 2 {
-            let exponent = 2 * (P / 3) + 1;
-            modular_exponentiate(n.value, exponent, P)
-        } else {
-            // if P % 3 == 1
-            todo!()
-        };
-
-        Self::Value { value: result }
     }
 
     fn solve_depressed_cubic(&self, a: &Self::Value, b: &Self::Value) -> DepressedCubicRoots<Self> {
@@ -198,12 +91,9 @@ impl<const P: u64> Field for PrimeField<P> {
 
         // Check whether the depressed cubic is square-free,
         // if it is not, remove its repeated factors, to make it square-free.
-        let acube = self.mul(&self.mul(a, a), a);
-        let bsquare = self.mul(b, b);
-        if self
-            .add(&self.mul_factor(4, &acube), &self.mul_factor(27, &bsquare))
-            .is_identity_element()
-        {
+        let acube = a * a * a;
+        let bsquare = b * b;
+        if (acube.mul_factor(4) + bsquare.mul_factor(27)).is_identity_element() {
             // The depressed cubic is non-square-free
             // Make it square-free, so it can be used by the Cantor-Zassenhaus algorithm.
             // TODO: Make it square-free
@@ -250,8 +140,7 @@ impl<const P: u64> Field for PrimeField<P> {
             let e_double = Self::Value {
                 value: modular_subtract(modular_exponentiate(P, rnd_poly.degree() as u64, P), 1, P),
             };
-            let exponent = self
-                .div(&e_double, &Self::Value { value: 2 })
+            let exponent = (e_double / Self::Value { value: 2 })
                 .expect("div by 2 must succeed")
                 .value;
 
@@ -279,20 +168,18 @@ impl<const P: u64> Field for PrimeField<P> {
         };
 
         let reduced_quadratic_formula = |p: &Self::Value, q: &Self::Value| {
-            let p_half = self.div(p, &Self::Value { value: 2 }).expect("div by 2 must succeed");
-            let p_half_squared = self.mul(&p_half, &p_half);
-            match self.sqrt(&self.sub(&p_half_squared, q)) {
+            let p_half = (p / Self::Value { value: 2 }).expect("div by 2 must succeed");
+            let p_half_squared = &p_half * &p_half;
+            match (p_half_squared - q).sqrt() {
                 SqrtResult::None => SqrtResult::<Self>::None,
-                SqrtResult::One(v) => SqrtResult::One(self.sub(&v, &p_half)),
-                SqrtResult::Two(v1, v2) => {
-                    SqrtResult::Two(self.sub(&v1, &p_half), self.sub(&v2, &p_half))
-                }
+                SqrtResult::One(v) => SqrtResult::One(v - &p_half),
+                SqrtResult::Two(v1, v2) => SqrtResult::Two(v1 - &p_half, v2 - &p_half),
             }
         };
 
         let (x1, quadratic) = match g.degree() {
             1 => {
-                let x1 = self.sub(&self.identity_element(), &g.coefficients()[0]);
+                let x1 = self.identity_element() - &g.coefficients()[0];
                 let q = f / &g;
 
                 (x1, q)
@@ -300,7 +187,7 @@ impl<const P: u64> Field for PrimeField<P> {
             2 => {
                 let h = f / &g;
                 assert_eq!(h.degree(), 1);
-                let x1 = self.sub(&self.identity_element(), &h.coefficients()[0]);
+                let x1 = self.identity_element() - &h.coefficients()[0];
 
                 (x1, g)
             }
@@ -318,14 +205,152 @@ impl<const P: u64> Field for PrimeField<P> {
 }
 
 impl<const P: u64> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
-    fn random() -> Self {
+    fn is_identity_element(&self) -> bool {
+        self.value == 0
+    }
+
+    fn add(&self, other: &Self) -> Self {
         Self {
-            value: random::random() % P,
+            value: auto_integer_size_call!(modular_add, P, self.value, other.value),
         }
     }
 
-    fn is_identity_element(&self) -> bool {
-        self.value == 0
+    fn sub(&self, rhs: &Self) -> Self {
+        Self {
+            value: auto_integer_size_call!(modular_subtract, P, self.value, rhs.value),
+        }
+    }
+
+    fn mul(&self, other: &Self) -> Self {
+        Self {
+            value: auto_integer_size_call!(modular_multiply, P, self.value, other.value),
+        }
+    }
+
+    fn mul_factor(&self, factor: u32) -> Self {
+        Self {
+            value: auto_integer_size_call!(modular_multiply, P, factor as u64 % P, self.value),
+        }
+    }
+
+    fn multiplicative_inverse(&self) -> Option<Self> {
+        if self.value == 0 {
+            return None;
+        }
+
+        #[inline(always)]
+        fn extended_euclidian_algorithm<T: Integer + Copy + Display>(value: T, modulus: T) -> T {
+            let mut a = modulus;
+            let mut b = value;
+            let mut quotient = a / b;
+            let mut remainder = a - quotient * b;
+            let mut s2 = T::from(1);
+            let mut s3 = modulus - quotient;
+
+            while remainder != T::from(0) {
+                a = b;
+                b = remainder;
+                quotient = a / b;
+                remainder = a - quotient * b;
+                let s1 = s2;
+                s2 = s3;
+                s3 = modular_subtract(s1, modular_multiply(quotient, s2, modulus), modulus);
+            }
+
+            if b != T::from(1) {
+                panic!("gcd({}, {}) must be 1 since p has to be prime. But the gcd is not 1, thus p is not prime", value, modulus);
+            }
+
+            s2
+        }
+
+        Some(Self {
+            value: auto_integer_size_call!(extended_euclidian_algorithm, P, self.value),
+        })
+    }
+
+    fn div(&self, rhs: &Self) -> Option<Self> {
+        if rhs.is_identity_element() {
+            return None;
+        }
+
+        Some(rhs.multiplicative_inverse().expect("rhs must not be zero") * self)
+    }
+
+    fn sqrt(&self) -> SqrtResult<PrimeField<P>> {
+        if (((P + 1) / 2) % 2) != 0 {
+            todo!();
+        }
+
+        match legendre(self.value, P) {
+            1 => {
+                let positive_root = modular_exponentiate(self.value, (P + 1) / 4, P);
+
+                SqrtResult::Two(
+                    Self {
+                        value: positive_root,
+                    },
+                    Self {
+                        value: P - positive_root,
+                    },
+                )
+            }
+            0 => SqrtResult::One(Self { value: 0 }),
+            _ => SqrtResult::None,
+        }
+    }
+
+    fn cbrt(&self) -> Self {
+        if self.value == 0 {
+            todo!();
+        }
+
+        // https://www.sciencedirect.com/science/article/pii/S1877050921001022
+        let result = if P % 3 == 0 {
+            let exponent = P / 3;
+            modular_exponentiate(self.value, exponent, P)
+        } else if P % 3 == 2 {
+            let exponent = 2 * (P / 3) + 1;
+            modular_exponentiate(self.value, exponent, P)
+        } else {
+            // if P % 3 == 1
+            todo!()
+        };
+
+        Self { value: result }
+    }
+}
+
+macro_rules! impl_prime_field_value_operator {
+    ($trait:ident, $function:ident, $output:ty) => {
+        impl_prime_field_value_operator! {
+            $trait, $function, $output,
+            (PrimeFieldValue<P>, PrimeFieldValue<P>),
+            (PrimeFieldValue<P>, &PrimeFieldValue<P>),
+            (&PrimeFieldValue<P>, PrimeFieldValue<P>),
+            (&PrimeFieldValue<P>, &PrimeFieldValue<P>)
+        }
+    };
+    ($trait:ident, $function:ident, $output:ty, $( ($LHS:ty, $RHS:ty) ),+ $(,)?) => {
+        $(
+            impl<const P: u64> $trait<$RHS> for $LHS {
+                type Output = $output;
+                fn $function(self, other: $RHS) -> Self::Output {
+                    FieldValue::$function(&self, &other)
+                }
+            }
+        )+
+    };
+}
+
+impl_prime_field_value_operator!(Add, add, PrimeFieldValue<P>);
+impl_prime_field_value_operator!(Sub, sub, PrimeFieldValue<P>);
+impl_prime_field_value_operator!(Mul, mul, PrimeFieldValue<P>);
+impl_prime_field_value_operator!(Div, div, Option<PrimeFieldValue<P>>);
+
+impl<const P: u64> AddAssign for PrimeFieldValue<P> {
+    fn add_assign(&mut self, other: Self) {
+        self.value = auto_integer_size_call!(modular_add, P, self.value, other.value);
     }
 }
 

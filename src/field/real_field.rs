@@ -1,5 +1,6 @@
 use super::{DepressedCubicRoots, Field, FieldValue, SqrtResult};
 use crate::random;
+use std::ops::{Add, AddAssign, Div, Mul, Sub};
 
 #[derive(Clone, Copy)]
 pub struct RealField(());
@@ -9,23 +10,13 @@ pub struct RealFieldValue {
     value: f64,
 }
 
-impl From<u64> for RealFieldValue {
-    fn from(number: u64) -> Self {
-        Self {
-            value: number as f64,
-        }
-    }
-}
-
-impl From<f64> for RealFieldValue {
-    fn from(value: f64) -> Self {
-        Self { value }
-    }
-}
-
 impl RealField {
     pub fn new() -> Self {
         Self(())
+    }
+
+    pub fn value(&self, number: f64) -> RealFieldValue {
+        RealFieldValue { value: number }
     }
 }
 
@@ -39,82 +30,23 @@ impl Field for RealField {
     type Value = RealFieldValue;
 
     fn identity_element(&self) -> Self::Value {
-        RealFieldValue { value: 0.0 }
+        Self::Value { value: 0.0 }
+    }
+
+    fn value(&self, number: u64) -> Self::Value {
+        Self::Value {
+            value: number as f64,
+        }
+    }
+
+    fn random_value(&self) -> Self::Value {
+        Self::Value {
+            value: random::random() as f64,
+        }
     }
 
     fn characteristic(&self) -> u64 {
         0
-    }
-
-    fn add(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
-        Self::Value {
-            value: lhs.value + rhs.value,
-        }
-    }
-
-    fn sub(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
-        Self::Value {
-            value: lhs.value - rhs.value,
-        }
-    }
-
-    fn mul(&self, lhs: &Self::Value, rhs: &Self::Value) -> Self::Value {
-        Self::Value {
-            value: lhs.value * rhs.value,
-        }
-    }
-
-    fn mul_factor(&self, factor: u32, n: &Self::Value) -> Self::Value {
-        Self::Value {
-            value: factor as f64 * n.value,
-        }
-    }
-
-    fn multiplicative_inverse(&self, n: &Self::Value) -> Option<Self::Value> {
-        if n.value == 0.0 {
-            None
-        } else {
-            Some(Self::Value {
-                value: 1.0 / n.value,
-            })
-        }
-    }
-
-    fn div(&self, lhs: &Self::Value, rhs: &Self::Value) -> Option<Self::Value> {
-        if rhs.is_identity_element() {
-            None
-        } else {
-            Some(Self::Value {
-                value: lhs.value / rhs.value,
-            })
-        }
-    }
-
-    fn sqrt(&self, n: &Self::Value) -> SqrtResult<Self> {
-        if n.value == 0.0 {
-            return SqrtResult::One(Self::Value { value: 0.0 });
-        }
-
-        let positive_root = n.value.sqrt();
-
-        if positive_root.is_nan() {
-            SqrtResult::None
-        } else {
-            SqrtResult::Two(
-                Self::Value {
-                    value: positive_root,
-                },
-                Self::Value {
-                    value: -positive_root,
-                },
-            )
-        }
-    }
-
-    fn cbrt(&self, n: &Self::Value) -> Self::Value {
-        Self::Value {
-            value: n.value.cbrt(),
-        }
     }
 
     // Find all values of x so that the following equation applies: 0 = x^3 + a*x + b
@@ -169,13 +101,109 @@ impl Field for RealField {
 }
 
 impl FieldValue<RealField> for RealFieldValue {
-    fn random() -> Self {
+    fn is_identity_element(&self) -> bool {
+        self.value == 0.0
+    }
+
+    fn add(&self, other: &Self) -> Self {
         Self {
-            value: random::random() as f64,
+            value: self.value + other.value,
         }
     }
 
-    fn is_identity_element(&self) -> bool {
-        self.value == 0.0
+    fn sub(&self, rhs: &Self) -> Self {
+        Self {
+            value: self.value - rhs.value,
+        }
+    }
+
+    fn mul(&self, other: &Self) -> Self {
+        Self {
+            value: self.value * other.value,
+        }
+    }
+
+    fn mul_factor(&self, factor: u32) -> Self {
+        Self {
+            value: factor as f64 * self.value,
+        }
+    }
+
+    fn multiplicative_inverse(&self) -> Option<Self> {
+        if self.value == 0.0 {
+            None
+        } else {
+            Some(Self {
+                value: 1.0 / self.value,
+            })
+        }
+    }
+
+    fn div(&self, rhs: &Self) -> Option<Self> {
+        if rhs.is_identity_element() {
+            None
+        } else {
+            Some(Self {
+                value: self.value / rhs.value,
+            })
+        }
+    }
+
+    fn sqrt(&self) -> SqrtResult<RealField> {
+        if self.value == 0.0 {
+            return SqrtResult::One(Self { value: 0.0 });
+        }
+
+        let positive_root = self.value.sqrt();
+
+        if positive_root.is_nan() {
+            SqrtResult::None
+        } else {
+            SqrtResult::Two(
+                Self {
+                    value: positive_root,
+                },
+                Self {
+                    value: -positive_root,
+                },
+            )
+        }
+    }
+
+    fn cbrt(&self) -> Self {
+        Self {
+            value: self.value.cbrt(),
+        }
+    }
+}
+
+macro_rules! impl_real_field_value_operator {
+    ($trait:ident, $function:ident, $output:ty) => {
+        impl_real_field_value_operator! {
+            $trait, $function, $output,
+            (RealFieldValue, RealFieldValue),
+            (RealFieldValue, &RealFieldValue)
+        }
+    };
+    ($trait:ident, $function:ident, $output:ty, $( ($LHS:ty, $RHS:ty) ),+ $(,)?) => {
+        $(
+            impl $trait<$RHS> for $LHS {
+                type Output = $output;
+                fn $function(self, other: $RHS) -> Self::Output {
+                    FieldValue::$function(&self, &other)
+                }
+            }
+        )+
+    };
+}
+
+impl_real_field_value_operator!(Add, add, RealFieldValue);
+impl_real_field_value_operator!(Sub, sub, RealFieldValue);
+impl_real_field_value_operator!(Mul, mul, RealFieldValue);
+impl_real_field_value_operator!(Div, div, Option<RealFieldValue>);
+
+impl AddAssign for RealFieldValue {
+    fn add_assign(&mut self, other: Self) {
+        self.value += other.value;
     }
 }

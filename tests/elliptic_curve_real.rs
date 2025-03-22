@@ -1,7 +1,7 @@
 use elliptic_curve_rs::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use elliptic_curve_rs::elliptic_curve::{Coordinates, EllipticCurve, EllipticCurvePoint};
-use elliptic_curve_rs::field::real_field::{RealField, RealFieldValue};
+use elliptic_curve_rs::field::real_field::RealField;
 use elliptic_curve_rs::field::SqrtResult;
 use std::f64::consts::FRAC_1_SQRT_2;
 
@@ -13,25 +13,19 @@ fn real_field_ec_short_weierstrass_add(
     expected: Option<(f64, f64)>,
 ) {
     let field = RealField::new();
-    let a = RealFieldValue::from(a);
-    let b = RealFieldValue::from(b);
+    let a = field.value(a);
+    let b = field.value(b);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
-    let p = EllipticCurvePoint::Finite(Coordinates::new(
-        RealFieldValue::from(p.0),
-        RealFieldValue::from(p.1),
-    ));
-    let q = EllipticCurvePoint::Finite(Coordinates::new(
-        RealFieldValue::from(q.0),
-        RealFieldValue::from(q.1),
-    ));
+    let p = EllipticCurvePoint::Finite(Coordinates::new(field.value(p.0), field.value(p.1)));
+    let q = EllipticCurvePoint::Finite(Coordinates::new(field.value(q.0), field.value(q.1)));
     let r = ec.add(&p, &q);
 
     match expected {
         Some(expected) => {
             assert_eq!(r.is_point_at_infinity(), false);
             if let EllipticCurvePoint::Finite(coords) = r {
-                assert!(coords.x() == &RealFieldValue::from(expected.0));
-                assert!(coords.y() == &RealFieldValue::from(expected.1));
+                assert!(coords.x() == &field.value(expected.0));
+                assert!(coords.y() == &field.value(expected.1));
             } else {
                 panic!("Unexpected point at infinity");
             }
@@ -68,21 +62,18 @@ fn real_field_ec_short_weierstrass_mul(
     expected: Option<(f64, f64)>,
 ) {
     let field = RealField::new();
-    let a = RealFieldValue::from(a);
-    let b = RealFieldValue::from(b);
+    let a = field.value(a);
+    let b = field.value(b);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
-    let p = EllipticCurvePoint::Finite(Coordinates::new(
-        RealFieldValue::from(p.0),
-        RealFieldValue::from(p.1),
-    ));
+    let p = EllipticCurvePoint::Finite(Coordinates::new(field.value(p.0), field.value(p.1)));
     let r = ec.mul(factor, &p);
 
     match expected {
         Some(expected) => {
             assert_eq!(r.is_point_at_infinity(), false);
             if let EllipticCurvePoint::Finite(coords) = r {
-                assert!(coords.x() == &RealFieldValue::from(expected.0));
-                assert!(coords.y() == &RealFieldValue::from(expected.1));
+                assert!(coords.x() == &field.value(expected.0));
+                assert!(coords.y() == &field.value(expected.1));
             } else {
                 panic!("Unexpected point at infinity");
             }
@@ -105,15 +96,15 @@ fn test_real_field_ec_short_weierstrass_mul() {
 
 fn real_field_ec_short_weierstrass_get_y(a: f64, b: f64, x: f64, expected_y: Option<(f64, f64)>) {
     let field = RealField::new();
-    let a = RealFieldValue::from(a);
-    let b = RealFieldValue::from(b);
+    let a = field.value(a);
+    let b = field.value(b);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
-    let y = ec.get_y(&RealFieldValue::from(x));
+    let y = ec.get_y(&field.value(x));
 
     match (expected_y, y) {
         (Some(expected_y), SqrtResult::Two(y1, y2)) => {
-            assert!(y1 == RealFieldValue::from(expected_y.0));
-            assert!(y2 == RealFieldValue::from(expected_y.1));
+            assert!(y1 == field.value(expected_y.0));
+            assert!(y2 == field.value(expected_y.1));
         }
         (None, SqrtResult::None) => {}
         _ => panic!("Got unexpected y value"),
@@ -130,17 +121,17 @@ fn real_field_ec_montgomery_from_short_weierstrass(
     expected_montgomery_params: (f64, f64),
 ) {
     let field = RealField::new();
-    let a = RealFieldValue::from(short_weierstrass_params.0);
-    let b = RealFieldValue::from(short_weierstrass_params.1);
+    let a = field.value(short_weierstrass_params.0);
+    let b = field.value(short_weierstrass_params.1);
     let ec_short_weierstrass = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
 
     let ec_montgomery = MontgomeryEllipticCurve::try_from(ec_short_weierstrass).unwrap();
 
-    assert!(ec_montgomery.a() == &RealFieldValue::from(expected_montgomery_params.0));
+    assert!(ec_montgomery.a() == &field.value(expected_montgomery_params.0));
 
     // This check is not strictly necessary since B can be chosen arbitrarily as long as it's not 0.
     // It's more important to test whether the point arithmetics work out correctly.
-    assert!(ec_montgomery.b() == &RealFieldValue::from(expected_montgomery_params.1));
+    assert!(ec_montgomery.b() == &field.value(expected_montgomery_params.1));
 }
 
 #[test]

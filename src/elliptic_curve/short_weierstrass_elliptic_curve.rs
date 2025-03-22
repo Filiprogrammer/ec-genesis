@@ -45,7 +45,7 @@ impl<F: Field + Copy> ShortWeierstrassEllipticCurve<F> {
         }
 
         // If the discriminant is 0, then the curve is singular. Which means that it has a cusp or self-intersection.
-        if depressed_cubic_reduced_discriminant(&field, &a, &b).is_identity_element() {
+        if depressed_cubic_reduced_discriminant::<F>(&a, &b).is_identity_element() {
             return Err(ShortWeierstrassEllipticCurveConstructError::SingularCurve);
         }
 
@@ -96,23 +96,15 @@ where
             (EllipticCurvePoint::Finite(_), EllipticCurvePoint::PointAtInfinity) => p.clone(),
             (EllipticCurvePoint::Finite(pc), EllipticCurvePoint::Finite(qc)) => {
                 let s = if pc == qc {
-                    self.field.div(
-                        &self
-                            .field
-                            .add(&self.field.mul(&self.field.mul_factor(3, &pc.x), &pc.x), &self.a),
-                        &self.field.mul_factor(2, &pc.y), // TODO: What if pc.y is 0? Then this would divide by zero, right? Should we return the point at infinity in such a case?
-                    )
+                    (pc.x.mul_factor(3) * &pc.x + &self.a) / pc.y.mul_factor(2)
                 } else {
-                    self.field
-                        .div(&self.field.sub(&qc.y, &pc.y), &self.field.sub(&qc.x, &pc.x))
+                    F::Value::sub(&qc.y, &pc.y) / F::Value::sub(&qc.x, &pc.x)
                 };
 
                 match s {
                     Some(s) => {
-                        let x =
-                            self.field.sub(&self.field.sub(&self.field.mul(&s, &s), &pc.x), &qc.x);
-                        let y =
-                            self.field.sub(&self.field.mul(&s, &self.field.sub(&pc.x, &x)), &pc.y);
+                        let x = F::Value::mul(&s, &s) - &pc.x - &qc.x;
+                        let y = F::Value::sub(&pc.x, &x) * s - &pc.y;
 
                         EllipticCurvePoint::Finite(Coordinates::new(x, y))
                     }
@@ -147,16 +139,15 @@ where
 
     fn get_y(&self, x: &F::Value) -> SqrtResult<F> {
         // sqrt(x^3 + ax + b)
-        let xcube = self.field.mul(&self.field.mul(x, x), x);
-        let ax = self.field.mul(&self.a, x);
-        let ysquare = self.field.add(&self.field.add(&xcube, &ax), &self.b);
-        self.field.sqrt(&ysquare)
+        let xcube = F::Value::mul(x, x) * x;
+        let ax = F::Value::mul(&self.a, x);
+        let ysquare = xcube + ax + &self.b;
+        ysquare.sqrt()
     }
 
     fn discriminant(&self) -> F::Value {
-        let reduced_disc = depressed_cubic_reduced_discriminant(&self.field, &self.a, &self.b);
-        self.field
-            .mul_factor(16, &self.field.sub(&self.field.identity_element(), &reduced_disc))
+        let reduced_disc = depressed_cubic_reduced_discriminant::<F>(&self.a, &self.b);
+        (self.field.identity_element() - reduced_disc).mul_factor(16)
     }
 
     fn is_point_on_curve(&self, p: &EllipticCurvePoint<F>) -> bool {
@@ -164,12 +155,12 @@ where
             EllipticCurvePoint::PointAtInfinity => true,
             EllipticCurvePoint::Finite(coords) => {
                 let x = &coords.x;
-                let xcube = self.field.mul(&self.field.mul(x, x), x);
-                let ax = self.field.mul(&self.a, x);
-                let rhs = self.field.add(&self.field.add(&xcube, &ax), &self.b);
+                let xcube = F::Value::mul(x, x) * x;
+                let ax = F::Value::mul(&self.a, x);
+                let rhs = xcube + ax + &self.b;
 
                 let y = &coords.y;
-                let lhs = self.field.mul(y, y);
+                let lhs = F::Value::mul(y, y);
 
                 lhs == rhs
             }
@@ -185,7 +176,7 @@ where
         // Naive approach
         let mut order = 1; // Start at 1, since this includes the point at infinity
         for x in 0..self.field.characteristic() {
-            match self.get_y(&F::Value::from(x)) {
+            match self.get_y(&self.field.value(x)) {
                 SqrtResult::Two(_, _) => {
                     order += 2;
                 }
@@ -205,12 +196,8 @@ where
 }
 
 /// 4*a^3 + 27*b^2
-fn depressed_cubic_reduced_discriminant<F: Field>(
-    field: &F,
-    a: &F::Value,
-    b: &F::Value,
-) -> F::Value {
-    let acube = field.mul(&field.mul(a, a), a);
-    let bsquare = field.mul(b, b);
-    field.add(&field.mul_factor(4, &acube), &field.mul_factor(27, &bsquare))
+fn depressed_cubic_reduced_discriminant<F: Field>(a: &F::Value, b: &F::Value) -> F::Value {
+    let acube = F::Value::mul(a, a) * a;
+    let bsquare = F::Value::mul(b, b);
+    acube.mul_factor(4) + bsquare.mul_factor(27)
 }

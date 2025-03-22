@@ -1,5 +1,5 @@
-use elliptic_curve_rs::field::prime_field::{PrimeField, PrimeFieldValue};
-use elliptic_curve_rs::field::{DepressedCubicRoots, Field};
+use elliptic_curve_rs::field::prime_field::PrimeField;
+use elliptic_curve_rs::field::{DepressedCubicRoots, Field, FieldValue};
 
 #[test]
 fn test_prime_field_prime_p() {
@@ -16,11 +16,11 @@ fn test_prime_field_non_prime_p() {
 #[test]
 fn test_prime_field_cbrt() {
     let field = PrimeField::<101>::new().unwrap();
-    let n = PrimeFieldValue::from(50);
+    let n = field.value(50);
 
-    let root = field.cbrt(&n);
+    let root = n.cbrt();
 
-    assert!(root == PrimeFieldValue::from(66));
+    assert!(root == field.value(66));
 }
 
 fn prime_field_solve_depressed_cubic<const MODULUS: u64>(
@@ -32,11 +32,11 @@ fn prime_field_solve_depressed_cubic<const MODULUS: u64>(
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     // 0 = x^3 + 9x + 1
-    let a = PrimeFieldValue::from(a);
-    let b = PrimeFieldValue::from(b);
-    let expected_x1 = expected_x1.map(PrimeFieldValue::from);
-    let expected_x2 = expected_x2.map(PrimeFieldValue::from);
-    let expected_x3 = expected_x3.map(PrimeFieldValue::from);
+    let a = field.value(a);
+    let b = field.value(b);
+    let expected_x1 = expected_x1.map(|x| field.value(x));
+    let expected_x2 = expected_x2.map(|x| field.value(x));
+    let expected_x3 = expected_x3.map(|x| field.value(x));
 
     let result = field.solve_depressed_cubic(&a, &b);
 

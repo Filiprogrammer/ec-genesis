@@ -49,7 +49,7 @@ impl<F: Field + Copy> MontgomeryEllipticCurve<F> {
             todo!();
         }
 
-        if b.is_identity_element() || field.mul(&a, &a) == F::Value::from(4) {
+        if b.is_identity_element() || F::Value::mul(&a, &a) == field.value(4) {
             return Err(MontgomeryEllipticCurveConstructError::SingularCurve);
         }
 
@@ -116,10 +116,9 @@ impl<F: Field + Copy> TryFrom<ShortWeierstrassEllipticCurve<F>> for MontgomeryEl
         let short_weierstrass_b = short_weierstrass_curve.b();
 
         let calculate_s = |x: &F::Value| {
-            let quadratic_residue =
-                field.add(&field.mul_factor(3, &field.mul(x, x)), short_weierstrass_a);
-            match field.multiplicative_inverse(&quadratic_residue) {
-                Some(v) => match field.sqrt(&v) {
+            let quadratic_residue = F::Value::mul(x, x).mul_factor(3) + short_weierstrass_a;
+            match quadratic_residue.multiplicative_inverse() {
+                Some(v) => match v.sqrt() {
                     SqrtResult::Two(s1, _) => Some(s1), // Choose one result arbitrarily
                     SqrtResult::One(s) => Some(s),
                     SqrtResult::None => None,
@@ -149,7 +148,7 @@ impl<F: Field + Copy> TryFrom<ShortWeierstrassEllipticCurve<F>> for MontgomeryEl
 
         Ok(Self {
             field,
-            a: field.mul_factor(3, &field.mul(&x, &s)),
+            a: (x * &s).mul_factor(3),
             b: s,
         })
     }
@@ -172,9 +171,8 @@ where
     }
 
     fn discriminant(&self) -> F::Value {
-        let reduced_disc = self.field.sub(&self.field.mul(&self.a, &self.a), &F::Value::from(4));
-        self.field
-            .mul_factor(16, &self.field.mul(&self.field.mul(&self.b, &self.b), &reduced_disc))
+        let reduced_disc = F::Value::mul(&self.a, &self.a) - self.field.value(4);
+        (F::Value::mul(&self.b, &self.b) * reduced_disc).mul_factor(16)
     }
 
     fn is_point_on_curve(&self, p: &EllipticCurvePoint<F>) -> bool {
