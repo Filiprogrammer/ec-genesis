@@ -1,4 +1,5 @@
 use super::{DepressedCubicRoots, Field, FieldValue, SqrtResult};
+use crate::impl_operator;
 use crate::random;
 use std::ops::{Add, AddAssign, Div, Mul, Sub};
 
@@ -177,30 +178,10 @@ impl FieldValue<RealField> for RealFieldValue {
     }
 }
 
-macro_rules! impl_real_field_value_operator {
-    ($trait:ident, $function:ident, $output:ty) => {
-        impl_real_field_value_operator! {
-            $trait, $function, $output,
-            (RealFieldValue, RealFieldValue),
-            (RealFieldValue, &RealFieldValue)
-        }
-    };
-    ($trait:ident, $function:ident, $output:ty, $( ($LHS:ty, $RHS:ty) ),+ $(,)?) => {
-        $(
-            impl $trait<$RHS> for $LHS {
-                type Output = $output;
-                fn $function(self, other: $RHS) -> Self::Output {
-                    FieldValue::$function(&self, &other)
-                }
-            }
-        )+
-    };
-}
-
-impl_real_field_value_operator!(Add, add, RealFieldValue);
-impl_real_field_value_operator!(Sub, sub, RealFieldValue);
-impl_real_field_value_operator!(Mul, mul, RealFieldValue);
-impl_real_field_value_operator!(Div, div, Option<RealFieldValue>);
+impl_operator!(Add, add, FieldValue::add, RealFieldValue, RealFieldValue);
+impl_operator!(Sub, sub, FieldValue::sub, RealFieldValue, RealFieldValue);
+impl_operator!(Mul, mul, FieldValue::mul, RealFieldValue, RealFieldValue);
+impl_operator!(Div, div, FieldValue::div, RealFieldValue, Option<RealFieldValue>);
 
 impl AddAssign for RealFieldValue {
     fn add_assign(&mut self, other: Self) {

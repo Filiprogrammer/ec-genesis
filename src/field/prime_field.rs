@@ -1,4 +1,5 @@
 use super::{DepressedCubicRoots, Field, FieldValue, SqrtResult};
+use crate::impl_operator;
 use crate::polynomial::Polynomial;
 use crate::random;
 use std::fmt::Display;
@@ -267,32 +268,10 @@ impl<const P: u64> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
     }
 }
 
-macro_rules! impl_prime_field_value_operator {
-    ($trait:ident, $function:ident, $output:ty) => {
-        impl_prime_field_value_operator! {
-            $trait, $function, $output,
-            (PrimeFieldValue<P>, PrimeFieldValue<P>),
-            (PrimeFieldValue<P>, &PrimeFieldValue<P>),
-            (&PrimeFieldValue<P>, PrimeFieldValue<P>),
-            (&PrimeFieldValue<P>, &PrimeFieldValue<P>)
-        }
-    };
-    ($trait:ident, $function:ident, $output:ty, $( ($LHS:ty, $RHS:ty) ),+ $(,)?) => {
-        $(
-            impl<const P: u64> $trait<$RHS> for $LHS {
-                type Output = $output;
-                fn $function(self, other: $RHS) -> Self::Output {
-                    FieldValue::$function(&self, &other)
-                }
-            }
-        )+
-    };
-}
-
-impl_prime_field_value_operator!(Add, add, PrimeFieldValue<P>);
-impl_prime_field_value_operator!(Sub, sub, PrimeFieldValue<P>);
-impl_prime_field_value_operator!(Mul, mul, PrimeFieldValue<P>);
-impl_prime_field_value_operator!(Div, div, Option<PrimeFieldValue<P>>);
+impl_operator!(Add, add, FieldValue::add, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: u64);
+impl_operator!(Sub, sub, FieldValue::sub, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: u64);
+impl_operator!(Mul, mul, FieldValue::mul, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: u64);
+impl_operator!(Div, div, FieldValue::div, PrimeFieldValue<P>, Option<PrimeFieldValue<P>>, const P: u64);
 
 impl<const P: u64> AddAssign for PrimeFieldValue<P> {
     fn add_assign(&mut self, other: Self) {

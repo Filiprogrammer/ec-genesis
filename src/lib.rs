@@ -2,3 +2,23 @@ pub mod elliptic_curve;
 pub mod field;
 pub mod polynomial;
 mod random;
+
+macro_rules! impl_operator {
+    ($trait:ident, $trait_fn:ident, $fn:expr, $in:ty, $out:ty $(, $($generic:tt)+)?) => {
+        impl_operator!{@impl $trait, $trait_fn, $fn, $in, $in, $out $(, $($generic)+)?}
+        impl_operator!{@impl $trait, $trait_fn, $fn, $in, &$in, $out $(, $($generic)+)?}
+        impl_operator!{@impl $trait, $trait_fn, $fn, &$in, $in, $out $(, $($generic)+)?}
+        impl_operator!{@impl $trait, $trait_fn, $fn, &$in, &$in, $out $(, $($generic)+)?}
+    };
+
+    (@impl $trait:ident, $trait_fn:ident, $fn:expr, $lhs:ty, $rhs:ty, $out:ty $(, $($generic:tt)+)?) => {
+        impl$(<$($generic)*>)? $trait<$rhs> for $lhs {
+            type Output = $out;
+            fn $trait_fn(self, other: $rhs) -> Self::Output {
+                $fn(&self, &other)
+            }
+        }
+    };
+}
+
+pub(crate) use impl_operator;

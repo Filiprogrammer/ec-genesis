@@ -1,4 +1,5 @@
 use crate::field::{Field, FieldValue};
+use crate::impl_operator;
 use std::cmp::max;
 use std::ops::{Add, Div, Mul, Rem, Sub};
 
@@ -172,33 +173,11 @@ impl<F: Field + Copy> Polynomial<F> {
     }
 }
 
-macro_rules! impl_polynomial_operator {
-    ($trait:ident, $function:ident) => {
-        impl_polynomial_operator! {
-            $trait, $function,
-            (Polynomial<F>, Polynomial<F>),
-            (Polynomial<F>, &Polynomial<F>),
-            (&Polynomial<F>, Polynomial<F>),
-            (&Polynomial<F>, &Polynomial<F>)
-        }
-    };
-    ($trait:ident, $function:ident, $( ($LHS:ty, $RHS:ty) ),+ $(,)?) => {
-        $(
-            impl<F: Field + Copy> $trait<$RHS> for $LHS {
-                type Output = Polynomial<F>;
-                fn $function(self, other: $RHS) -> Self::Output {
-                    $function(&self, &other)
-                }
-            }
-        )+
-    };
-}
-
-impl_polynomial_operator!(Add, add);
-impl_polynomial_operator!(Sub, sub);
-impl_polynomial_operator!(Mul, mul);
-impl_polynomial_operator!(Div, div);
-impl_polynomial_operator!(Rem, rem);
+impl_operator!(Add, add, add, Polynomial<F>, Polynomial<F>, F: Field + Copy);
+impl_operator!(Sub, sub, sub, Polynomial<F>, Polynomial<F>, F: Field + Copy);
+impl_operator!(Mul, mul, mul, Polynomial<F>, Polynomial<F>, F: Field + Copy);
+impl_operator!(Div, div, div, Polynomial<F>, Polynomial<F>, F: Field + Copy);
+impl_operator!(Rem, rem, rem, Polynomial<F>, Polynomial<F>, F: Field + Copy);
 
 fn prune_highest_zero_coefficients<F: Field>(coeffs: &mut Vec<F::Value>) {
     let mut new_length = coeffs.len();
