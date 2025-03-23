@@ -11,7 +11,7 @@ pub struct RealFieldValue {
 }
 
 impl RealField {
-    pub fn new() -> Self {
+    pub const fn new() -> Self {
         Self(())
     }
 
