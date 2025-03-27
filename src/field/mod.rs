@@ -35,7 +35,9 @@ pub trait Field: Sized {
 
 pub trait FieldValue<F: Field>: Sized {
     fn additive_identity() -> Self;
+    fn multiplicative_identity() -> Self;
     fn is_additive_identity(&self) -> bool;
+    fn is_multiplicative_identity(&self) -> bool;
     fn add(&self, other: &Self) -> Self;
     fn sub(&self, rhs: &Self) -> Self;
     fn mul(&self, other: &Self) -> Self;

@@ -74,12 +74,12 @@ impl<const P: u64> Field for PrimeField<P> {
                 b.clone(),
                 a.clone(),
                 Self::Value::additive_identity(),
-                Self::Value { value: 1 },
+                Self::Value::multiplicative_identity(),
             ],
         );
 
         let polynomial_pow = |base: Polynomial<Self>, exponent: u64| {
-            let mut result = Polynomial::new(*self, vec![Self::Value { value: 1 }]);
+            let mut result = Polynomial::new(*self, vec![Self::Value::multiplicative_identity()]);
             let exponent_msb =
                 std::mem::size_of_val(&exponent) as u32 * 8 - exponent.leading_zeros();
 
@@ -118,7 +118,8 @@ impl<const P: u64> Field for PrimeField<P> {
             let h = rnd_poly_pow_e % &f;
 
             // Compute a nontrivial factor
-            let g = (h - Polynomial::new(*self, vec![Self::Value { value: 1 }])).gcd(&f);
+            let g =
+                (h - Polynomial::new(*self, vec![Self::Value::multiplicative_identity()])).gcd(&f);
 
             // Check whether g is a nontrivial factor. If not, try again.
             if g.degree() >= 1 && g.degree() < f.degree() {
@@ -178,8 +179,16 @@ impl<const P: u64> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
         Self { value: 0 }
     }
 
+    fn multiplicative_identity() -> Self {
+        Self { value: 1 }
+    }
+
     fn is_additive_identity(&self) -> bool {
         self.value == 0
+    }
+
+    fn is_multiplicative_identity(&self) -> bool {
+        self.value == 1
     }
 
     fn add(&self, other: &Self) -> Self {

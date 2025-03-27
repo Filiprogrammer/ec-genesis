@@ -102,8 +102,16 @@ impl FieldValue<RealField> for RealFieldValue {
         Self { value: 0.0 }
     }
 
+    fn multiplicative_identity() -> Self {
+        Self { value: 1.0 }
+    }
+
     fn is_additive_identity(&self) -> bool {
         self.value == 0.0
+    }
+
+    fn is_multiplicative_identity(&self) -> bool {
+        self.value == 1.0
     }
 
     fn add(&self, other: &Self) -> Self {

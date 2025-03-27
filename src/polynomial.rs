@@ -6,7 +6,6 @@ use std::ops::{Add, Div, Mul, Rem, Sub};
 // TODO: Rename to UnivariatePolynomial
 #[derive(Clone, Debug)]
 pub struct Polynomial<F: Field> {
-    field: F,
     coefficients: Vec<F::Value>,
 }
 
@@ -20,15 +19,11 @@ impl<F: Field + Copy> Polynomial<F> {
         let mut coefficients = coefficients;
         prune_highest_zero_coefficients::<F>(&mut coefficients);
 
-        Self {
-            field,
-            coefficients,
-        }
+        Self { coefficients }
     }
 
-    pub fn zero(field: F) -> Self {
+    pub fn zero(_field: F) -> Self {
         Self {
-            field,
             coefficients: vec![F::Value::additive_identity()],
         }
     }
@@ -49,10 +44,7 @@ impl<F: Field + Copy> Polynomial<F> {
             }
         };
 
-        Self {
-            field,
-            coefficients,
-        }
+        Self { coefficients }
     }
 
     pub fn coefficients(&self) -> &Vec<F::Value> {
@@ -73,7 +65,7 @@ impl<F: Field + Copy> Polynomial<F> {
     }
 
     pub fn is_monic(&self) -> bool {
-        self.leading_coefficient() == &self.field.value(1)
+        self.leading_coefficient().is_multiplicative_identity()
     }
 
     pub fn divrem(&self, divisor: &Self) -> Option<(Self, Self)> {
@@ -82,14 +74,12 @@ impl<F: Field + Copy> Polynomial<F> {
             return None;
         }
 
-        let field = self.field;
         let dividend_coeffs = &self.coefficients;
         let divisor_coeffs = &divisor.coefficients;
 
         if dividend_coeffs.len() < divisor_coeffs.len() {
             return Some((
                 Self {
-                    field,
                     coefficients: vec![F::Value::additive_identity()],
                 },
                 self.clone(),
@@ -117,7 +107,6 @@ impl<F: Field + Copy> Polynomial<F> {
             t_coeffs.resize(t_degree, F::Value::additive_identity());
             t_coeffs.push(t_coeff);
             let t = Self {
-                field,
                 coefficients: t_coeffs,
             };
 
@@ -127,7 +116,6 @@ impl<F: Field + Copy> Polynomial<F> {
 
         Some((
             Self {
-                field,
                 coefficients: quotient,
             },
             remainder,
@@ -147,7 +135,6 @@ impl<F: Field + Copy> Polynomial<F> {
         }
 
         Self {
-            field: self.field,
             coefficients: result,
         }
     }
@@ -194,7 +181,6 @@ fn prune_highest_zero_coefficients<F: Field>(coeffs: &mut Vec<F::Value>) {
 }
 
 fn add<F: Field + Copy>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
-    let field = lhs.field;
     let result_len = max(lhs.coefficients.len(), rhs.coefficients.len());
     let mut result = Vec::with_capacity(result_len);
 
@@ -213,13 +199,11 @@ fn add<F: Field + Copy>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<
     prune_highest_zero_coefficients::<F>(&mut result);
 
     Polynomial {
-        field,
         coefficients: result,
     }
 }
 
 fn sub<F: Field + Copy>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
-    let field = lhs.field;
     let result_len = max(lhs.coefficients.len(), rhs.coefficients.len());
     let mut result = Vec::with_capacity(result_len);
 
@@ -241,13 +225,11 @@ fn sub<F: Field + Copy>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<
     prune_highest_zero_coefficients::<F>(&mut result);
 
     Polynomial {
-        field,
         coefficients: result,
     }
 }
 
 fn mul<F: Field + Copy>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
-    let field = lhs.field;
     let result_degree = lhs.degree() + rhs.degree();
     let result_len = result_degree + 1;
     let mut result = Vec::with_capacity(result_len);
@@ -266,7 +248,6 @@ fn mul<F: Field + Copy>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<
     prune_highest_zero_coefficients::<F>(&mut result);
 
     Polynomial {
-        field,
         coefficients: result,
     }
 }
