@@ -30,10 +30,6 @@ impl Default for RealField {
 impl Field for RealField {
     type Value = RealFieldValue;
 
-    fn additive_identity(&self) -> Self::Value {
-        Self::Value { value: 0.0 }
-    }
-
     fn value(&self, number: u64) -> Self::Value {
         Self::Value {
             value: number as f64,
@@ -102,6 +98,10 @@ impl Field for RealField {
 }
 
 impl FieldValue<RealField> for RealFieldValue {
+    fn additive_identity() -> Self {
+        Self { value: 0.0 }
+    }
+
     fn is_additive_identity(&self) -> bool {
         self.value == 0.0
     }

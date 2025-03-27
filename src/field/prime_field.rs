@@ -35,10 +35,6 @@ impl<const P: u64> PrimeField<P> {
 impl<const P: u64> Field for PrimeField<P> {
     type Value = PrimeFieldValue<P>;
 
-    fn additive_identity(&self) -> Self::Value {
-        Self::Value { value: 0 }
-    }
-
     fn value(&self, number: u64) -> Self::Value {
         Self::Value { value: number % P }
     }
@@ -77,7 +73,7 @@ impl<const P: u64> Field for PrimeField<P> {
             vec![
                 b.clone(),
                 a.clone(),
-                self.additive_identity(),
+                Self::Value::additive_identity(),
                 Self::Value { value: 1 },
             ],
         );
@@ -152,7 +148,7 @@ impl<const P: u64> Field for PrimeField<P> {
 
         let (x1, quadratic) = match g.degree() {
             1 => {
-                let x1 = self.additive_identity() - &g.coefficients()[0];
+                let x1 = Self::Value::additive_identity() - &g.coefficients()[0];
                 let q = f / &g;
 
                 (x1, q)
@@ -160,7 +156,7 @@ impl<const P: u64> Field for PrimeField<P> {
             2 => {
                 let h = f / &g;
                 assert_eq!(h.degree(), 1);
-                let x1 = self.additive_identity() - &h.coefficients()[0];
+                let x1 = Self::Value::additive_identity() - &h.coefficients()[0];
 
                 (x1, g)
             }
@@ -178,6 +174,10 @@ impl<const P: u64> Field for PrimeField<P> {
 }
 
 impl<const P: u64> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
+    fn additive_identity() -> Self {
+        Self { value: 0 }
+    }
+
     fn is_additive_identity(&self) -> bool {
         self.value == 0
     }

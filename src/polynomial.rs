@@ -29,7 +29,7 @@ impl<F: Field + Copy> Polynomial<F> {
     pub fn zero(field: F) -> Self {
         Self {
             field,
-            coefficients: vec![field.additive_identity()],
+            coefficients: vec![F::Value::additive_identity()],
         }
     }
 
@@ -90,7 +90,7 @@ impl<F: Field + Copy> Polynomial<F> {
             return Some((
                 Self {
                     field,
-                    coefficients: vec![field.additive_identity()],
+                    coefficients: vec![F::Value::additive_identity()],
                 },
                 self.clone(),
             ));
@@ -99,7 +99,7 @@ impl<F: Field + Copy> Polynomial<F> {
         let quotient_degree = self.degree() - divisor.degree();
         let quotient_len = quotient_degree + 1;
         let mut quotient = Vec::with_capacity(quotient_len);
-        quotient.resize(quotient_len, field.additive_identity());
+        quotient.resize(quotient_len, F::Value::additive_identity());
 
         let mut remainder = self.clone();
 
@@ -114,7 +114,7 @@ impl<F: Field + Copy> Polynomial<F> {
             quotient[t_degree] = FieldValue::add(&quotient[t_degree], &t_coeff);
 
             let mut t_coeffs = Vec::with_capacity(t_degree + 1);
-            t_coeffs.resize(t_degree, field.additive_identity());
+            t_coeffs.resize(t_degree, F::Value::additive_identity());
             t_coeffs.push(t_coeff);
             let t = Self {
                 field,
@@ -232,7 +232,7 @@ fn sub<F: Field + Copy>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<
 
     if lcoeffs.len() < rcoeffs.len() {
         for r in &rcoeffs[lcoeffs.len()..] {
-            result.push(field.additive_identity() - r);
+            result.push(F::Value::additive_identity() - r);
         }
     } else {
         result.extend_from_slice(&lcoeffs[rcoeffs.len()..]);
@@ -251,7 +251,7 @@ fn mul<F: Field + Copy>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<
     let result_degree = lhs.degree() + rhs.degree();
     let result_len = result_degree + 1;
     let mut result = Vec::with_capacity(result_len);
-    result.resize(result_len, field.additive_identity());
+    result.resize(result_len, F::Value::additive_identity());
 
     for (a_exp, a) in lhs.coefficients.iter().enumerate() {
         for (b_exp, b) in rhs.coefficients.iter().enumerate() {

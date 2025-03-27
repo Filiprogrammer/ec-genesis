@@ -147,7 +147,7 @@ where
 
     fn discriminant(&self) -> F::Value {
         let reduced_disc = depressed_cubic_reduced_discriminant::<F>(&self.a, &self.b);
-        (self.field.additive_identity() - reduced_disc).mul_factor(16)
+        (F::Value::additive_identity() - reduced_disc).mul_factor(16)
     }
 
     fn is_point_on_curve(&self, p: &EllipticCurvePoint<F>) -> bool {
