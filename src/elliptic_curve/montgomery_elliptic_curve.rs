@@ -49,7 +49,7 @@ impl<F: Field + Copy> MontgomeryEllipticCurve<F> {
             todo!();
         }
 
-        if b.is_identity_element() || F::Value::mul(&a, &a) == field.value(4) {
+        if b.is_additive_identity() || F::Value::mul(&a, &a) == field.value(4) {
             return Err(MontgomeryEllipticCurveConstructError::SingularCurve);
         }
 

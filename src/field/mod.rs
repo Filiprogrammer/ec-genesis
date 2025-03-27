@@ -27,7 +27,7 @@ pub trait Field: Sized {
         + Div<Self::Value, Output = Option<Self::Value>>
         + for<'a> Div<&'a Self::Value, Output = Option<Self::Value>>;
 
-    fn identity_element(&self) -> Self::Value;
+    fn additive_identity(&self) -> Self::Value;
     fn value(&self, value: u64) -> Self::Value;
     fn random_value(&self) -> Self::Value;
     fn characteristic(&self) -> u64;
@@ -35,7 +35,7 @@ pub trait Field: Sized {
 }
 
 pub trait FieldValue<F: Field>: Sized {
-    fn is_identity_element(&self) -> bool;
+    fn is_additive_identity(&self) -> bool;
     fn add(&self, other: &Self) -> Self;
     fn sub(&self, rhs: &Self) -> Self;
     fn mul(&self, other: &Self) -> Self;

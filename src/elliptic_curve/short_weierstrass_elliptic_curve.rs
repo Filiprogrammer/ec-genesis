@@ -45,7 +45,7 @@ impl<F: Field + Copy> ShortWeierstrassEllipticCurve<F> {
         }
 
         // If the discriminant is 0, then the curve is singular. Which means that it has a cusp or self-intersection.
-        if depressed_cubic_reduced_discriminant::<F>(&a, &b).is_identity_element() {
+        if depressed_cubic_reduced_discriminant::<F>(&a, &b).is_additive_identity() {
             return Err(ShortWeierstrassEllipticCurveConstructError::SingularCurve);
         }
 
@@ -147,7 +147,7 @@ where
 
     fn discriminant(&self) -> F::Value {
         let reduced_disc = depressed_cubic_reduced_discriminant::<F>(&self.a, &self.b);
-        (self.field.identity_element() - reduced_disc).mul_factor(16)
+        (self.field.additive_identity() - reduced_disc).mul_factor(16)
     }
 
     fn is_point_on_curve(&self, p: &EllipticCurvePoint<F>) -> bool {

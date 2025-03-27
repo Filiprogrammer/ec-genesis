@@ -30,7 +30,7 @@ impl Default for RealField {
 impl Field for RealField {
     type Value = RealFieldValue;
 
-    fn identity_element(&self) -> Self::Value {
+    fn additive_identity(&self) -> Self::Value {
         Self::Value { value: 0.0 }
     }
 
@@ -102,7 +102,7 @@ impl Field for RealField {
 }
 
 impl FieldValue<RealField> for RealFieldValue {
-    fn is_identity_element(&self) -> bool {
+    fn is_additive_identity(&self) -> bool {
         self.value == 0.0
     }
 
@@ -141,7 +141,7 @@ impl FieldValue<RealField> for RealFieldValue {
     }
 
     fn div(&self, rhs: &Self) -> Option<Self> {
-        if rhs.is_identity_element() {
+        if rhs.is_additive_identity() {
             None
         } else {
             Some(Self {
