@@ -103,7 +103,7 @@ where
             (Self::Finite(_), Self::PointAtInfinity) => self.clone(),
             (Self::Finite(pc), Self::Finite(qc)) => {
                 let s = if pc == qc {
-                    (pc.x().mul_factor(3) * pc.x() + curve.a()) / pc.y().mul_factor(2)
+                    (pc.x().mul_factor(3) * pc.x() + curve.a()) / F::Value::add(pc.y(), pc.y())
                 } else {
                     F::Value::sub(qc.y(), pc.y()) / F::Value::sub(qc.x(), pc.x())
                 };
