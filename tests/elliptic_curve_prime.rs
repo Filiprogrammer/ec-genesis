@@ -29,7 +29,7 @@ fn prime_field_ec_short_weierstrass_add<const MODULUS: u64>(
 
     match expected {
         Some(expected) => {
-            assert_eq!(r.is_point_at_infinity(), false);
+            assert!(!r.is_point_at_infinity());
             if let AffineEllipticCurvePoint::Finite(coords) = r {
                 assert!(coords.x() == &field.value(expected.0));
                 assert!(coords.y() == &field.value(expected.1));
@@ -37,7 +37,7 @@ fn prime_field_ec_short_weierstrass_add<const MODULUS: u64>(
                 panic!("Unexpected point at infinity");
             }
         }
-        None => assert_eq!(r.is_point_at_infinity(), true),
+        None => assert!(r.is_point_at_infinity()),
     };
 }
 
@@ -105,7 +105,7 @@ fn prime_field_ec_short_weierstrass_mul<const MODULUS: u64>(
 
     match expected {
         Some(expected) => {
-            assert_eq!(r.is_point_at_infinity(), false);
+            assert!(!r.is_point_at_infinity());
             if let AffineEllipticCurvePoint::Finite(coords) = r {
                 assert!(coords.x() == &field.value(expected.0));
                 assert!(coords.y() == &field.value(expected.1));
@@ -113,7 +113,7 @@ fn prime_field_ec_short_weierstrass_mul<const MODULUS: u64>(
                 panic!("Unexpected point at infinity");
             }
         }
-        None => assert_eq!(r.is_point_at_infinity(), true),
+        None => assert!(r.is_point_at_infinity()),
     };
 }
 

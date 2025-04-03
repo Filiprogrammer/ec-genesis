@@ -30,7 +30,7 @@ fn real_field_ec_short_weierstrass_add(
 
     match expected {
         Some(expected) => {
-            assert_eq!(r.is_point_at_infinity(), false);
+            assert!(!r.is_point_at_infinity());
             if let AffineEllipticCurvePoint::Finite(coords) = r {
                 assert!(coords.x() == &field.value(expected.0));
                 assert!(coords.y() == &field.value(expected.1));
@@ -38,7 +38,7 @@ fn real_field_ec_short_weierstrass_add(
                 panic!("Unexpected point at infinity");
             }
         }
-        None => assert_eq!(r.is_point_at_infinity(), true),
+        None => assert!(r.is_point_at_infinity()),
     };
 }
 
@@ -79,7 +79,7 @@ fn real_field_ec_short_weierstrass_mul(
 
     match expected {
         Some(expected) => {
-            assert_eq!(r.is_point_at_infinity(), false);
+            assert!(!r.is_point_at_infinity());
             if let AffineEllipticCurvePoint::Finite(coords) = r {
                 assert!(coords.x() == &field.value(expected.0));
                 assert!(coords.y() == &field.value(expected.1));
@@ -87,7 +87,7 @@ fn real_field_ec_short_weierstrass_mul(
                 panic!("Unexpected point at infinity");
             }
         }
-        None => assert_eq!(r.is_point_at_infinity(), true),
+        None => assert!(r.is_point_at_infinity()),
     };
 }
 
