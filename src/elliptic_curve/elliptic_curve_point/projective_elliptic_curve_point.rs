@@ -26,7 +26,7 @@ impl<F: Field> ProjectiveEllipticCurvePoint<F> {
     }
 }
 
-impl<F: Field> EllipticCurvePoint<F> for ProjectiveEllipticCurvePoint<F> {
+impl<F: Field> EllipticCurvePoint for ProjectiveEllipticCurvePoint<F> {
     fn is_point_at_infinity(&self) -> bool {
         self.z.is_additive_identity()
     }

@@ -1,7 +1,7 @@
 use super::EllipticCurve;
 use crate::field::Field;
 
-pub trait EllipticCurvePoint<F: Field> {
+pub trait EllipticCurvePoint {
     fn is_point_at_infinity(&self) -> bool;
 }
 

@@ -39,7 +39,7 @@ pub enum AffineEllipticCurvePoint<F: Field> {
     Finite(CoordinatesXY<F>),
 }
 
-impl<F: Field> EllipticCurvePoint<F> for AffineEllipticCurvePoint<F> {
+impl<F: Field> EllipticCurvePoint for AffineEllipticCurvePoint<F> {
     fn is_point_at_infinity(&self) -> bool {
         matches!(self, Self::PointAtInfinity)
     }
