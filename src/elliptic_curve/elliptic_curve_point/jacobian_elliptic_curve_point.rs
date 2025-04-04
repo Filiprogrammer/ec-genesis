@@ -12,6 +12,10 @@ pub struct JacobianEllipticCurvePoint<F: Field> {
 }
 
 impl<F: Field> JacobianEllipticCurvePoint<F> {
+    pub fn new(x: F::Value, y: F::Value, z: F::Value) -> Self {
+        Self { x, y, z }
+    }
+
     pub fn x(&self) -> &F::Value {
         &self.x
     }

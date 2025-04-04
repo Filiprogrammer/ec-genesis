@@ -14,6 +14,10 @@ pub struct MontgomeryEllipticCurvePoint<F: Field> {
 }
 
 impl<F: Field> MontgomeryEllipticCurvePoint<F> {
+    pub fn new(x: F::Value, z: F::Value) -> Self {
+        Self { x, z }
+    }
+
     pub fn x(&self) -> &F::Value {
         &self.x
     }
