@@ -3,6 +3,7 @@ use super::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use super::{EllipticCurve, NonZeroU128WithInfinity};
 use crate::field::{Field, SqrtResult};
 
+#[derive(Clone)]
 pub struct WeierstrassEllipticCurve<F: Field> {
     field: F,
     a: F::Value,

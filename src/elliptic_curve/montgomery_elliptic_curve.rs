@@ -4,6 +4,7 @@ use super::{EllipticCurve, NonZeroU128WithInfinity};
 use crate::field::{DepressedCubicRoots, Field, FieldValue, SqrtResult};
 use std::fmt::Display;
 
+#[derive(Clone)]
 pub struct MontgomeryEllipticCurve<F: Field> {
     field: F,
     a: F::Value,
