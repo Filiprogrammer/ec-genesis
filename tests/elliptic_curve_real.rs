@@ -58,7 +58,7 @@ fn test_real_field_ec_short_weierstrass_add() {
         2.0,
         (-1.0, std::f64::consts::SQRT_2),
         (-1.0, std::f64::consts::SQRT_2),
-        Some((2.5, -3.8890872965260108)),
+        Some((2.5, -3.889087296526011)),
     );
 }
 
@@ -147,7 +147,7 @@ fn real_field_ec_montgomery_from_short_weierstrass(
 fn test_real_field_ec_montgomery_from_short_weierstrass() {
     real_field_ec_montgomery_from_short_weierstrass(
         (-1.0, 1.0),
-        (-1.9244376575934621, 0.48423833593380167),
+        (-1.924437657593462, 0.48423833593380167),
     );
     real_field_ec_montgomery_from_short_weierstrass(
         (-1.0, 0.0),

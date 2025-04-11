@@ -61,7 +61,7 @@ fn prime_field_solve_depressed_cubic<const MODULUS: u64>(
             assert_eq!(count_x2, 1);
         }
         (DepressedCubicRoots::One(x), Some(expected_x), None, None) => {
-            assert!(&x == &expected_x)
+            assert!(x == expected_x)
         }
         (DepressedCubicRoots::None, None, None, None) => {}
         _ => panic!("Got unexpected roots"),

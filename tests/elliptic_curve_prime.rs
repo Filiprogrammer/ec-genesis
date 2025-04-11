@@ -243,7 +243,7 @@ fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: u64>(
 
             panic!("Unexpected curve parameters");
         }
-        (Err(_), true) => return,
+        (Err(_), true) => (),
         (Ok(_), true) => panic!("Unexpectedly succeeded to convert curve"),
         (Err(_), false) => panic!("Unexpectedly failed to convert curve"),
     };
