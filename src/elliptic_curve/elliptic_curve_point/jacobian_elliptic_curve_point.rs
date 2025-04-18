@@ -51,8 +51,8 @@ impl<F: Field> From<AffineEllipticCurvePoint<F>> for JacobianEllipticCurvePoint<
     fn from(affine_point: AffineEllipticCurvePoint<F>) -> Self {
         match affine_point {
             AffineEllipticCurvePoint::PointAtInfinity => Self {
-                x: F::Value::additive_identity(),
-                y: F::Value::additive_identity(),
+                x: F::Value::multiplicative_identity(),
+                y: F::Value::multiplicative_identity(),
                 z: F::Value::additive_identity(),
             },
             AffineEllipticCurvePoint::Finite(affine_coords) => Self {
