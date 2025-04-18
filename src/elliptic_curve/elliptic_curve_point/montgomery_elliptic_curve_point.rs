@@ -18,6 +18,13 @@ impl<F: Field> MontgomeryEllipticCurvePoint<F> {
         Self { x, z }
     }
 
+    pub fn point_at_infinity() -> Self {
+        Self {
+            x: F::Value::additive_identity(),
+            z: F::Value::additive_identity(),
+        }
+    }
+
     pub fn x(&self) -> &F::Value {
         &self.x
     }

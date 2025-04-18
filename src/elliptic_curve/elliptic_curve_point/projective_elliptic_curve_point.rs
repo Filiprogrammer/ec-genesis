@@ -17,6 +17,14 @@ impl<F: Field> ProjectiveEllipticCurvePoint<F> {
         Self { x, y, z }
     }
 
+    pub fn point_at_infinity() -> Self {
+        Self {
+            x: F::Value::additive_identity(),
+            y: F::Value::multiplicative_identity(),
+            z: F::Value::additive_identity(),
+        }
+    }
+
     pub fn x(&self) -> &F::Value {
         &self.x
     }
@@ -51,11 +59,7 @@ impl<F: Field> Eq for ProjectiveEllipticCurvePoint<F> {}
 impl<F: Field> From<AffineEllipticCurvePoint<F>> for ProjectiveEllipticCurvePoint<F> {
     fn from(affine_point: AffineEllipticCurvePoint<F>) -> Self {
         match affine_point {
-            AffineEllipticCurvePoint::PointAtInfinity => Self {
-                x: F::Value::additive_identity(),
-                y: F::Value::multiplicative_identity(),
-                z: F::Value::additive_identity(),
-            },
+            AffineEllipticCurvePoint::PointAtInfinity => Self::point_at_infinity(),
             AffineEllipticCurvePoint::Finite(affine_coords) => Self {
                 x: affine_coords.x().clone(),
                 y: affine_coords.y().clone(),
