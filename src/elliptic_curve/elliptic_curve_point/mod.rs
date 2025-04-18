@@ -13,5 +13,5 @@ pub trait EllipticCurvePointOps<F: Field + Copy, C: EllipticCurve<F>> {
 
 pub mod affine_elliptic_curve_point;
 pub mod jacobian_elliptic_curve_point;
-pub mod montgomery_elliptic_curve_point;
 pub mod projective_elliptic_curve_point;
+pub mod projectivexz_elliptic_curve_point;

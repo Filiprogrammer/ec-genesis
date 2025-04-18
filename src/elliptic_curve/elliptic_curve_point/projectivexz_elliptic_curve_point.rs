@@ -8,12 +8,12 @@ use crate::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use crate::field::{Field, FieldValue};
 
 #[derive(Clone)]
-pub struct MontgomeryEllipticCurvePoint<F: Field> {
+pub struct ProjectiveXZEllipticCurvePoint<F: Field> {
     x: F::Value,
     z: F::Value,
 }
 
-impl<F: Field> MontgomeryEllipticCurvePoint<F> {
+impl<F: Field> ProjectiveXZEllipticCurvePoint<F> {
     pub fn new(x: F::Value, z: F::Value) -> Self {
         Self { x, z }
     }
@@ -34,13 +34,13 @@ impl<F: Field> MontgomeryEllipticCurvePoint<F> {
     }
 }
 
-impl<F: Field> EllipticCurvePoint for MontgomeryEllipticCurvePoint<F> {
+impl<F: Field> EllipticCurvePoint for ProjectiveXZEllipticCurvePoint<F> {
     fn is_point_at_infinity(&self) -> bool {
         self.z.is_additive_identity()
     }
 }
 
-impl<F: Field> PartialEq for MontgomeryEllipticCurvePoint<F> {
+impl<F: Field> PartialEq for ProjectiveXZEllipticCurvePoint<F> {
     fn eq(&self, other: &Self) -> bool {
         if self.z.is_additive_identity() && other.z.is_additive_identity() {
             return true;
@@ -50,9 +50,9 @@ impl<F: Field> PartialEq for MontgomeryEllipticCurvePoint<F> {
     }
 }
 
-impl<F: Field> Eq for MontgomeryEllipticCurvePoint<F> {}
+impl<F: Field> Eq for ProjectiveXZEllipticCurvePoint<F> {}
 
-impl<F: Field> From<ProjectiveEllipticCurvePoint<F>> for MontgomeryEllipticCurvePoint<F> {
+impl<F: Field> From<ProjectiveEllipticCurvePoint<F>> for ProjectiveXZEllipticCurvePoint<F> {
     fn from(projective_point: ProjectiveEllipticCurvePoint<F>) -> Self {
         Self {
             x: projective_point.x().clone(),
@@ -61,20 +61,20 @@ impl<F: Field> From<ProjectiveEllipticCurvePoint<F>> for MontgomeryEllipticCurve
     }
 }
 
-impl<F: Field> From<AffineEllipticCurvePoint<F>> for MontgomeryEllipticCurvePoint<F> {
+impl<F: Field> From<AffineEllipticCurvePoint<F>> for ProjectiveXZEllipticCurvePoint<F> {
     fn from(affine_point: AffineEllipticCurvePoint<F>) -> Self {
         Self::from(ProjectiveEllipticCurvePoint::from(affine_point))
     }
 }
 
-impl<F: Field> From<JacobianEllipticCurvePoint<F>> for MontgomeryEllipticCurvePoint<F> {
+impl<F: Field> From<JacobianEllipticCurvePoint<F>> for ProjectiveXZEllipticCurvePoint<F> {
     fn from(jacobian_point: JacobianEllipticCurvePoint<F>) -> Self {
         Self::from(ProjectiveEllipticCurvePoint::from(jacobian_point))
     }
 }
 
 impl<F: Field + Copy> EllipticCurvePointOps<F, MontgomeryEllipticCurve<F>>
-    for MontgomeryEllipticCurvePoint<F>
+    for ProjectiveXZEllipticCurvePoint<F>
 {
     fn add(&self, other: &Self, curve: &MontgomeryEllipticCurve<F>) -> Self {
         todo!()
