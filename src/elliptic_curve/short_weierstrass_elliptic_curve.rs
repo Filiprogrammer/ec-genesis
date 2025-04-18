@@ -5,6 +5,7 @@ use crate::field::{Field, FieldValue, SqrtResult};
 use std::fmt::Display;
 use std::num::NonZeroU128;
 
+#[derive(Clone)]
 pub struct ShortWeierstrassEllipticCurve<F: Field> {
     field: F,
     a: F::Value,
