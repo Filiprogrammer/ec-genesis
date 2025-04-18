@@ -2,6 +2,7 @@ use super::affine_elliptic_curve_point::AffineEllipticCurvePoint;
 use super::projective_elliptic_curve_point::ProjectiveEllipticCurvePoint;
 use super::{EllipticCurve, EllipticCurvePoint, EllipticCurvePointOps};
 use crate::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
+use crate::elliptic_curve::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
 use crate::field::{Field, FieldValue};
 use std::marker::PhantomData;
 
@@ -108,6 +109,22 @@ impl<F: Field + Copy> EllipticCurvePointOps<F, ShortWeierstrassEllipticCurve<F>>
     }
 
     fn is_on_curve(&self, curve: &ShortWeierstrassEllipticCurve<F>) -> bool {
+        todo!()
+    }
+}
+
+impl<F: Field + Copy> EllipticCurvePointOps<F, WeierstrassEllipticCurve<F>>
+    for JacobianEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>
+{
+    fn add(&self, other: &Self, curve: &WeierstrassEllipticCurve<F>) -> Self {
+        todo!()
+    }
+
+    fn mul(&self, factor: u64, curve: &WeierstrassEllipticCurve<F>) -> Self {
+        todo!()
+    }
+
+    fn is_on_curve(&self, curve: &WeierstrassEllipticCurve<F>) -> bool {
         todo!()
     }
 }
