@@ -88,6 +88,65 @@ impl<F: Field, C: EllipticCurve<F>> From<JacobianEllipticCurvePoint<F, C>>
     }
 }
 
+impl<F: Field> From<ProjectiveEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>>
+    for ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>
+{
+    fn from(
+        weierstrass_point: ProjectiveEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>,
+    ) -> Self {
+        // Both are Weierstrass, so nothing changes
+        Self {
+            x: weierstrass_point.x,
+            y: weierstrass_point.y,
+            z: weierstrass_point.z,
+            _curve_marker: PhantomData,
+        }
+    }
+}
+
+impl<F: Field> From<ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>>
+    for ProjectiveEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>
+{
+    fn from(
+        short_weierstrass_point: ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
+    ) -> Self {
+        // Both are Weierstrass, so nothing changes
+        Self {
+            x: short_weierstrass_point.x,
+            y: short_weierstrass_point.y,
+            z: short_weierstrass_point.z,
+            _curve_marker: PhantomData,
+        }
+    }
+}
+
+impl<F: Field> From<AffineEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>>
+    for ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>
+{
+    fn from(
+        affine_weierstrass_point: AffineEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>,
+    ) -> Self {
+        Self::from(ProjectiveEllipticCurvePoint::<F, WeierstrassEllipticCurve<F>>::from(
+            affine_weierstrass_point,
+        ))
+    }
+}
+
+impl<F: Field> From<AffineEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>>
+    for ProjectiveEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>
+{
+    fn from(
+        affine_short_weierstrass_point: AffineEllipticCurvePoint<
+            F,
+            ShortWeierstrassEllipticCurve<F>,
+        >,
+    ) -> Self {
+        Self::from(ProjectiveEllipticCurvePoint::<F, ShortWeierstrassEllipticCurve<F>>::from(
+            affine_short_weierstrass_point,
+        ))
+    }
+}
+
 impl<F: Field + Copy> EllipticCurvePointOps<F, ShortWeierstrassEllipticCurve<F>>
     for ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>
 {
