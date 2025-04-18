@@ -1,19 +1,26 @@
 use super::affine_elliptic_curve_point::AffineEllipticCurvePoint;
 use super::projective_elliptic_curve_point::ProjectiveEllipticCurvePoint;
-use super::{EllipticCurvePoint, EllipticCurvePointOps};
+use super::{EllipticCurve, EllipticCurvePoint, EllipticCurvePointOps};
 use crate::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use crate::field::{Field, FieldValue};
+use std::marker::PhantomData;
 
 #[derive(Clone)]
-pub struct JacobianEllipticCurvePoint<F: Field> {
+pub struct JacobianEllipticCurvePoint<F: Field, C: EllipticCurve<F>> {
     x: F::Value,
     y: F::Value,
     z: F::Value,
+    _curve_marker: PhantomData<C>,
 }
 
-impl<F: Field> JacobianEllipticCurvePoint<F> {
+impl<F: Field, C: EllipticCurve<F>> JacobianEllipticCurvePoint<F, C> {
     pub fn new(x: F::Value, y: F::Value, z: F::Value) -> Self {
-        Self { x, y, z }
+        Self {
+            x,
+            y,
+            z,
+            _curve_marker: PhantomData,
+        }
     }
 
     pub fn point_at_infinity() -> Self {
@@ -21,6 +28,7 @@ impl<F: Field> JacobianEllipticCurvePoint<F> {
             x: F::Value::multiplicative_identity(),
             y: F::Value::multiplicative_identity(),
             z: F::Value::additive_identity(),
+            _curve_marker: PhantomData,
         }
     }
 
@@ -37,13 +45,13 @@ impl<F: Field> JacobianEllipticCurvePoint<F> {
     }
 }
 
-impl<F: Field> EllipticCurvePoint for JacobianEllipticCurvePoint<F> {
+impl<F: Field, C: EllipticCurve<F>> EllipticCurvePoint for JacobianEllipticCurvePoint<F, C> {
     fn is_point_at_infinity(&self) -> bool {
         self.z.is_additive_identity()
     }
 }
 
-impl<F: Field> PartialEq for JacobianEllipticCurvePoint<F> {
+impl<F: Field, C: EllipticCurve<F>> PartialEq for JacobianEllipticCurvePoint<F, C> {
     fn eq(&self, other: &Self) -> bool {
         if self.z.is_additive_identity() && other.z.is_additive_identity() {
             return true;
@@ -53,23 +61,28 @@ impl<F: Field> PartialEq for JacobianEllipticCurvePoint<F> {
     }
 }
 
-impl<F: Field> Eq for JacobianEllipticCurvePoint<F> {}
+impl<F: Field, C: EllipticCurve<F>> Eq for JacobianEllipticCurvePoint<F, C> {}
 
-impl<F: Field> From<AffineEllipticCurvePoint<F>> for JacobianEllipticCurvePoint<F> {
-    fn from(affine_point: AffineEllipticCurvePoint<F>) -> Self {
+impl<F: Field, C: EllipticCurve<F>> From<AffineEllipticCurvePoint<F, C>>
+    for JacobianEllipticCurvePoint<F, C>
+{
+    fn from(affine_point: AffineEllipticCurvePoint<F, C>) -> Self {
         match affine_point {
-            AffineEllipticCurvePoint::PointAtInfinity => Self::point_at_infinity(),
-            AffineEllipticCurvePoint::Finite(affine_coords) => Self {
+            AffineEllipticCurvePoint::PointAtInfinity(_) => Self::point_at_infinity(),
+            AffineEllipticCurvePoint::Finite(affine_coords, _) => Self {
                 x: affine_coords.x().clone(),
                 y: affine_coords.y().clone(),
                 z: F::Value::multiplicative_identity(),
+                _curve_marker: PhantomData,
             },
         }
     }
 }
 
-impl<F: Field> From<ProjectiveEllipticCurvePoint<F>> for JacobianEllipticCurvePoint<F> {
-    fn from(projective_point: ProjectiveEllipticCurvePoint<F>) -> Self {
+impl<F: Field, C: EllipticCurve<F>> From<ProjectiveEllipticCurvePoint<F, C>>
+    for JacobianEllipticCurvePoint<F, C>
+{
+    fn from(projective_point: ProjectiveEllipticCurvePoint<F, C>) -> Self {
         if projective_point.z().is_additive_identity() {
             return Self::point_at_infinity();
         }
@@ -78,12 +91,13 @@ impl<F: Field> From<ProjectiveEllipticCurvePoint<F>> for JacobianEllipticCurvePo
             x: FieldValue::mul(projective_point.x(), projective_point.z()),
             y: FieldValue::mul(projective_point.y(), projective_point.z()) * projective_point.z(),
             z: projective_point.z().clone(),
+            _curve_marker: PhantomData,
         }
     }
 }
 
 impl<F: Field + Copy> EllipticCurvePointOps<F, ShortWeierstrassEllipticCurve<F>>
-    for JacobianEllipticCurvePoint<F>
+    for JacobianEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>
 {
     fn add(&self, other: &Self, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
         todo!()
