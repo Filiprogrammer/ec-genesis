@@ -94,7 +94,7 @@ impl<F: Field> From<JacobianEllipticCurvePoint<F>> for AffineEllipticCurvePoint<
 impl<F: Field + Copy> EllipticCurvePointOps<F, ShortWeierstrassEllipticCurve<F>>
     for AffineEllipticCurvePoint<F>
 where
-    AffineEllipticCurvePoint<F>: Clone,
+    Self: Clone,
 {
     fn add(&self, other: &Self, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
         match (self, other) {
