@@ -4,6 +4,7 @@ use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::affine_elliptic_cur
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::jacobian_elliptic_curve_point::JacobianEllipticCurvePoint;
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::projective_elliptic_curve_point::ProjectiveEllipticCurvePoint;
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::projectivexz_elliptic_curve_point::ProjectiveXZEllipticCurvePoint;
+use elliptic_curve_rs::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use elliptic_curve_rs::elliptic_curve::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
 use elliptic_curve_rs::elliptic_curve::EllipticCurve;
@@ -148,6 +149,64 @@ macro_rules! define_ec_point_conversion_test {
                 let input_point: PointFrom = dispatch_point_creator!($InputPointType, &field, $input_raw);
 
                 let converted_point = PointTo::from(input_point);
+
+                dispatch_point_asserter!($OutputPointType, &field, converted_point, $expected_raw);
+            })*
+        }
+    };
+}
+
+macro_rules! define_ec_point_convert_to_montgomery_test {
+    (
+        $test_fn_name:ident,
+        $InputPointType:ident, $OutputPointType:ident,
+        $OtherCurve:ident,
+        [ $( ($modulus:expr, $input_raw:expr, $montgomery_a:expr, $montgomery_b:expr, $expected_raw:expr) ),* $(,)? ]
+    ) => {
+        #[test]
+        fn $test_fn_name() {
+            $({
+                type F = PrimeField<$modulus>;
+                type PointFrom = $InputPointType<F, $OtherCurve<F>>;
+                type PointTo = $OutputPointType<F, MontgomeryEllipticCurve<F>>;
+                let field = F::new().unwrap();
+                let input_point: PointFrom = dispatch_point_creator!($InputPointType, &field, $input_raw);
+                let montgomery_curve = MontgomeryEllipticCurve::new(
+                    field,
+                    field.value($montgomery_a),
+                    field.value($montgomery_b),
+                ).unwrap();
+
+                let converted_point = PointTo::from((input_point, &montgomery_curve));
+
+                dispatch_point_asserter!($OutputPointType, &field, converted_point, $expected_raw);
+            })*
+        }
+    };
+}
+
+macro_rules! define_ec_point_convert_from_montgomery_test {
+    (
+        $test_fn_name:ident,
+        $InputPointType:ident, $OutputPointType:ident,
+        $OtherCurve:ident,
+        [ $( ($modulus:expr, $input_raw:expr, $montgomery_a:expr, $montgomery_b:expr, $expected_raw:expr) ),* $(,)? ]
+    ) => {
+        #[test]
+        fn $test_fn_name() {
+            $({
+                type F = PrimeField<$modulus>;
+                type PointFrom = $InputPointType<F, MontgomeryEllipticCurve<F>>;
+                type PointTo = $OutputPointType<F, $OtherCurve<F>>;
+                let field = F::new().unwrap();
+                let input_point: PointFrom = dispatch_point_creator!($InputPointType, &field, $input_raw);
+                let montgomery_curve = MontgomeryEllipticCurve::new(
+                    field,
+                    field.value($montgomery_a),
+                    field.value($montgomery_b),
+                ).unwrap();
+
+                let converted_point = PointTo::from((input_point, &montgomery_curve));
 
                 dispatch_point_asserter!($OutputPointType, &field, converted_point, $expected_raw);
             })*
@@ -386,5 +445,103 @@ define_ec_point_conversion_test!(
         (7, (1, 1, 0), (0, 0)),
         (11, (3, 7, 3), (4, 1)),
         (101, (25, 15, 1), (25, 1)),
+    ]
+);
+
+define_ec_point_convert_to_montgomery_test!(
+    test_prime_field_ec_point_projectivexz_short_weierstrass_to_montgomery,
+    ProjectiveXZEllipticCurvePoint,
+    ProjectiveXZEllipticCurvePoint,
+    ShortWeierstrassEllipticCurve,
+    [
+        (19, (17, 1), 13, 17, (6, 1)),
+        (19, (15, 2), 13, 17, (6, 1)),
+        (19, (0, 0), 13, 17, (0, 0)),
+    ]
+);
+
+define_ec_point_convert_to_montgomery_test!(
+    test_prime_field_ec_point_projective_short_weierstrass_to_projectivexz_montgomery,
+    ProjectiveEllipticCurvePoint,
+    ProjectiveXZEllipticCurvePoint,
+    ShortWeierstrassEllipticCurve,
+    [
+        (19, (17, 17, 1), 13, 17, (6, 1)),
+        (19, (15, 15, 2), 13, 17, (6, 1)),
+        (19, (0, 1, 0), 13, 17, (0, 0)),
+    ]
+);
+
+define_ec_point_convert_to_montgomery_test!(
+    test_prime_field_ec_point_affine_short_weierstrass_to_projectivexz_montgomery,
+    AffineEllipticCurvePoint,
+    ProjectiveXZEllipticCurvePoint,
+    ShortWeierstrassEllipticCurve,
+    [
+        (19, Some((17, 17)), 13, 17, (6, 1)),
+        (19, None, 13, 17, (0, 0)),
+    ]
+);
+
+define_ec_point_convert_to_montgomery_test!(
+    test_prime_field_ec_point_jacobian_short_weierstrass_to_projectivexz_montgomery,
+    JacobianEllipticCurvePoint,
+    ProjectiveXZEllipticCurvePoint,
+    ShortWeierstrassEllipticCurve,
+    [
+        (19, (17, 17, 1), 13, 17, (6, 1)),
+        (19, (11, 3, 2), 13, 17, (6, 1)),
+        (19, (1, 1, 0), 13, 17, (0, 0)),
+    ]
+);
+
+define_ec_point_convert_from_montgomery_test!(
+    test_prime_field_ec_point_projectivexz_montgomery_to_short_weierstrass,
+    ProjectiveXZEllipticCurvePoint,
+    ProjectiveXZEllipticCurvePoint,
+    ShortWeierstrassEllipticCurve,
+    [
+        (19, (0, 0), 13, 17, (0, 0)),
+        (19, (6, 1), 13, 17, (17, 1)),
+        (19, (18, 3), 13, 17, (17, 1)),
+    ]
+);
+
+define_ec_point_convert_from_montgomery_test!(
+    test_prime_field_ec_point_projective_montgomery_to_short_weierstrass,
+    ProjectiveEllipticCurvePoint,
+    ProjectiveEllipticCurvePoint,
+    ShortWeierstrassEllipticCurve,
+    [
+        (19, (0, 1, 0), 13, 17, (0, 1, 0)),
+        (19, (14, 11, 1), 13, 17, (13, 4, 1)),
+        (19, (6, 4, 1), 13, 17, (17, 17, 1)),
+        (19, (18, 12, 3), 13, 17, (17, 17, 1)),
+    ]
+);
+
+define_ec_point_convert_from_montgomery_test!(
+    test_prime_field_ec_point_projective_montgomery_to_affine_short_weierstrass,
+    ProjectiveEllipticCurvePoint,
+    AffineEllipticCurvePoint,
+    ShortWeierstrassEllipticCurve,
+    [
+        (19, (0, 1, 0), 13, 17, None),
+        (19, (14, 11, 1), 13, 17, Some((13, 4))),
+        (19, (6, 4, 1), 13, 17, Some((17, 17))),
+        (19, (18, 12, 3), 13, 17, Some((17, 17))),
+    ]
+);
+
+define_ec_point_convert_from_montgomery_test!(
+    test_prime_field_ec_point_projective_montgomery_to_jacobian_short_weierstrass,
+    ProjectiveEllipticCurvePoint,
+    JacobianEllipticCurvePoint,
+    ShortWeierstrassEllipticCurve,
+    [
+        (19, (0, 1, 0), 13, 17, (1, 1, 0)),
+        (19, (14, 11, 1), 13, 17, (13, 4, 1)),
+        (19, (6, 4, 1), 13, 17, (17, 17, 1)),
+        (19, (18, 12, 3), 13, 17, (17, 17, 1)),
     ]
 );
