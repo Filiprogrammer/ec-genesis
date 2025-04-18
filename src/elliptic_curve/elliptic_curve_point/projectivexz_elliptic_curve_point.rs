@@ -122,6 +122,220 @@ impl<F: Field> From<ProjectiveXZEllipticCurvePoint<F, ShortWeierstrassEllipticCu
     }
 }
 
+impl<F: Field + Copy>
+    From<(
+        ProjectiveXZEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>,
+        &MontgomeryEllipticCurve<F>,
+    )> for ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>
+{
+    fn from(
+        (projectivexz_weierstrass_point, montgomery_curve): (
+            ProjectiveXZEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>,
+            &MontgomeryEllipticCurve<F>,
+        ),
+    ) -> Self {
+        if let Some(x) = projectivexz_weierstrass_point.x / projectivexz_weierstrass_point.z {
+            let alpha = F::Value::div(
+                montgomery_curve.a(),
+                &(F::Value::add(montgomery_curve.b(), montgomery_curve.b()) + montgomery_curve.b()),
+            )
+            .expect("3B must not be zero");
+            let projectivexz_montgomery_point_x = (x - alpha) * montgomery_curve.b();
+
+            Self {
+                x: projectivexz_montgomery_point_x,
+                z: F::Value::multiplicative_identity(),
+                _curve_marker: PhantomData,
+            }
+        } else {
+            Self::point_at_infinity()
+        }
+    }
+}
+
+impl<F: Field + Copy>
+    From<(
+        ProjectiveXZEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
+        &MontgomeryEllipticCurve<F>,
+    )> for ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>
+{
+    fn from(
+        (projectivexz_short_weierstrass_point, montgomery_curve): (
+            ProjectiveXZEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
+            &MontgomeryEllipticCurve<F>,
+        ),
+    ) -> Self {
+        Self::from((
+            ProjectiveXZEllipticCurvePoint::<F, WeierstrassEllipticCurve<F>>::from(
+                projectivexz_short_weierstrass_point,
+            ),
+            montgomery_curve,
+        ))
+    }
+}
+
+impl<F: Field + Copy>
+    From<(
+        ProjectiveEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>,
+        &MontgomeryEllipticCurve<F>,
+    )> for ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>
+{
+    fn from(
+        (projective_weierstrass_point, montgomery_curve): (
+            ProjectiveEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>,
+            &MontgomeryEllipticCurve<F>,
+        ),
+    ) -> Self {
+        Self::from((
+            ProjectiveXZEllipticCurvePoint::from(projective_weierstrass_point),
+            montgomery_curve,
+        ))
+    }
+}
+
+impl<F: Field + Copy>
+    From<(
+        ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
+        &MontgomeryEllipticCurve<F>,
+    )> for ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>
+{
+    fn from(
+        (projective_short_weierstrass_point, montgomery_curve): (
+            ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
+            &MontgomeryEllipticCurve<F>,
+        ),
+    ) -> Self {
+        Self::from((
+            ProjectiveXZEllipticCurvePoint::from(projective_short_weierstrass_point),
+            montgomery_curve,
+        ))
+    }
+}
+
+impl<F: Field + Copy>
+    From<(
+        AffineEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>,
+        &MontgomeryEllipticCurve<F>,
+    )> for ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>
+{
+    fn from(
+        (affine_weierstrass_point, montgomery_curve): (
+            AffineEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>,
+            &MontgomeryEllipticCurve<F>,
+        ),
+    ) -> Self {
+        Self::from((
+            ProjectiveXZEllipticCurvePoint::from(affine_weierstrass_point),
+            montgomery_curve,
+        ))
+    }
+}
+
+impl<F: Field + Copy>
+    From<(
+        AffineEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
+        &MontgomeryEllipticCurve<F>,
+    )> for ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>
+{
+    fn from(
+        (affine_short_weierstrass_point, montgomery_curve): (
+            AffineEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
+            &MontgomeryEllipticCurve<F>,
+        ),
+    ) -> Self {
+        Self::from((
+            ProjectiveXZEllipticCurvePoint::from(affine_short_weierstrass_point),
+            montgomery_curve,
+        ))
+    }
+}
+
+impl<F: Field + Copy>
+    From<(
+        JacobianEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>,
+        &MontgomeryEllipticCurve<F>,
+    )> for ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>
+{
+    fn from(
+        (jacobian_weierstrass_point, montgomery_curve): (
+            JacobianEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>,
+            &MontgomeryEllipticCurve<F>,
+        ),
+    ) -> Self {
+        Self::from((
+            ProjectiveXZEllipticCurvePoint::from(jacobian_weierstrass_point),
+            montgomery_curve,
+        ))
+    }
+}
+
+impl<F: Field + Copy>
+    From<(
+        JacobianEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
+        &MontgomeryEllipticCurve<F>,
+    )> for ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>
+{
+    fn from(
+        (jacobian_short_weierstrass_point, montgomery_curve): (
+            JacobianEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
+            &MontgomeryEllipticCurve<F>,
+        ),
+    ) -> Self {
+        Self::from((
+            ProjectiveXZEllipticCurvePoint::from(jacobian_short_weierstrass_point),
+            montgomery_curve,
+        ))
+    }
+}
+
+impl<F: Field + Copy>
+    From<(
+        ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
+        &MontgomeryEllipticCurve<F>,
+    )> for ProjectiveXZEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>
+{
+    fn from(
+        (projectivexz_montgomery_point, montgomery_curve): (
+            ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
+            &MontgomeryEllipticCurve<F>,
+        ),
+    ) -> Self {
+        if let Some(x) = projectivexz_montgomery_point.x / projectivexz_montgomery_point.z {
+            let alpha = F::Value::div(
+                montgomery_curve.a(),
+                &(F::Value::add(montgomery_curve.b(), montgomery_curve.b()) + montgomery_curve.b()),
+            )
+            .expect("3B must not be zero");
+            let weierstrass_point_x =
+                (x / montgomery_curve.b()).expect("B must not be zero") + alpha;
+
+            Self {
+                x: weierstrass_point_x,
+                z: F::Value::multiplicative_identity(),
+                _curve_marker: PhantomData,
+            }
+        } else {
+            Self::point_at_infinity()
+        }
+    }
+}
+
+impl<F: Field + Copy>
+    From<(
+        ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
+        &MontgomeryEllipticCurve<F>,
+    )> for ProjectiveXZEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>
+{
+    fn from(
+        args: (
+            ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
+            &MontgomeryEllipticCurve<F>,
+        ),
+    ) -> Self {
+        Self::from(ProjectiveXZEllipticCurvePoint::<F, WeierstrassEllipticCurve<F>>::from(args))
+    }
+}
+
 impl<F: Field + Copy> EllipticCurvePointOps<F, MontgomeryEllipticCurve<F>>
     for ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>
 {

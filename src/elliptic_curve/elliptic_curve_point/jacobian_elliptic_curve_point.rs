@@ -1,6 +1,7 @@
 use super::affine_elliptic_curve_point::AffineEllipticCurvePoint;
 use super::projective_elliptic_curve_point::ProjectiveEllipticCurvePoint;
 use super::{EllipticCurve, EllipticCurvePoint, EllipticCurvePointOps};
+use crate::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use crate::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use crate::elliptic_curve::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
 use crate::field::{Field, FieldValue};
@@ -151,6 +152,38 @@ impl<F: Field> From<ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurv
         Self::from(JacobianEllipticCurvePoint::<F, ShortWeierstrassEllipticCurve<F>>::from(
             projective_short_weierstrass_point,
         ))
+    }
+}
+
+impl<F: Field + Copy>
+    From<(
+        ProjectiveEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
+        &MontgomeryEllipticCurve<F>,
+    )> for JacobianEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>
+{
+    fn from(
+        args: (
+            ProjectiveEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
+            &MontgomeryEllipticCurve<F>,
+        ),
+    ) -> Self {
+        Self::from(AffineEllipticCurvePoint::<F, WeierstrassEllipticCurve<F>>::from(args))
+    }
+}
+
+impl<F: Field + Copy>
+    From<(
+        ProjectiveEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
+        &MontgomeryEllipticCurve<F>,
+    )> for JacobianEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>
+{
+    fn from(
+        args: (
+            ProjectiveEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
+            &MontgomeryEllipticCurve<F>,
+        ),
+    ) -> Self {
+        Self::from(AffineEllipticCurvePoint::<F, ShortWeierstrassEllipticCurve<F>>::from(args))
     }
 }
 

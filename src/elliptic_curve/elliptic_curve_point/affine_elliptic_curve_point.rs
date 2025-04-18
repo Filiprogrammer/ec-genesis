@@ -1,6 +1,7 @@
 use super::jacobian_elliptic_curve_point::JacobianEllipticCurvePoint;
 use super::projective_elliptic_curve_point::ProjectiveEllipticCurvePoint;
 use super::{EllipticCurve, EllipticCurvePoint, EllipticCurvePointOps};
+use crate::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use crate::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use crate::elliptic_curve::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
 use crate::field::{Field, FieldValue};
@@ -156,6 +157,60 @@ impl<F: Field> From<ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurv
         Self::from(AffineEllipticCurvePoint::<F, ShortWeierstrassEllipticCurve<F>>::from(
             projective_short_weierstrass_point,
         ))
+    }
+}
+
+impl<F: Field + Copy>
+    From<(
+        ProjectiveEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
+        &MontgomeryEllipticCurve<F>,
+    )> for AffineEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>
+{
+    fn from(
+        (projective_montgomery_point, montgomery_curve): (
+            ProjectiveEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
+            &MontgomeryEllipticCurve<F>,
+        ),
+    ) -> Self {
+        if let (Some(x), Some(y)) = (
+            F::Value::div(projective_montgomery_point.x(), projective_montgomery_point.z()),
+            F::Value::div(projective_montgomery_point.y(), projective_montgomery_point.z()),
+        ) {
+            let alpha = F::Value::div(
+                montgomery_curve.a(),
+                &(F::Value::add(montgomery_curve.b(), montgomery_curve.b()) + montgomery_curve.b()),
+            )
+            .expect("3B must not be zero");
+            let weierstrass_point_x =
+                (x / montgomery_curve.b()).expect("B must not be zero") + alpha;
+            let weierstrass_point_y = (y / montgomery_curve.b()).expect("B must not be zero");
+
+            Self::Finite(
+                CoordinatesXY {
+                    x: weierstrass_point_x,
+                    y: weierstrass_point_y,
+                },
+                PhantomData,
+            )
+        } else {
+            Self::PointAtInfinity(PhantomData)
+        }
+    }
+}
+
+impl<F: Field + Copy>
+    From<(
+        ProjectiveEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
+        &MontgomeryEllipticCurve<F>,
+    )> for AffineEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>
+{
+    fn from(
+        args: (
+            ProjectiveEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
+            &MontgomeryEllipticCurve<F>,
+        ),
+    ) -> Self {
+        Self::from(AffineEllipticCurvePoint::<F, WeierstrassEllipticCurve<F>>::from(args))
     }
 }
 
