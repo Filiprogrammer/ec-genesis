@@ -70,6 +70,10 @@ impl<F: Field> From<AffineEllipticCurvePoint<F>> for JacobianEllipticCurvePoint<
 
 impl<F: Field> From<ProjectiveEllipticCurvePoint<F>> for JacobianEllipticCurvePoint<F> {
     fn from(projective_point: ProjectiveEllipticCurvePoint<F>) -> Self {
+        if projective_point.z().is_additive_identity() {
+            return Self::point_at_infinity();
+        }
+
         Self {
             x: FieldValue::mul(projective_point.x(), projective_point.z()),
             y: FieldValue::mul(projective_point.y(), projective_point.z()) * projective_point.z(),
