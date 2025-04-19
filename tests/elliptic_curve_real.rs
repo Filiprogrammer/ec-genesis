@@ -4,7 +4,7 @@ use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWe
 use elliptic_curve_rs::elliptic_curve::EllipticCurve;
 use elliptic_curve_rs::field::real_field::RealField;
 use elliptic_curve_rs::field::SqrtResult;
-use std::f64::consts::FRAC_1_SQRT_2;
+use std::f64::consts::{FRAC_1_SQRT_2, SQRT_2};
 mod helper;
 use helper::elliptic_curve_point_real::{assert_eq_affine_point, create_affine_point};
 
@@ -47,8 +47,8 @@ fn test_real_field_ec_short_weierstrass_add() {
     real_field_ec_short_weierstrass_add(
         -1.0,
         2.0,
-        Some((-1.0, std::f64::consts::SQRT_2)),
-        Some((-1.0, std::f64::consts::SQRT_2)),
+        Some((-1.0, SQRT_2)),
+        Some((-1.0, SQRT_2)),
         Some((2.5, -3.889087296526011)),
     );
 }
