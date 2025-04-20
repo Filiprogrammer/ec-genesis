@@ -1,3 +1,4 @@
+use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::projectivexz_elliptic_curve_point::ProjectiveXZEllipticCurvePoint;
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::EllipticCurvePointOps;
 use elliptic_curve_rs::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
@@ -5,7 +6,9 @@ use elliptic_curve_rs::elliptic_curve::{EllipticCurve, NonZeroU128WithInfinity};
 use elliptic_curve_rs::field::prime_field::PrimeField;
 use elliptic_curve_rs::field::{Field, SqrtResult};
 mod helper;
-use helper::elliptic_curve_point_prime::{assert_eq_affine_point, create_affine_point};
+use helper::elliptic_curve_point_prime::{
+    assert_eq_affine_point, assert_eq_projectivexz_point, create_affine_point,
+};
 
 fn prime_field_ec_short_weierstrass_add<const MODULUS: u64>(
     a: u64,
@@ -249,4 +252,71 @@ fn test_prime_field_ec_montgomery_from_short_weierstrass() {
     // This conversion might need multiple attempts internally,
     // since not all roots satisfy the 3x^2 + a being a quadratic residue condition.
     prime_field_ec_montgomery_from_short_weierstrass::<11>((1, 9), vec![(4, 5), (3, 3)]);
+}
+
+fn prime_field_ec_montgomery_double<const MODULUS: u64>(
+    a: u64,
+    b: u64,
+    p: (u64, u64),
+    expected: (u64, u64),
+) {
+    let field = PrimeField::<MODULUS>::new().unwrap();
+    let a = field.value(a);
+    let b = field.value(b);
+    let ec = MontgomeryEllipticCurve::new(field, a, b).unwrap();
+    let p = ProjectiveXZEllipticCurvePoint::new(field.value(p.0), field.value(p.1));
+    let r = p.add(&p, &ec);
+
+    assert_eq_projectivexz_point(&field, r, expected);
+}
+
+#[test]
+fn test_prime_field_ec_montgomery_double() {
+    // Doubling the point at infinity should result in the point at infinity
+    prime_field_ec_montgomery_double::<11>(4, 5, (1, 0), (1, 0));
+
+    // Doubling the point at x = 0 should result in the point at infinity
+    prime_field_ec_montgomery_double::<11>(3, 1, (0, 1), (1, 0));
+
+    // Short Weierstrass curve: y^2 = x^3 + 2x + 16
+    // (13, 4) doubled gives (17, 17)
+    // Montgomery curve equivalent: 17y^2 = x^3 + 13x^2 + x
+    //
+    // Isomorphism from short Weierstrass to Montgomery:
+    // alpha = A / 3B = 13 / (3 * 17) = 13 / 13 = 1
+    // X = B * (x - alpha) = 17 * (13 - 1) = 17 * 12 = 14
+    // Y = B * y = 17 * 4 = 11
+    // Montgomery curve point equivalent: (14, 11, 1)
+    //
+    // Converting (17, 17) from Weierstrass to Montgomery:
+    // X = B * (x - alpha) = 17 * (17 - 1) = 6
+    // Y = B * y = 17 * 17 = 4
+    prime_field_ec_montgomery_double::<19>(13, 17, (14, 1), (6, 1));
+}
+
+fn prime_field_ec_short_weierstrass_and_montgomery_double_match<const MODULUS: u64>(
+    short_weierstrass_params: (u64, u64),
+    short_weierstrass_point: Option<(u64, u64)>,
+) {
+    let field = PrimeField::<MODULUS>::new().unwrap();
+    let sw_a = field.value(short_weierstrass_params.0);
+    let sw_b = field.value(short_weierstrass_params.1);
+    let sw_curve = ShortWeierstrassEllipticCurve::new(field, sw_a, sw_b).unwrap();
+    let sw_point = create_affine_point(&field, short_weierstrass_point);
+
+    let mont_curve = MontgomeryEllipticCurve::try_from(sw_curve.clone()).unwrap();
+    let mont_point = ProjectiveXZEllipticCurvePoint::from((sw_point.clone(), &mont_curve));
+
+    let doubled_sw_point = sw_point.add(&sw_point, &sw_curve);
+    let doubled_mont_point = mont_point.add(&mont_point, &mont_curve);
+
+    let doubled_sw_point_converted_to_mont =
+        ProjectiveXZEllipticCurvePoint::from((doubled_sw_point, &mont_curve));
+
+    assert!(doubled_mont_point == doubled_sw_point_converted_to_mont);
+}
+
+#[test]
+fn test_prime_field_ec_short_weierstrass_and_montgomery_double_match() {
+    prime_field_ec_short_weierstrass_and_montgomery_double_match::<19>((2, 16), Some((13, 4)));
 }

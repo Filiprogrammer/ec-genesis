@@ -9,6 +9,8 @@ pub struct MontgomeryEllipticCurve<F: Field> {
     field: F,
     a: F::Value,
     b: F::Value,
+    /// Precomputed value of (A + 2) / 4 for efficiency during point doubling
+    pub(crate) a_plus_2_div_4: F::Value,
 }
 
 #[derive(Debug)]
@@ -54,9 +56,19 @@ impl<F: Field + Copy> MontgomeryEllipticCurve<F> {
             return Err(MontgomeryEllipticCurveConstructError::SingularCurve);
         }
 
-        let instance = Self { field, a, b };
+        Ok(Self::new_unchecked(field, a, b))
+    }
 
-        Ok(instance)
+    fn new_unchecked(field: F, a: F::Value, b: F::Value) -> Self {
+        let a_plus_2_div_4 =
+            ((field.value(2) + &a) / field.value(4)).expect("division by 4 must yield a result");
+
+        Self {
+            field,
+            a,
+            b,
+            a_plus_2_div_4,
+        }
     }
 
     pub fn field(&self) -> F {
@@ -147,11 +159,7 @@ impl<F: Field + Copy> TryFrom<ShortWeierstrassEllipticCurve<F>> for MontgomeryEl
                 .ok_or(Self::Error::NoValidAffine2TorsionPoint)?,
         };
 
-        Ok(Self {
-            field,
-            a: (x * &s).mul_factor(3),
-            b: s,
-        })
+        Ok(Self::new_unchecked(field, (x * &s).mul_factor(3), s))
     }
 }
 

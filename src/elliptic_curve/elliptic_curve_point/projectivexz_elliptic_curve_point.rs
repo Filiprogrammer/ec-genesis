@@ -340,7 +340,28 @@ impl<F: Field + Copy> EllipticCurvePointOps<F, MontgomeryEllipticCurve<F>>
     for ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>
 {
     fn add(&self, other: &Self, curve: &MontgomeryEllipticCurve<F>) -> Self {
-        todo!()
+        if self != other {
+            unimplemented!(
+                "Montgomery curves do not support non-differential addition of two different points"
+            )
+        }
+
+        // x_double = (x + z)^2 * (x - z)^2
+        // z_double = 4xz * ((x - z)^2 + ((A + 2) / 4) * 4xz)
+        let v1 = F::Value::add(&self.x, &self.z);
+        let v1 = F::Value::mul(&v1, &v1);
+        let v2 = F::Value::sub(&self.x, &self.z);
+        let v2 = F::Value::mul(&v2, &v2);
+        let x = F::Value::mul(&v1, &v2);
+        let v1 = v1 - &v2;
+        let v3 = F::Value::mul(&curve.a_plus_2_div_4, &v1) + v2;
+        let z = v1 * v3;
+
+        Self {
+            x,
+            z,
+            _curve_marker: PhantomData,
+        }
     }
 
     fn mul(&self, factor: u64, curve: &MontgomeryEllipticCurve<F>) -> Self {
