@@ -55,11 +55,13 @@ impl<F: Field, C: EllipticCurve<F>> EllipticCurvePoint for JacobianEllipticCurve
 
 impl<F: Field, C: EllipticCurve<F>> PartialEq for JacobianEllipticCurvePoint<F, C> {
     fn eq(&self, other: &Self) -> bool {
-        if self.z.is_additive_identity() && other.z.is_additive_identity() {
-            return true;
-        }
+        let self_z_squared = F::Value::mul(&self.z, &self.z);
+        let self_z_cubed = F::Value::mul(&self_z_squared, &self.z);
+        let other_z_squared = F::Value::mul(&other.z, &other.z);
+        let other_z_cubed = F::Value::mul(&other_z_squared, &other.z);
 
-        self.x == other.x && self.y == other.y && self.z == other.z
+        F::Value::mul(&self.x, &other_z_squared) == F::Value::mul(&other.x, &self_z_squared)
+            && F::Value::mul(&self.y, &other_z_cubed) == F::Value::mul(&other.y, &self_z_cubed)
     }
 }
 
