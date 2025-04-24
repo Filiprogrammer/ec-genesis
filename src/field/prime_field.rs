@@ -96,8 +96,7 @@ impl<const P: u64> Field for PrimeField<P> {
                 .value;
 
             // Compute the test polynomial
-            let rnd_poly_pow_e = rnd_poly.pow(exponent);
-            let h = rnd_poly_pow_e % &f;
+            let h = rnd_poly.powmod(exponent, &f);
 
             // Compute a nontrivial factor
             let g =
