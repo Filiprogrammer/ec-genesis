@@ -78,24 +78,6 @@ impl<const P: u64> Field for PrimeField<P> {
             ],
         );
 
-        let polynomial_pow = |base: Polynomial<Self>, exponent: u64| {
-            let mut result = Polynomial::new(*self, vec![Self::Value::multiplicative_identity()]);
-            let exponent_msb =
-                std::mem::size_of_val(&exponent) as u32 * 8 - exponent.leading_zeros();
-
-            for i in (0..exponent_msb).rev() {
-                // Square
-                result = &result * &result;
-
-                if (exponent & (1 << i)) != 0 {
-                    // Multiply
-                    result = &result * &base;
-                }
-            }
-
-            result
-        };
-
         let mut iteration_count = 0;
 
         let g = loop {
@@ -114,7 +96,7 @@ impl<const P: u64> Field for PrimeField<P> {
                 .value;
 
             // Compute the test polynomial
-            let rnd_poly_pow_e = polynomial_pow(rnd_poly, exponent);
+            let rnd_poly_pow_e = rnd_poly.pow(exponent);
             let h = rnd_poly_pow_e % &f;
 
             // Compute a nontrivial factor

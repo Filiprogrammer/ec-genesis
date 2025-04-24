@@ -158,6 +158,25 @@ impl<F: Field + Copy> Polynomial<F> {
 
         g.normalize()
     }
+
+    pub fn pow(&self, exponent: u64) -> Self {
+        let mut result = Self {
+            coefficients: vec![F::Value::multiplicative_identity()],
+        };
+        let exponent_msb = std::mem::size_of_val(&exponent) as u32 * 8 - exponent.leading_zeros();
+
+        for i in (0..exponent_msb).rev() {
+            // Square
+            result = &result * &result;
+
+            if (exponent & (1 << i)) != 0 {
+                // Multiply
+                result = &result * self;
+            }
+        }
+
+        result
+    }
 }
 
 impl_operator!(Add, add, add, Polynomial<F>, Polynomial<F>, F: Field + Copy);
