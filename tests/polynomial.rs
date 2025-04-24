@@ -267,3 +267,43 @@ fn test_prime_field_polynomial_gcd() {
     // gcd(2x + 6, 0) = x + 3 (mod 7)
     prime_field_polynomial_gcd::<7>(vec![6, 2], vec![0], vec![3, 1]);
 }
+
+fn real_field_polynomial_pow(basecoeffs: Vec<f64>, exponent: u64, expected: Vec<f64>) {
+    let field = RealField::new();
+    let base = Polynomial::new(field, basecoeffs.into_iter().map(|x| field.value(x)).collect());
+    let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
+
+    let result = base.pow(exponent);
+
+    assert!(result.coefficients() == &expected);
+}
+
+#[test]
+fn test_real_field_polynomial_pow() {
+    // (3x^2 + 2x + 1)^4 = (81x^8 + 216x^7 + 324x^6 + 312x^5 + 214x^4 + 104x^3 + 36x^2 + 8x + 1)
+    real_field_polynomial_pow(
+        vec![1.0, 2.0, 3.0],
+        4,
+        vec![1.0, 8.0, 36.0, 104.0, 214.0, 312.0, 324.0, 216.0, 81.0],
+    );
+}
+
+fn prime_field_polynomial_pow<const MODULUS: u64>(
+    basecoeffs: Vec<u64>,
+    exponent: u64,
+    expected: Vec<u64>,
+) {
+    let field = PrimeField::<MODULUS>::new().unwrap();
+    let base = Polynomial::new(field, basecoeffs.into_iter().map(|x| field.value(x)).collect());
+    let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
+
+    let result = base.pow(exponent);
+
+    assert!(result.coefficients() == &expected);
+}
+
+#[test]
+fn test_prime_field_polynomial_pow() {
+    // (3x^2 + 2x + 1)^4 = (4x^8 + 6x^7 + 2x^6 + 4x^5 + 4x^4 + 6x^3 + x^2 + x + 1) (mod 7)
+    prime_field_polynomial_pow::<7>(vec![1, 2, 3], 4, vec![1, 1, 1, 6, 4, 4, 2, 6, 4]);
+}
