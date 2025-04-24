@@ -307,3 +307,60 @@ fn test_prime_field_polynomial_pow() {
     // (3x^2 + 2x + 1)^4 = (4x^8 + 6x^7 + 2x^6 + 4x^5 + 4x^4 + 6x^3 + x^2 + x + 1) (mod 7)
     prime_field_polynomial_pow::<7>(vec![1, 2, 3], 4, vec![1, 1, 1, 6, 4, 4, 2, 6, 4]);
 }
+
+fn real_field_polynomial_powmod(
+    basecoeffs: Vec<f64>,
+    exponent: u64,
+    modcoeffs: Vec<f64>,
+    expected: Vec<f64>,
+) {
+    let field = RealField::new();
+    let base = Polynomial::new(field, basecoeffs.into_iter().map(|x| field.value(x)).collect());
+    let modulus = Polynomial::new(field, modcoeffs.into_iter().map(|x| field.value(x)).collect());
+    let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
+
+    // More efficient alternative to `base.pow(exponent) % modulus`
+    let result = base.powmod(exponent, &modulus);
+
+    assert!(result.coefficients() == &expected);
+}
+
+#[test]
+fn test_real_field_polynomial_powmod() {
+    // (3x^2 + 2x + 1)^4 mod (x^2 + 2) = (-680x - 511)
+    real_field_polynomial_powmod(vec![1.0, 2.0, 3.0], 4, vec![2.0, 0.0, 1.0], vec![-511.0, -680.0]);
+
+    // (4x^3 + 3x^2 + 2x + 1)^5 mod (2x^2 + 4x - 8) = (3538012940x - 4372297667)
+    real_field_polynomial_powmod(
+        vec![1.0, 2.0, 3.0, 4.0],
+        5,
+        vec![-8.0, 4.0, 2.0],
+        vec![-4372297667.0, 3538012940.0],
+    );
+}
+
+fn prime_field_polynomial_powmod<const MODULUS: u64>(
+    basecoeffs: Vec<u64>,
+    exponent: u64,
+    modcoeffs: Vec<u64>,
+    expected: Vec<u64>,
+) {
+    let field = PrimeField::<MODULUS>::new().unwrap();
+    let base = Polynomial::new(field, basecoeffs.into_iter().map(|x| field.value(x)).collect());
+    let modulus = Polynomial::new(field, modcoeffs.into_iter().map(|x| field.value(x)).collect());
+    let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
+
+    // More efficient alternative to `base.pow(exponent) % modulus`
+    let result = base.powmod(exponent, &modulus);
+
+    assert!(result.coefficients() == &expected);
+}
+
+#[test]
+fn test_prime_field_polynomial_powmod() {
+    // (3x^2 + 2x + 1)^4 mod (x^2 + 2) = (6x) (mod 7)
+    prime_field_polynomial_powmod::<7>(vec![1, 2, 3], 4, vec![2, 0, 1], vec![0, 6]);
+
+    // (4x^3 + 3x^2 + 2x + 1)^5 mod (2x^2 + 4x + 6) = (4) (mod 7)
+    prime_field_polynomial_powmod::<7>(vec![1, 2, 3, 4], 5, vec![6, 4, 2], vec![4]);
+}
