@@ -48,6 +48,7 @@ pub fn create_jacobian_point<C: EllipticCurve<RealField>>(
         field.value(raw.1),
         field.value(raw.2),
     )
+    .unwrap()
 }
 
 pub fn assert_eq_affine_point<C: EllipticCurve<RealField>>(

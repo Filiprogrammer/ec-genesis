@@ -49,6 +49,7 @@ pub fn create_jacobian_point<const MODULUS: u64, C: EllipticCurve<PrimeField<MOD
         field.value(raw.1),
         field.value(raw.2),
     )
+    .unwrap()
 }
 
 pub fn assert_eq_affine_point<const MODULUS: u64, C: EllipticCurve<PrimeField<MODULUS>>>(

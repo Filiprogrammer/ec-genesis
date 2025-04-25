@@ -5,6 +5,7 @@ use crate::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use crate::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use crate::elliptic_curve::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
 use crate::field::{Field, FieldValue};
+use std::fmt::Display;
 use std::marker::PhantomData;
 
 #[derive(Clone)]
@@ -15,14 +16,32 @@ pub struct JacobianEllipticCurvePoint<F: Field, C: EllipticCurve<F>> {
     _curve_marker: PhantomData<C>,
 }
 
+#[derive(Debug)]
+pub struct JacobianEllipticCurvePointConstructError;
+
+impl Display for JacobianEllipticCurvePointConstructError {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "Invalid Jacobian point (0, 0, 0)")
+    }
+}
+
 impl<F: Field, C: EllipticCurve<F>> JacobianEllipticCurvePoint<F, C> {
-    pub fn new(x: F::Value, y: F::Value, z: F::Value) -> Self {
-        Self {
+    pub fn new(
+        x: F::Value,
+        y: F::Value,
+        z: F::Value,
+    ) -> Result<Self, JacobianEllipticCurvePointConstructError> {
+        // Enforcing this ensures that the PartialEq implementation is always valid.
+        if x.is_additive_identity() && y.is_additive_identity() && z.is_additive_identity() {
+            return Err(JacobianEllipticCurvePointConstructError);
+        }
+
+        Ok(Self {
             x,
             y,
             z,
             _curve_marker: PhantomData,
-        }
+        })
     }
 
     pub fn point_at_infinity() -> Self {
