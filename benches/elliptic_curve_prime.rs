@@ -22,9 +22,7 @@ fn bench_prime_field_ec_short_weierstrass_mul_32bit(bench: &mut Bencher) {
         PhantomData,
     );
 
-    bench.iter(|| {
-        p.mul(3935292802, &ec);
-    });
+    bench.iter(|| p.mul(3935292802, &ec));
 }
 
 #[bench]
@@ -38,7 +36,5 @@ fn bench_prime_field_ec_short_weierstrass_mul_64bit(bench: &mut Bencher) {
         PhantomData,
     );
 
-    bench.iter(|| {
-        p.mul(11179818173389321856, &ec);
-    });
+    bench.iter(|| p.mul(11179818173389321856, &ec));
 }
