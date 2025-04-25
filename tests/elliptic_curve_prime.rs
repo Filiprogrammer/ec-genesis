@@ -252,6 +252,11 @@ fn test_prime_field_ec_montgomery_from_short_weierstrass() {
     // This conversion might need multiple attempts internally,
     // since not all roots satisfy the 3x^2 + a being a quadratic residue condition.
     prime_field_ec_montgomery_from_short_weierstrass::<11>((1, 9), vec![(4, 5), (3, 3)]);
+
+    prime_field_ec_montgomery_from_short_weierstrass::<65519>(
+        (2, 3),
+        vec![(49264, 27258), (64745, 46233)],
+    );
 }
 
 fn prime_field_ec_montgomery_double<const MODULUS: u64>(
