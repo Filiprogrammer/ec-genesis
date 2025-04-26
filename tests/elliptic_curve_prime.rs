@@ -332,3 +332,34 @@ fn test_prime_field_ec_short_weierstrass_and_montgomery_double_match() {
     prime_field_ec_short_weierstrass_and_montgomery_double_match::<19>((2, 16), Some((13, 4)));
     prime_field_ec_short_weierstrass_and_montgomery_double_match::<65519>((2, 3), Some((3, 6)));
 }
+
+fn prime_field_ec_short_weierstrass_and_montgomery_mul_match<const MODULUS: u64>(
+    short_weierstrass_params: (u64, u64),
+    factor: u64,
+    short_weierstrass_point: Option<(u64, u64)>,
+) {
+    let field = PrimeField::<MODULUS>::new().unwrap();
+    let sw_a = field.value(short_weierstrass_params.0);
+    let sw_b = field.value(short_weierstrass_params.1);
+    let sw_curve = ShortWeierstrassEllipticCurve::new(field, sw_a, sw_b).unwrap();
+    let sw_point = create_affine_point(&field, short_weierstrass_point);
+
+    let mont_curve = MontgomeryEllipticCurve::try_from(sw_curve.clone()).unwrap();
+    let mont_point = ProjectiveXZEllipticCurvePoint::from((sw_point.clone(), &mont_curve));
+
+    let multiplied_sw_point = sw_point.mul(factor, &sw_curve);
+    let multiplied_mont_point = mont_point.mul(factor, &mont_curve);
+
+    let multiplied_sw_point_converted_to_mont =
+        ProjectiveXZEllipticCurvePoint::from((multiplied_sw_point, &mont_curve));
+
+    assert!(multiplied_mont_point == multiplied_sw_point_converted_to_mont);
+}
+
+#[test]
+fn test_prime_field_ec_short_weierstrass_and_montgomery_mul_match() {
+    prime_field_ec_short_weierstrass_and_montgomery_mul_match::<19>((2, 16), 5, None);
+    for i in 0..20 {
+        prime_field_ec_short_weierstrass_and_montgomery_mul_match::<19>((2, 16), i, Some((13, 4)));
+    }
+}
