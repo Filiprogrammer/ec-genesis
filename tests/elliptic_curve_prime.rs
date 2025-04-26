@@ -297,6 +297,12 @@ fn test_prime_field_ec_montgomery_double() {
     // X = B * (x - alpha) = 17 * (17 - 1) = 6
     // Y = B * y = 17 * 17 = 4
     prime_field_ec_montgomery_double::<19>(13, 17, (14, 1), (6, 1));
+
+    // Short Weierstrass curve: y^2 = x^3 + 2x + 3
+    // (3, 6) doubled gives (55054, 3452)
+    // Montgomery curve equivalent: 27258y^2 = x^3 + 49264x^2 + x
+    // (43513, 32510, 1) doubled gives (42014, 9332, 1)
+    prime_field_ec_montgomery_double::<65519>(49264, 27258, (43513, 1), (42014, 1));
 }
 
 fn prime_field_ec_short_weierstrass_and_montgomery_double_match<const MODULUS: u64>(
@@ -324,4 +330,5 @@ fn prime_field_ec_short_weierstrass_and_montgomery_double_match<const MODULUS: u
 #[test]
 fn test_prime_field_ec_short_weierstrass_and_montgomery_double_match() {
     prime_field_ec_short_weierstrass_and_montgomery_double_match::<19>((2, 16), Some((13, 4)));
+    prime_field_ec_short_weierstrass_and_montgomery_double_match::<65519>((2, 3), Some((3, 6)));
 }
