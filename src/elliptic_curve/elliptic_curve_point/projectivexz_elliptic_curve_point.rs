@@ -346,7 +346,26 @@ impl<F: Field + Copy> EllipticCurvePointOps<F, MontgomeryEllipticCurve<F>>
     }
 
     fn mul(&self, factor: u64, curve: &MontgomeryEllipticCurve<F>) -> Self {
-        todo!()
+        if factor == 0 {
+            return Self::point_at_infinity();
+        }
+
+        let mut r0 = self.clone();
+        let mut r1 = montgomery_double(self, curve);
+
+        let factor_msb = std::mem::size_of_val(&factor) as u32 * 8 - factor.leading_zeros();
+
+        for i in (0..(factor_msb - 1)).rev() {
+            if (factor & (1 << i)) == 0 {
+                r1 = montgomery_differential_add(&r1, &r0, &self.x, &self.z);
+                r0 = montgomery_double(&r0, curve);
+            } else {
+                r0 = montgomery_differential_add(&r1, &r0, &self.x, &self.z);
+                r1 = montgomery_double(&r1, curve);
+            }
+        }
+
+        r0
     }
 
     fn is_on_curve(&self, curve: &MontgomeryEllipticCurve<F>) -> bool {
@@ -369,6 +388,37 @@ fn montgomery_double<F: Field>(
     let v1 = v1 - &v2;
     let v3 = F::Value::mul(&curve.a_plus_2_div_4, &v1) + v2;
     let z = v1 * v3;
+
+    ProjectiveXZEllipticCurvePoint {
+        x,
+        z,
+        _curve_marker: PhantomData,
+    }
+}
+
+fn montgomery_differential_add<F: Field>(
+    lhs: &ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
+    rhs: &ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
+    diff_x: &F::Value,
+    diff_z: &F::Value,
+) -> ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>> {
+    if diff_x.is_additive_identity() || diff_z.is_additive_identity() {
+        return ProjectiveXZEllipticCurvePoint::point_at_infinity();
+    }
+
+    // Based on https://eprint.iacr.org/2017/212.pdf (3.2 Pseudo-addition)
+    // x = diff_z * ((lhs.x - lhs.z) * (rhs.x + rhs.z) + (lhs.x + lhs.z) * (rhs.x - rhs.z))^2
+    // z = diff_x * ((lhs.x - lhs.z) * (rhs.x + rhs.z) - (lhs.x + rhs.z) * (rhs.x - rhs.z))^2
+    let v0 = F::Value::add(lhs.x(), lhs.z());
+    let v1 = F::Value::sub(rhs.x(), rhs.z()) * v0;
+    let v0 = F::Value::sub(lhs.x(), lhs.z());
+    let v2 = F::Value::add(rhs.x(), rhs.z()) * v0;
+    let v3 = F::Value::add(&v1, &v2);
+    let v3 = F::Value::mul(&v3, &v3);
+    let v4 = v1 - v2;
+    let v4 = F::Value::mul(&v4, &v4);
+    let x = v3 * diff_z;
+    let z = v4 * diff_x;
 
     ProjectiveXZEllipticCurvePoint {
         x,
