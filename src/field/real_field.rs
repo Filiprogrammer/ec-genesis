@@ -42,7 +42,7 @@ impl Field for RealField {
         }
     }
 
-    fn characteristic(&self) -> u64 {
+    fn characteristic() -> u64 {
         0
     }
 

@@ -39,7 +39,7 @@ impl<F: Field + Copy> MontgomeryEllipticCurve<F> {
         a: F::Value,
         b: F::Value,
     ) -> Result<Self, MontgomeryEllipticCurveConstructError> {
-        if field.characteristic() == 2 {
+        if F::characteristic() == 2 {
             // Point doubling in Montgomery form involves division by 2*B*y.
             // When the characteristic of the field is 2, 2 becomes 0 because 2 mod 2 = 0.
             // This leads to division by zero, which is undefined.
@@ -48,7 +48,7 @@ impl<F: Field + Copy> MontgomeryEllipticCurve<F> {
         }
 
         // TODO: Unsure about characteristic 3
-        if field.characteristic() == 3 {
+        if F::characteristic() == 3 {
             todo!();
         }
 

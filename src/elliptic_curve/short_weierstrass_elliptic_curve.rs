@@ -38,7 +38,7 @@ impl<F: Field + Copy> ShortWeierstrassEllipticCurve<F> {
         a: F::Value,
         b: F::Value,
     ) -> Result<Self, ShortWeierstrassEllipticCurveConstructError> {
-        if matches!(field.characteristic(), 2 | 3) {
+        if matches!(F::characteristic(), 2 | 3) {
             // Transforming the General Weierstrass Form to the Short Weierstrass Form involves division by 2 and 3.
             // Thus the characteristic of the field must not be divisible by 2 or 3, since that would lead to division by zero.
             // Since the characteristic of a finite field is always prime, the only characteristics divisible by 2 or 3 are 2 or 3 themselves.
@@ -99,14 +99,14 @@ impl<F: Field> EllipticCurve<F> for ShortWeierstrassEllipticCurve<F> {
     }
 
     fn order(&self) -> NonZeroU128WithInfinity {
-        if self.field.characteristic() == 0 {
+        if F::characteristic() == 0 {
             // The field is infinite, thus there is an infinite number of points on the curve, meaning the order is infinite.
             return NonZeroU128WithInfinity::Infinity;
         }
 
         // Naive approach
         let mut order = 1; // Start at 1, since this includes the point at infinity
-        for x in 0..self.field.characteristic() {
+        for x in 0..F::characteristic() {
             match self.get_y(&self.field.value(x)) {
                 SqrtResult::Two(_, _) => {
                     order += 2;

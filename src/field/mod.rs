@@ -29,7 +29,7 @@ pub trait Field: Sized {
 
     fn value(&self, value: u64) -> Self::Value;
     fn random_value(&self) -> Self::Value;
-    fn characteristic(&self) -> u64;
+    fn characteristic() -> u64;
     fn solve_depressed_cubic(&self, a: &Self::Value, b: &Self::Value) -> DepressedCubicRoots<Self>;
 }
 
