@@ -196,3 +196,9 @@ impl AddAssign for RealFieldValue {
         self.value += other.value;
     }
 }
+
+impl AddAssign<&Self> for RealFieldValue {
+    fn add_assign(&mut self, other: &Self) {
+        self.value += other.value;
+    }
+}

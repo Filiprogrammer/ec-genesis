@@ -272,6 +272,12 @@ impl<const P: u64> AddAssign for PrimeFieldValue<P> {
     }
 }
 
+impl<const P: u64> AddAssign<&Self> for PrimeFieldValue<P> {
+    fn add_assign(&mut self, other: &Self) {
+        self.value = modular_add::<P>(self.value, other.value);
+    }
+}
+
 const fn fermat_primality_test<const P: u64>() -> bool {
     if P < 2 {
         return false;

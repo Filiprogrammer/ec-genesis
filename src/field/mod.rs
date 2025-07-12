@@ -20,6 +20,7 @@ pub trait Field: Sized + Copy {
         + Add<Self::Value, Output = Self::Value>
         + for<'a> Add<&'a Self::Value, Output = Self::Value>
         + AddAssign
+        + for<'a> AddAssign<&'a Self::Value>
         + Sub<Self::Value, Output = Self::Value>
         + for<'a> Sub<&'a Self::Value, Output = Self::Value>
         + Mul<Self::Value, Output = Self::Value>
