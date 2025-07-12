@@ -3,6 +3,9 @@ use crate::impl_operator;
 use std::cmp::max;
 use std::ops::{Add, Div, Mul, Rem, Sub};
 
+/// Coefficient count at which Karatsuba algorithm starts being faster for multiplication
+const KARATSUBA_THRESHOLD: usize = 18;
+
 // TODO: Rename to UnivariatePolynomial
 #[derive(Clone, Debug)]
 pub struct Polynomial<F: Field> {
@@ -221,14 +224,14 @@ fn prune_highest_zero_coefficients<F: Field>(coeffs: &mut Vec<F::Value>) {
     coeffs.truncate(new_length);
 }
 
-fn add<F: Field>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
-    let result_len = max(lhs.coefficients.len(), rhs.coefficients.len());
+fn add_slice<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
+    let result_len = max(lhs.len(), rhs.len());
     let mut result = Vec::with_capacity(result_len);
 
-    let (acoeffs, bcoeffs) = if lhs.coefficients.len() < rhs.coefficients.len() {
-        (&lhs.coefficients, &rhs.coefficients)
+    let (acoeffs, bcoeffs) = if lhs.len() < rhs.len() {
+        (lhs, rhs)
     } else {
-        (&rhs.coefficients, &lhs.coefficients)
+        (rhs, lhs)
     };
 
     for (a, b) in acoeffs.iter().zip(bcoeffs.iter()) {
@@ -239,45 +242,49 @@ fn add<F: Field>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
 
     prune_highest_zero_coefficients::<F>(&mut result);
 
+    result
+}
+
+fn add<F: Field>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
     Polynomial {
-        coefficients: result,
+        coefficients: add_slice::<F>(lhs.coefficients(), rhs.coefficients()),
     }
 }
 
-fn sub<F: Field>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
-    let result_len = max(lhs.coefficients.len(), rhs.coefficients.len());
+fn sub_slice<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
+    let result_len = max(lhs.len(), rhs.len());
     let mut result = Vec::with_capacity(result_len);
 
-    let lcoeffs = &lhs.coefficients;
-    let rcoeffs = &rhs.coefficients;
-
-    for (l, r) in lcoeffs.iter().zip(rcoeffs.iter()) {
+    for (l, r) in lhs.iter().zip(rhs.iter()) {
         result.push(FieldValue::sub(l, r));
     }
 
-    if lcoeffs.len() < rcoeffs.len() {
-        for r in &rcoeffs[lcoeffs.len()..] {
+    if lhs.len() < rhs.len() {
+        for r in &rhs[lhs.len()..] {
             result.push(F::Value::additive_identity() - r);
         }
     } else {
-        result.extend_from_slice(&lcoeffs[rcoeffs.len()..]);
+        result.extend_from_slice(&lhs[rhs.len()..]);
     }
 
     prune_highest_zero_coefficients::<F>(&mut result);
 
+    result
+}
+
+fn sub<F: Field>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
     Polynomial {
-        coefficients: result,
+        coefficients: sub_slice::<F>(lhs.coefficients(), rhs.coefficients()),
     }
 }
 
-fn mul<F: Field>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
-    let result_degree = lhs.degree() + rhs.degree();
-    let result_len = result_degree + 1;
+fn naive_mul<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
+    let result_len = lhs.len() + rhs.len() - 1;
     let mut result = Vec::with_capacity(result_len);
     result.resize(result_len, F::Value::additive_identity());
 
-    for (a_exp, a) in lhs.coefficients.iter().enumerate() {
-        for (b_exp, b) in rhs.coefficients.iter().enumerate() {
+    for (a_exp, a) in lhs.iter().enumerate() {
+        for (b_exp, b) in rhs.iter().enumerate() {
             // Multiplying powers of x = Adding the exponents
             let res_exp = a_exp + b_exp;
 
@@ -288,8 +295,69 @@ fn mul<F: Field>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
 
     prune_highest_zero_coefficients::<F>(&mut result);
 
+    result
+}
+
+fn karatsuba_mul<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
+    let n = max(lhs.len(), rhs.len());
+    let m = n.div_ceil(2);
+
+    let (lhs_low, lhs_high) = if lhs.len() > m {
+        lhs.split_at(m)
+    } else {
+        (lhs, &[F::Value::additive_identity()] as &[F::Value])
+    };
+
+    let (rhs_low, rhs_high) = if rhs.len() > m {
+        rhs.split_at(m)
+    } else {
+        (rhs, &[F::Value::additive_identity()] as &[F::Value])
+    };
+
+    let z0 = mul_slice::<F>(lhs_low, rhs_low);
+    let z2 = mul_slice::<F>(lhs_high, rhs_high);
+    let z3 = mul_slice::<F>(&add_slice::<F>(lhs_low, lhs_high), &add_slice::<F>(rhs_low, rhs_high));
+    let z1 = sub_slice::<F>(&z3, &add_slice::<F>(&z2, &z0));
+
+    // Combine the terms: result = z2 * x^(2m) + z1 * x^m + z0
+    let m_plus_z2_len = m + z2.len();
+    let mut result = Vec::with_capacity(m + max(m_plus_z2_len, z1.len()));
+    result.extend_from_slice(&z0);
+    result.resize(2 * m, F::Value::additive_identity());
+    result.extend_from_slice(&z2);
+
+    for (z1_exp, z1_coeff) in z1.iter().enumerate().take(m_plus_z2_len) {
+        result[m + z1_exp] += z1_coeff;
+    }
+
+    if z1.len() > m_plus_z2_len {
+        result.extend_from_slice(&z1[m_plus_z2_len..]);
+    }
+
+    // No need to prune_highest_zero_coefficients, since it is already pruned.
+    result
+}
+
+fn mul_slice<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
+    // If either polynomial is zero, the result is zero.
+    if (lhs.len() == 1 && lhs[0].is_additive_identity())
+        || (rhs.len() == 1 && rhs[0].is_additive_identity())
+    {
+        return vec![F::Value::additive_identity()];
+    }
+
+    if lhs.len() < KARATSUBA_THRESHOLD || rhs.len() < KARATSUBA_THRESHOLD {
+        // Use naive multiplication for small degree polynomials.
+        naive_mul::<F>(lhs, rhs)
+    } else {
+        // Use the Karatsuba algorithm for efficiently multiplying large degree polynomials.
+        karatsuba_mul::<F>(lhs, rhs)
+    }
+}
+
+fn mul<F: Field>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
     Polynomial {
-        coefficients: result,
+        coefficients: mul_slice::<F>(lhs.coefficients(), rhs.coefficients()),
     }
 }
 
