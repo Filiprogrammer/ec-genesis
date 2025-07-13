@@ -5,7 +5,7 @@ pub trait EllipticCurvePoint {
     fn is_point_at_infinity(&self) -> bool;
 }
 
-pub trait EllipticCurvePointOps<F: Field + Copy, C: EllipticCurve<F>> {
+pub trait EllipticCurvePointOps<F: Field, C: EllipticCurve<F>> {
     fn add(&self, other: &Self, curve: &C) -> Self;
     fn mul(&self, factor: u64, curve: &C) -> Self;
     fn is_on_curve(&self, curve: &C) -> bool;

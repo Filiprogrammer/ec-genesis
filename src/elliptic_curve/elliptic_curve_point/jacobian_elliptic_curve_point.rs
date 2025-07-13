@@ -176,7 +176,7 @@ impl<F: Field> From<ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurv
     }
 }
 
-impl<F: Field + Copy>
+impl<F: Field>
     From<(
         ProjectiveEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
         &MontgomeryEllipticCurve<F>,
@@ -192,7 +192,7 @@ impl<F: Field + Copy>
     }
 }
 
-impl<F: Field + Copy>
+impl<F: Field>
     From<(
         ProjectiveEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
         &MontgomeryEllipticCurve<F>,
@@ -208,7 +208,7 @@ impl<F: Field + Copy>
     }
 }
 
-impl<F: Field + Copy> EllipticCurvePointOps<F, ShortWeierstrassEllipticCurve<F>>
+impl<F: Field> EllipticCurvePointOps<F, ShortWeierstrassEllipticCurve<F>>
     for JacobianEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>
 {
     fn add(&self, other: &Self, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
@@ -224,7 +224,7 @@ impl<F: Field + Copy> EllipticCurvePointOps<F, ShortWeierstrassEllipticCurve<F>>
     }
 }
 
-impl<F: Field + Copy> EllipticCurvePointOps<F, WeierstrassEllipticCurve<F>>
+impl<F: Field> EllipticCurvePointOps<F, WeierstrassEllipticCurve<F>>
     for JacobianEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>
 {
     fn add(&self, other: &Self, curve: &WeierstrassEllipticCurve<F>) -> Self {

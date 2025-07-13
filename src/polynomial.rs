@@ -9,7 +9,7 @@ pub struct Polynomial<F: Field> {
     coefficients: Vec<F::Value>,
 }
 
-impl<F: Field + Copy> Polynomial<F> {
+impl<F: Field> Polynomial<F> {
     // Coefficients are ordered by ascending exponents (x^0, x^1, x^2, x^3, ...)
     pub fn new(field: F, coefficients: Vec<F::Value>) -> Self {
         if coefficients.is_empty() {
@@ -199,11 +199,11 @@ impl<F: Field + Copy> Polynomial<F> {
     }
 }
 
-impl_operator!(Add, add, add, Polynomial<F>, Polynomial<F>, F: Field + Copy);
-impl_operator!(Sub, sub, sub, Polynomial<F>, Polynomial<F>, F: Field + Copy);
-impl_operator!(Mul, mul, mul, Polynomial<F>, Polynomial<F>, F: Field + Copy);
-impl_operator!(Div, div, div, Polynomial<F>, Polynomial<F>, F: Field + Copy);
-impl_operator!(Rem, rem, rem, Polynomial<F>, Polynomial<F>, F: Field + Copy);
+impl_operator!(Add, add, add, Polynomial<F>, Polynomial<F>, F: Field);
+impl_operator!(Sub, sub, sub, Polynomial<F>, Polynomial<F>, F: Field);
+impl_operator!(Mul, mul, mul, Polynomial<F>, Polynomial<F>, F: Field);
+impl_operator!(Div, div, div, Polynomial<F>, Polynomial<F>, F: Field);
+impl_operator!(Rem, rem, rem, Polynomial<F>, Polynomial<F>, F: Field);
 
 fn prune_highest_zero_coefficients<F: Field>(coeffs: &mut Vec<F::Value>) {
     let mut new_length = coeffs.len();
@@ -219,7 +219,7 @@ fn prune_highest_zero_coefficients<F: Field>(coeffs: &mut Vec<F::Value>) {
     coeffs.truncate(new_length);
 }
 
-fn add<F: Field + Copy>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
+fn add<F: Field>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
     let result_len = max(lhs.coefficients.len(), rhs.coefficients.len());
     let mut result = Vec::with_capacity(result_len);
 
@@ -242,7 +242,7 @@ fn add<F: Field + Copy>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<
     }
 }
 
-fn sub<F: Field + Copy>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
+fn sub<F: Field>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
     let result_len = max(lhs.coefficients.len(), rhs.coefficients.len());
     let mut result = Vec::with_capacity(result_len);
 
@@ -268,7 +268,7 @@ fn sub<F: Field + Copy>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<
     }
 }
 
-fn mul<F: Field + Copy>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
+fn mul<F: Field>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
     let result_degree = lhs.degree() + rhs.degree();
     let result_len = result_degree + 1;
     let mut result = Vec::with_capacity(result_len);
@@ -291,10 +291,10 @@ fn mul<F: Field + Copy>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<
     }
 }
 
-fn div<F: Field + Copy>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
+fn div<F: Field>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
     lhs.divrem(rhs).expect("must not divide by zero").0
 }
 
-fn rem<F: Field + Copy>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
+fn rem<F: Field>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
     lhs.divrem(rhs).expect("must not divide by zero").1
 }

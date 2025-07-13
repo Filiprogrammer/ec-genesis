@@ -32,7 +32,7 @@ impl Display for ShortWeierstrassEllipticCurveConstructError {
     }
 }
 
-impl<F: Field + Copy> ShortWeierstrassEllipticCurve<F> {
+impl<F: Field> ShortWeierstrassEllipticCurve<F> {
     pub fn new(
         field: F,
         a: F::Value,

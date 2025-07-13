@@ -13,7 +13,7 @@ pub enum DepressedCubicRoots<F: Field> {
     Three(F::Value, F::Value, F::Value),
 }
 
-pub trait Field: Sized {
+pub trait Field: Sized + Copy {
     type Value: FieldValue<Self>
         + Clone
         + PartialEq

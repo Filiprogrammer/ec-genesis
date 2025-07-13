@@ -118,7 +118,7 @@ impl<F: Field> From<ProjectiveXZEllipticCurvePoint<F, ShortWeierstrassEllipticCu
     }
 }
 
-impl<F: Field + Copy>
+impl<F: Field>
     From<(
         ProjectiveXZEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>,
         &MontgomeryEllipticCurve<F>,
@@ -149,7 +149,7 @@ impl<F: Field + Copy>
     }
 }
 
-impl<F: Field + Copy>
+impl<F: Field>
     From<(
         ProjectiveXZEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
         &MontgomeryEllipticCurve<F>,
@@ -170,7 +170,7 @@ impl<F: Field + Copy>
     }
 }
 
-impl<F: Field + Copy>
+impl<F: Field>
     From<(
         ProjectiveEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>,
         &MontgomeryEllipticCurve<F>,
@@ -189,7 +189,7 @@ impl<F: Field + Copy>
     }
 }
 
-impl<F: Field + Copy>
+impl<F: Field>
     From<(
         ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
         &MontgomeryEllipticCurve<F>,
@@ -208,7 +208,7 @@ impl<F: Field + Copy>
     }
 }
 
-impl<F: Field + Copy>
+impl<F: Field>
     From<(
         AffineEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>,
         &MontgomeryEllipticCurve<F>,
@@ -227,7 +227,7 @@ impl<F: Field + Copy>
     }
 }
 
-impl<F: Field + Copy>
+impl<F: Field>
     From<(
         AffineEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
         &MontgomeryEllipticCurve<F>,
@@ -246,7 +246,7 @@ impl<F: Field + Copy>
     }
 }
 
-impl<F: Field + Copy>
+impl<F: Field>
     From<(
         JacobianEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>,
         &MontgomeryEllipticCurve<F>,
@@ -265,7 +265,7 @@ impl<F: Field + Copy>
     }
 }
 
-impl<F: Field + Copy>
+impl<F: Field>
     From<(
         JacobianEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
         &MontgomeryEllipticCurve<F>,
@@ -284,7 +284,7 @@ impl<F: Field + Copy>
     }
 }
 
-impl<F: Field + Copy>
+impl<F: Field>
     From<(
         ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
         &MontgomeryEllipticCurve<F>,
@@ -316,7 +316,7 @@ impl<F: Field + Copy>
     }
 }
 
-impl<F: Field + Copy>
+impl<F: Field>
     From<(
         ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
         &MontgomeryEllipticCurve<F>,
@@ -332,7 +332,7 @@ impl<F: Field + Copy>
     }
 }
 
-impl<F: Field + Copy> EllipticCurvePointOps<F, MontgomeryEllipticCurve<F>>
+impl<F: Field> EllipticCurvePointOps<F, MontgomeryEllipticCurve<F>>
     for ProjectiveXZEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>
 {
     fn add(&self, other: &Self, curve: &MontgomeryEllipticCurve<F>) -> Self {

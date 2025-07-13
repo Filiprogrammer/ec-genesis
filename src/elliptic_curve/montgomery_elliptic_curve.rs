@@ -33,7 +33,7 @@ impl Display for MontgomeryEllipticCurveConstructError {
     }
 }
 
-impl<F: Field + Copy> MontgomeryEllipticCurve<F> {
+impl<F: Field> MontgomeryEllipticCurve<F> {
     pub fn new(
         field: F,
         a: F::Value,
@@ -112,7 +112,7 @@ impl<F: Field> TryFrom<WeierstrassEllipticCurve<F>> for MontgomeryEllipticCurve<
     }
 }
 
-impl<F: Field + Copy> TryFrom<ShortWeierstrassEllipticCurve<F>> for MontgomeryEllipticCurve<F> {
+impl<F: Field> TryFrom<ShortWeierstrassEllipticCurve<F>> for MontgomeryEllipticCurve<F> {
     type Error = MontgomeryEllipticCurveFromWeierstrassError;
 
     fn try_from(
