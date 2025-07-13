@@ -51,8 +51,7 @@ impl<const P: u64> Field for PrimeField<P> {
 
     fn solve_depressed_cubic(&self, a: &Self::Value, b: &Self::Value) -> DepressedCubicRoots<Self> {
         if Self::characteristic() == 2 {
-            // The Cantor-Zassenhaus algorithm does not work on fields with characteristic 2.
-            todo!()
+            todo!("Cantor-Zassenhaus algorithm on field with characteristic 2 not yet implemented");
         }
 
         // Check whether the depressed cubic is square-free,
