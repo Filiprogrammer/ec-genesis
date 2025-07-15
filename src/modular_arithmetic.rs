@@ -119,18 +119,18 @@ pub fn extended_euclidian_algorithm<const P: u64>(value: u64) -> u64 {
 
 pub const fn modular_exponentiate<const P: u64>(base: u64, exponent: u64) -> u64 {
     let mut result = 1;
-    let exponent_msb = std::mem::size_of_val(&exponent) as u32 * 8 - exponent.leading_zeros();
+    if let Some(exponent_msb) = exponent.checked_ilog2() {
+        let mut i = exponent_msb + 1;
+        while i > 0 {
+            i -= 1;
 
-    let mut i = exponent_msb;
-    while i > 0 {
-        i -= 1;
+            // Square
+            result = modular_multiply::<P>(result, result);
 
-        // Square
-        result = modular_multiply::<P>(result, result);
-
-        if (exponent & (1 << i)) != 0 {
-            // Multiply
-            result = modular_multiply::<P>(result, base);
+            if (exponent & (1 << i)) != 0 {
+                // Multiply
+                result = modular_multiply::<P>(result, base);
+            }
         }
     }
 

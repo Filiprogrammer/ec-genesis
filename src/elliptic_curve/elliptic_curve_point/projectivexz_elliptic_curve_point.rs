@@ -353,15 +353,15 @@ impl<F: Field> EllipticCurvePointOps<F, MontgomeryEllipticCurve<F>>
         let mut r0 = self.clone();
         let mut r1 = montgomery_double(self, curve);
 
-        let factor_msb = std::mem::size_of_val(&factor) as u32 * 8 - factor.leading_zeros();
-
-        for i in (0..(factor_msb - 1)).rev() {
-            if (factor & (1 << i)) == 0 {
-                r1 = montgomery_differential_add(&r1, &r0, &self.x, &self.z);
-                r0 = montgomery_double(&r0, curve);
-            } else {
-                r0 = montgomery_differential_add(&r1, &r0, &self.x, &self.z);
-                r1 = montgomery_double(&r1, curve);
+        if let Some(factor_msb) = factor.checked_ilog2() {
+            for i in (0..factor_msb).rev() {
+                if (factor & (1 << i)) == 0 {
+                    r1 = montgomery_differential_add(&r1, &r0, &self.x, &self.z);
+                    r0 = montgomery_double(&r0, curve);
+                } else {
+                    r0 = montgomery_differential_add(&r1, &r0, &self.x, &self.z);
+                    r1 = montgomery_double(&r1, curve);
+                }
             }
         }
 

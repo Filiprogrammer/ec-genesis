@@ -163,15 +163,16 @@ impl<F: Field> Polynomial<F> {
         let mut result = Self {
             coefficients: vec![F::Value::multiplicative_identity()],
         };
-        let exponent_msb = std::mem::size_of_val(&exponent) as u32 * 8 - exponent.leading_zeros();
 
-        for i in (0..exponent_msb).rev() {
-            // Square
-            result = &result * &result;
+        if let Some(exponent_msb) = exponent.checked_ilog2() {
+            for i in (0..=exponent_msb).rev() {
+                // Square
+                result = &result * &result;
 
-            if (exponent & (1 << i)) != 0 {
-                // Multiply
-                result = &result * self;
+                if (exponent & (1 << i)) != 0 {
+                    // Multiply
+                    result = &result * self;
+                }
             }
         }
 
@@ -183,15 +184,16 @@ impl<F: Field> Polynomial<F> {
             coefficients: vec![F::Value::multiplicative_identity()],
         };
         let base = self % modulus;
-        let exponent_msb = std::mem::size_of_val(&exponent) as u32 * 8 - exponent.leading_zeros();
 
-        for i in (0..exponent_msb).rev() {
-            // Square
-            result = (&result * &result) % modulus;
+        if let Some(exponent_msb) = exponent.checked_ilog2() {
+            for i in (0..=exponent_msb).rev() {
+                // Square
+                result = (&result * &result) % modulus;
 
-            if (exponent & (1 << i)) != 0 {
-                // Multiply
-                result = (&result * &base) % modulus;
+                if (exponent & (1 << i)) != 0 {
+                    // Multiply
+                    result = (&result * &base) % modulus;
+                }
             }
         }
 

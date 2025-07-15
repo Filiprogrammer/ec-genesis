@@ -254,15 +254,15 @@ where
         };
 
         let mut q = self.clone();
-        let factor_msb = std::mem::size_of_val(&factor) as u32 * 8 - factor.leading_zeros();
+        if let Some(factor_msb) = factor.checked_ilog2() {
+            for i in 1..=factor_msb {
+                // Double
+                q = q.add(&q, curve);
 
-        for i in 1..factor_msb {
-            // Double
-            q = q.add(&q, curve);
-
-            if (factor & (1 << i)) != 0 {
-                // and Add
-                r = r.add(&q, curve);
+                if (factor & (1 << i)) != 0 {
+                    // and Add
+                    r = r.add(&q, curve);
+                }
             }
         }
 
