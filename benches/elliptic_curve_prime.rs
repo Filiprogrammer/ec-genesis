@@ -10,6 +10,7 @@ use elliptic_curve_rs::elliptic_curve::montgomery_elliptic_curve::MontgomeryElli
 use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use elliptic_curve_rs::field::prime_field::PrimeField;
 use elliptic_curve_rs::field::Field;
+use std::hint::black_box;
 use std::marker::PhantomData;
 use test::Bencher;
 
@@ -24,7 +25,7 @@ fn bench_prime_field_ec_short_weierstrass_mul_32bit(bench: &mut Bencher) {
         PhantomData,
     );
 
-    bench.iter(|| p.mul(3935292802, &ec));
+    bench.iter(|| p.mul(black_box(3935292802), &ec));
 }
 
 #[bench]
@@ -38,7 +39,7 @@ fn bench_prime_field_ec_short_weierstrass_mul_64bit(bench: &mut Bencher) {
         PhantomData,
     );
 
-    bench.iter(|| p.mul(11179818173389321856, &ec));
+    bench.iter(|| p.mul(black_box(11179818173389321856), &ec));
 }
 
 #[bench]
@@ -52,7 +53,7 @@ fn bench_prime_field_ec_short_weierstrass_from_montgomery_mul_32bit(bench: &mut 
         PhantomData,
     );
 
-    bench.iter(|| p.mul(3935292802, &ec));
+    bench.iter(|| p.mul(black_box(3935292802), &ec));
 }
 
 #[bench]
@@ -63,7 +64,7 @@ fn bench_prime_field_ec_montgomery_mul_32bit(bench: &mut Bencher) {
     let ec = MontgomeryEllipticCurve::new(field, a, b).unwrap();
     let p = ProjectiveXZEllipticCurvePoint::new(field.value(1622457438), field.value(1));
 
-    bench.iter(|| p.mul(3935292802, &ec));
+    bench.iter(|| p.mul(black_box(3935292802), &ec));
 }
 
 #[bench]
@@ -77,7 +78,7 @@ fn bench_prime_field_ec_short_weierstrass_from_montgomery_mul_64bit(bench: &mut 
         PhantomData,
     );
 
-    bench.iter(|| p.mul(11179818173389321856, &ec));
+    bench.iter(|| p.mul(black_box(11179818173389321856), &ec));
 }
 
 #[bench]
@@ -88,5 +89,5 @@ fn bench_prime_field_ec_montgomery_mul_64bit(bench: &mut Bencher) {
     let ec = MontgomeryEllipticCurve::new(field, a, b).unwrap();
     let p = ProjectiveXZEllipticCurvePoint::new(field.value(9334878665331157626), field.value(1));
 
-    bench.iter(|| p.mul(11179818173389321856, &ec));
+    bench.iter(|| p.mul(black_box(11179818173389321856), &ec));
 }
