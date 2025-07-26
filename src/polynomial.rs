@@ -71,6 +71,24 @@ impl<F: Field> Polynomial<F> {
         self.leading_coefficient().is_multiplicative_identity()
     }
 
+    fn add(&self, other: &Self) -> Self {
+        Self {
+            coefficients: add_slice::<F>(self.coefficients(), other.coefficients()),
+        }
+    }
+
+    fn sub(&self, other: &Self) -> Self {
+        Self {
+            coefficients: sub_slice::<F>(self.coefficients(), other.coefficients()),
+        }
+    }
+
+    fn mul(&self, other: &Self) -> Self {
+        Self {
+            coefficients: mul_slice::<F>(self.coefficients(), other.coefficients()),
+        }
+    }
+
     pub fn divrem(&self, divisor: &Self) -> Option<(Self, Self)> {
         if divisor.is_zero() {
             // Cannot divide by zero
@@ -123,6 +141,14 @@ impl<F: Field> Polynomial<F> {
             },
             remainder,
         ))
+    }
+
+    fn div(&self, other: &Self) -> Self {
+        self.divrem(other).expect("must not divide by zero").0
+    }
+
+    fn rem(&self, other: &Self) -> Self {
+        self.divrem(other).expect("must not divide by zero").1
     }
 
     pub fn normalize(&self) -> Self {
@@ -204,11 +230,11 @@ impl<F: Field> Polynomial<F> {
     }
 }
 
-impl_operator!(Add, add, add, Polynomial<F>, Polynomial<F>, F: Field);
-impl_operator!(Sub, sub, sub, Polynomial<F>, Polynomial<F>, F: Field);
-impl_operator!(Mul, mul, mul, Polynomial<F>, Polynomial<F>, F: Field);
-impl_operator!(Div, div, div, Polynomial<F>, Polynomial<F>, F: Field);
-impl_operator!(Rem, rem, rem, Polynomial<F>, Polynomial<F>, F: Field);
+impl_operator!(Add, add, Polynomial::add, Polynomial<F>, Polynomial<F>, F: Field);
+impl_operator!(Sub, sub, Polynomial::sub, Polynomial<F>, Polynomial<F>, F: Field);
+impl_operator!(Mul, mul, Polynomial::mul, Polynomial<F>, Polynomial<F>, F: Field);
+impl_operator!(Div, div, Polynomial::div, Polynomial<F>, Polynomial<F>, F: Field);
+impl_operator!(Rem, rem, Polynomial::rem, Polynomial<F>, Polynomial<F>, F: Field);
 
 fn prune_highest_zero_coefficients<F: Field>(coeffs: &mut Vec<F::Value>) {
     let mut new_length = coeffs.len();
@@ -245,12 +271,6 @@ fn add_slice<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
     result
 }
 
-fn add<F: Field>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
-    Polynomial {
-        coefficients: add_slice::<F>(lhs.coefficients(), rhs.coefficients()),
-    }
-}
-
 fn sub_slice<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
     let result_len = max(lhs.len(), rhs.len());
     let mut result = Vec::with_capacity(result_len);
@@ -270,12 +290,6 @@ fn sub_slice<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
     prune_highest_zero_coefficients::<F>(&mut result);
 
     result
-}
-
-fn sub<F: Field>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
-    Polynomial {
-        coefficients: sub_slice::<F>(lhs.coefficients(), rhs.coefficients()),
-    }
 }
 
 fn naive_mul<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
@@ -353,18 +367,4 @@ fn mul_slice<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
         // Use the Karatsuba algorithm for efficiently multiplying large degree polynomials.
         karatsuba_mul::<F>(lhs, rhs)
     }
-}
-
-fn mul<F: Field>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
-    Polynomial {
-        coefficients: mul_slice::<F>(lhs.coefficients(), rhs.coefficients()),
-    }
-}
-
-fn div<F: Field>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
-    lhs.divrem(rhs).expect("must not divide by zero").0
-}
-
-fn rem<F: Field>(lhs: &Polynomial<F>, rhs: &Polynomial<F>) -> Polynomial<F> {
-    lhs.divrem(rhs).expect("must not divide by zero").1
 }
