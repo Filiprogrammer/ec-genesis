@@ -33,33 +33,6 @@ macro_rules! impl_modsub {
     };
 }
 
-macro_rules! impl_modmul {
-    ($(#[$attr:meta],)* $T:ty) => {
-        $(#[$attr])*
-        pub(super) const fn modmul<const P: u64>(a: $T, b: $T) -> $T {
-            let mut result = 0;
-
-            // Swap a and b if b is larger.
-            // This can reduce the number of loop iterations in the double and add algorithm.
-            // On average this provides roughly a 300+% performance boost.
-            let (mut a, mut b) = if b > a { (b, a) } else { (a, b) };
-
-            while b > 0 {
-                if (b & 1) == 1 {
-                    // Add
-                    result = modadd::<P>(result, a);
-                }
-
-                // Double
-                a = modadd::<P>(a, a);
-                b >>= 1;
-            }
-
-            result
-        }
-    };
-}
-
 macro_rules! impl_modmulinv {
     ($(#[$attr:meta],)* $T:ty) => {
         // Extended Euclidean algorithm for multiplicative inverse
@@ -118,7 +91,12 @@ macro_rules! impl_modexp {
 mod u32_impl {
     impl_modadd!(#[inline(always)], u32);
     impl_modsub!(#[inline(always)], u32);
-    impl_modmul!(#[inline(always)], u32);
+
+    #[inline(always)]
+    pub(super) const fn modmul<const P: u64>(a: u32, b: u32) -> u32 {
+        ((a as u64 * b as u64) % P as u64) as u32
+    }
+
     impl_modmulinv!(#[inline], u32);
     impl_modexp!(u32);
 }
@@ -126,7 +104,12 @@ mod u32_impl {
 mod u64_impl {
     impl_modadd!(#[inline(always)], u64);
     impl_modsub!(#[inline(always)], u64);
-    impl_modmul!(#[inline(always)], u64);
+
+    #[inline(always)]
+    pub(super) const fn modmul<const P: u64>(a: u64, b: u64) -> u64 {
+        ((a as u128 * b as u128) % P as u128) as u64
+    }
+
     impl_modmulinv!(u64);
     impl_modexp!(u64);
 }
@@ -157,7 +140,7 @@ pub const fn modular_subtract<const P: u64>(a: u64, b: u64) -> u64 {
     auto_integer_size_call!(u32_impl::modsub, u64_impl::modsub, P, a, b)
 }
 
-/// This function assumes that a and b are within the bounds of modulus
+/// This function assumes that `modulus` is not zero
 #[inline(always)]
 pub const fn modular_multiply<const P: u64>(a: u64, b: u64) -> u64 {
     auto_integer_size_call!(u32_impl::modmul, u64_impl::modmul, P, a, b)
