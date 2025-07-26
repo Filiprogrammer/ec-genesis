@@ -99,6 +99,12 @@ impl<F: Field> Polynomial<F> {
         }
     }
 
+    pub fn mul_constant(&self, factor: &F::Value) -> Self {
+        Self {
+            coefficients: mul_slice::<F>(std::slice::from_ref(factor), self.coefficients()),
+        }
+    }
+
     pub fn divrem(&self, divisor: &Self) -> Option<(Self, Self)> {
         if divisor.is_additive_identity() {
             // Cannot divide by zero
