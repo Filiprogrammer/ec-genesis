@@ -1,7 +1,7 @@
 macro_rules! define_modular_arithmetic_functions {
-    ($type:ty, $modadd_name:ident, $modsub_name:ident, $modmul_name:ident, $modmulinv_name:ident) => {
+    ($type:ty) => {
         #[inline(always)]
-        const fn $modadd_name<const P: u64>(a: $type, b: $type) -> $type {
+        pub(super) const fn modadd<const P: u64>(a: $type, b: $type) -> $type {
             let modulus = P as $type;
 
             // Overflow-safe alternative to if (a + b) >= modulus
@@ -15,7 +15,7 @@ macro_rules! define_modular_arithmetic_functions {
         }
 
         #[inline(always)]
-        const fn $modsub_name<const P: u64>(a: $type, b: $type) -> $type {
+        pub(super) const fn modsub<const P: u64>(a: $type, b: $type) -> $type {
             let modulus = P as $type;
 
             if a >= b {
@@ -28,7 +28,7 @@ macro_rules! define_modular_arithmetic_functions {
         }
 
         #[inline(always)]
-        const fn $modmul_name<const P: u64>(a: $type, b: $type) -> $type {
+        pub(super) const fn modmul<const P: u64>(a: $type, b: $type) -> $type {
             let mut result = 0;
 
             // Swap a and b if b is larger.
@@ -39,11 +39,11 @@ macro_rules! define_modular_arithmetic_functions {
             while b > 0 {
                 if (b & 1) == 1 {
                     // Add
-                    result = $modadd_name::<P>(result, a);
+                    result = modadd::<P>(result, a);
                 }
 
                 // Double
-                a = $modadd_name::<P>(a, a);
+                a = modadd::<P>(a, a);
                 b >>= 1;
             }
 
@@ -51,7 +51,7 @@ macro_rules! define_modular_arithmetic_functions {
         }
 
         #[inline(always)]
-        const fn $modmulinv_name<const P: u64>(value: $type) -> $type {
+        pub(super) const fn modmulinv<const P: u64>(value: $type) -> $type {
             let modulus = P as $type;
             let mut a = modulus;
             let mut b = value;
@@ -67,7 +67,7 @@ macro_rules! define_modular_arithmetic_functions {
                 remainder = a - quotient * b;
                 let s1 = s2;
                 s2 = s3;
-                s3 = $modsub_name::<P>(s1, $modmul_name::<P>(quotient, s2));
+                s3 = modsub::<P>(s1, modmul::<P>(quotient, s2));
             }
 
             assert!(b == 1, "Modular inverse requires gcd = 1 (inputs must be coprime)");
@@ -77,15 +77,22 @@ macro_rules! define_modular_arithmetic_functions {
     };
 }
 
-define_modular_arithmetic_functions!(u32, modadd_u32, modsub_u32, modmul_u32, modmulinv_u32);
-define_modular_arithmetic_functions!(u64, modadd_u64, modsub_u64, modmul_u64, modmulinv_u64);
+mod u32_impl {
+    define_modular_arithmetic_functions!(u32);
+}
+
+mod u64_impl {
+    define_modular_arithmetic_functions!(u64);
+}
 
 macro_rules! auto_integer_size_call {
-    ($func_u32:ident, $func_u64:ident, $max:expr, $($arg:expr),+) => {
+    ($func_u32:path, $func_u64:path, $max:expr, $($arg:expr),+) => {
         if $max <= u32::MAX as u64 {
-            $func_u32::<$max>($($arg as u32),+) as u64
+            use $func_u32 as f;
+            f::<$max>($($arg as u32),+) as u64
         } else {
-            $func_u64::<$max>($($arg),+)
+            use $func_u64 as f;
+            f::<$max>($($arg),+)
         }
     };
 }
@@ -94,25 +101,25 @@ macro_rules! auto_integer_size_call {
 /// This function assumes that a and b are within the bounds of modulus
 #[inline(always)]
 pub const fn modular_add<const P: u64>(a: u64, b: u64) -> u64 {
-    auto_integer_size_call!(modadd_u32, modadd_u64, P, a, b)
+    auto_integer_size_call!(u32_impl::modadd, u64_impl::modadd, P, a, b)
 }
 
 /// Calculate a - b under modulus without an overflow or underflow
 /// This function assumes that a and b are within the bounds of modulus
 #[inline(always)]
 pub const fn modular_subtract<const P: u64>(a: u64, b: u64) -> u64 {
-    auto_integer_size_call!(modsub_u32, modsub_u64, P, a, b)
+    auto_integer_size_call!(u32_impl::modsub, u64_impl::modsub, P, a, b)
 }
 
 /// This function assumes that a and b are within the bounds of modulus
 #[inline(always)]
 pub const fn modular_multiply<const P: u64>(a: u64, b: u64) -> u64 {
-    auto_integer_size_call!(modmul_u32, modmul_u64, P, a, b)
+    auto_integer_size_call!(u32_impl::modmul, u64_impl::modmul, P, a, b)
 }
 
 #[inline(always)]
 pub const fn modular_multiplicative_inverse<const P: u64>(value: u64) -> u64 {
-    auto_integer_size_call!(modmulinv_u32, modmulinv_u64, P, value)
+    auto_integer_size_call!(u32_impl::modmulinv, u64_impl::modmulinv, P, value)
 }
 
 pub const fn modular_exponentiate<const P: u64>(base: u64, exponent: u64) -> u64 {
