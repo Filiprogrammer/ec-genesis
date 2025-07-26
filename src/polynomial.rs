@@ -16,7 +16,7 @@ impl<F: Field> Polynomial<F> {
     // Coefficients are ordered by ascending exponents (x^0, x^1, x^2, x^3, ...)
     pub fn new(field: F, coefficients: Vec<F::Value>) -> Self {
         if coefficients.is_empty() {
-            return Self::zero(field);
+            return Self::additive_identity(field);
         }
 
         let mut coefficients = coefficients;
@@ -25,7 +25,7 @@ impl<F: Field> Polynomial<F> {
         Self { coefficients }
     }
 
-    pub fn zero(_field: F) -> Self {
+    pub fn additive_identity(_field: F) -> Self {
         Self {
             coefficients: vec![F::Value::additive_identity()],
         }
@@ -59,7 +59,7 @@ impl<F: Field> Polynomial<F> {
         self.coefficients.len() - 1
     }
 
-    pub fn is_zero(&self) -> bool {
+    pub fn is_additive_identity(&self) -> bool {
         self.coefficients.len() == 1 && self.coefficients[0].is_additive_identity()
     }
 
@@ -90,7 +90,7 @@ impl<F: Field> Polynomial<F> {
     }
 
     pub fn divrem(&self, divisor: &Self) -> Option<(Self, Self)> {
-        if divisor.is_zero() {
+        if divisor.is_additive_identity() {
             // Cannot divide by zero
             return None;
         }
@@ -114,7 +114,7 @@ impl<F: Field> Polynomial<F> {
 
         let mut remainder = self.clone();
 
-        while !remainder.is_zero() && remainder.degree() >= divisor.degree() {
+        while !remainder.is_additive_identity() && remainder.degree() >= divisor.degree() {
             // t = lead(r) / lead(d)
             let t_coeff =
                 FieldValue::div(remainder.leading_coefficient(), divisor.leading_coefficient())
@@ -169,7 +169,7 @@ impl<F: Field> Polynomial<F> {
     }
 
     pub fn gcd(&self, other: &Self) -> Self {
-        match (self.is_zero(), other.is_zero()) {
+        match (self.is_additive_identity(), other.is_additive_identity()) {
             (true, true) => return self.clone(),
             (true, false) => return other.normalize(),
             (false, true) => return self.normalize(),
@@ -179,7 +179,7 @@ impl<F: Field> Polynomial<F> {
         let mut f = self.normalize();
         let mut g = other.normalize();
 
-        while !f.is_zero() {
+        while !f.is_additive_identity() {
             let r = g % &f;
             g = f;
             f = r;
