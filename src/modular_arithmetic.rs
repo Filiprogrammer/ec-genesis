@@ -66,21 +66,23 @@ macro_rules! impl_modmulinv {
 macro_rules! impl_modexp {
     ($(#[$attr:meta],)* $T:ty) => {
         $(#[$attr])*
-        pub(super) const fn modexp<const P: u64>(base: $T, exponent: $T) -> $T {
+        pub(super) const fn modexp<const P: u64>(mut base: $T, mut exponent: $T) -> $T {
             let mut result = 1;
-            if let Some(exponent_msb) = exponent.checked_ilog2() {
-                let mut i = exponent_msb + 1;
-                while i > 0 {
-                    i -= 1;
 
-                    // Square
-                    result = modmul::<P>(result, result);
-
-                    if (exponent & (1 << i)) != 0 {
-                        // Multiply
-                        result = modmul::<P>(result, base);
-                    }
+            while exponent > 1 {
+                if exponent & 1 == 1 {
+                    // Multiply
+                    result = modmul::<P>(result, base);
                 }
+
+                // Square
+                base = modmul::<P>(base, base);
+                exponent >>= 1;
+            }
+
+            if exponent == 1 {
+                // Last multiply
+                result = modmul::<P>(result, base);
             }
 
             result
