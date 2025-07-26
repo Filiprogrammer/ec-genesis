@@ -70,13 +70,11 @@ macro_rules! define_modular_arithmetic_functions {
                 s3 = $modsub_name::<P>(s1, $modmul_name::<P>(quotient, s2));
             }
 
-            if b != <$type>::from(1u32) {
-                panic!("gcd({}, {}) must be 1 since p has to be prime. But the gcd is not 1, thus p is not prime", value, modulus);
-            }
+            assert_eq!(b, 1, "Modular inverse requires gcd = 1 (inputs must be coprime)");
 
             s2
         }
-    }
+    };
 }
 
 define_modular_arithmetic_functions!(u32, modadd_u32, modsub_u32, modmul_u32, modmulinv_u32);
