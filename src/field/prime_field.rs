@@ -1,7 +1,7 @@
 use super::{DepressedCubicRoots, Field, FieldValue, SqrtResult};
 use crate::impl_operator;
 use crate::modular_arithmetic::{
-    extended_euclidian_algorithm, modular_add, modular_exponentiate, modular_multiply,
+    modular_add, modular_exponentiate, modular_multiplicative_inverse, modular_multiply,
     modular_subtract,
 };
 use crate::polynomial::Polynomial;
@@ -205,7 +205,7 @@ impl<const P: u64> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
         }
 
         Some(Self {
-            value: extended_euclidian_algorithm::<P>(self.value),
+            value: modular_multiplicative_inverse::<P>(self.value),
         })
     }
 

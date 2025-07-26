@@ -1,5 +1,5 @@
 macro_rules! define_modular_arithmetic_functions {
-    ($type:ty, $modadd_name:ident, $modsub_name:ident, $modmul_name:ident, $eea_name:ident) => {
+    ($type:ty, $modadd_name:ident, $modsub_name:ident, $modmul_name:ident, $modmulinv_name:ident) => {
         #[inline(always)]
         const fn $modadd_name<const P: u64>(a: $type, b: $type) -> $type {
             let modulus = P as $type;
@@ -51,7 +51,7 @@ macro_rules! define_modular_arithmetic_functions {
         }
 
         #[inline(always)]
-        fn $eea_name<const P: u64>(value: $type) -> $type {
+        fn $modmulinv_name<const P: u64>(value: $type) -> $type {
             let modulus = P as $type;
             let mut a = modulus;
             let mut b = value;
@@ -79,8 +79,8 @@ macro_rules! define_modular_arithmetic_functions {
     }
 }
 
-define_modular_arithmetic_functions!(u32, modadd_u32, modsub_u32, modmul_u32, eea_u32);
-define_modular_arithmetic_functions!(u64, modadd_u64, modsub_u64, modmul_u64, eea_u64);
+define_modular_arithmetic_functions!(u32, modadd_u32, modsub_u32, modmul_u32, modmulinv_u32);
+define_modular_arithmetic_functions!(u64, modadd_u64, modsub_u64, modmul_u64, modmulinv_u64);
 
 macro_rules! auto_integer_size_call {
     ($func_u32:ident, $func_u64:ident, $max:expr, $($arg:expr),+) => {
@@ -113,8 +113,8 @@ pub const fn modular_multiply<const P: u64>(a: u64, b: u64) -> u64 {
 }
 
 #[inline(always)]
-pub fn extended_euclidian_algorithm<const P: u64>(value: u64) -> u64 {
-    auto_integer_size_call!(eea_u32, eea_u64, P, value)
+pub fn modular_multiplicative_inverse<const P: u64>(value: u64) -> u64 {
+    auto_integer_size_call!(modmulinv_u32, modmulinv_u64, P, value)
 }
 
 pub const fn modular_exponentiate<const P: u64>(base: u64, exponent: u64) -> u64 {
