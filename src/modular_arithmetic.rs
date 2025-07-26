@@ -1,8 +1,8 @@
-macro_rules! define_modular_arithmetic_functions {
-    ($type:ty) => {
-        #[inline(always)]
-        pub(super) const fn modadd<const P: u64>(a: $type, b: $type) -> $type {
-            let modulus = P as $type;
+macro_rules! impl_modadd {
+    ($(#[$attr:meta],)* $T:ty) => {
+        $(#[$attr])*
+        pub(super) const fn modadd<const P: u64>(a: $T, b: $T) -> $T {
+            let modulus = P as $T;
 
             // Overflow-safe alternative to if (a + b) >= modulus
             if a >= (modulus - b) {
@@ -13,10 +13,14 @@ macro_rules! define_modular_arithmetic_functions {
                 (a + b) % modulus
             }
         }
+    };
+}
 
-        #[inline(always)]
-        pub(super) const fn modsub<const P: u64>(a: $type, b: $type) -> $type {
-            let modulus = P as $type;
+macro_rules! impl_modsub {
+    ($(#[$attr:meta],)* $T:ty) => {
+        $(#[$attr])*
+        pub(super) const fn modsub<const P: u64>(a: $T, b: $T) -> $T {
+            let modulus = P as $T;
 
             if a >= b {
                 // This will not underflow since b is not larger than a
@@ -26,9 +30,13 @@ macro_rules! define_modular_arithmetic_functions {
                 modulus - (b - a)
             }
         }
+    };
+}
 
-        #[inline(always)]
-        pub(super) const fn modmul<const P: u64>(a: $type, b: $type) -> $type {
+macro_rules! impl_modmul {
+    ($(#[$attr:meta],)* $T:ty) => {
+        $(#[$attr])*
+        pub(super) const fn modmul<const P: u64>(a: $T, b: $T) -> $T {
             let mut result = 0;
 
             // Swap a and b if b is larger.
@@ -49,10 +57,15 @@ macro_rules! define_modular_arithmetic_functions {
 
             result
         }
+    };
+}
 
-        #[inline(always)]
-        pub(super) const fn modmulinv<const P: u64>(value: $type) -> $type {
-            let modulus = P as $type;
+macro_rules! impl_modmulinv {
+    ($(#[$attr:meta],)* $T:ty) => {
+        // Extended Euclidean algorithm for multiplicative inverse
+        $(#[$attr])*
+        pub(super) const fn modmulinv<const P: u64>(value: $T) -> $T {
+            let modulus = P as $T;
             let mut a = modulus;
             let mut b = value;
             let mut quotient = a / b;
@@ -77,12 +90,45 @@ macro_rules! define_modular_arithmetic_functions {
     };
 }
 
+macro_rules! impl_modexp {
+    ($(#[$attr:meta],)* $T:ty) => {
+        $(#[$attr])*
+        pub(super) const fn modexp<const P: u64>(base: $T, exponent: $T) -> $T {
+            let mut result = 1;
+            if let Some(exponent_msb) = exponent.checked_ilog2() {
+                let mut i = exponent_msb + 1;
+                while i > 0 {
+                    i -= 1;
+
+                    // Square
+                    result = modmul::<P>(result, result);
+
+                    if (exponent & (1 << i)) != 0 {
+                        // Multiply
+                        result = modmul::<P>(result, base);
+                    }
+                }
+            }
+
+            result
+        }
+    };
+}
+
 mod u32_impl {
-    define_modular_arithmetic_functions!(u32);
+    impl_modadd!(#[inline(always)], u32);
+    impl_modsub!(#[inline(always)], u32);
+    impl_modmul!(#[inline(always)], u32);
+    impl_modmulinv!(#[inline], u32);
+    impl_modexp!(u32);
 }
 
 mod u64_impl {
-    define_modular_arithmetic_functions!(u64);
+    impl_modadd!(#[inline(always)], u64);
+    impl_modsub!(#[inline(always)], u64);
+    impl_modmul!(#[inline(always)], u64);
+    impl_modmulinv!(u64);
+    impl_modexp!(u64);
 }
 
 macro_rules! auto_integer_size_call {
@@ -122,22 +168,7 @@ pub const fn modular_multiplicative_inverse<const P: u64>(value: u64) -> u64 {
     auto_integer_size_call!(u32_impl::modmulinv, u64_impl::modmulinv, P, value)
 }
 
+#[inline(always)]
 pub const fn modular_exponentiate<const P: u64>(base: u64, exponent: u64) -> u64 {
-    let mut result = 1;
-    if let Some(exponent_msb) = exponent.checked_ilog2() {
-        let mut i = exponent_msb + 1;
-        while i > 0 {
-            i -= 1;
-
-            // Square
-            result = modular_multiply::<P>(result, result);
-
-            if (exponent & (1 << i)) != 0 {
-                // Multiply
-                result = modular_multiply::<P>(result, base);
-            }
-        }
-    }
-
-    result
+    auto_integer_size_call!(u32_impl::modexp, u64_impl::modexp, P, base, exponent)
 }
