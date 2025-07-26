@@ -102,8 +102,7 @@ impl<const P: u64> Field for PrimeField<P> {
             let h = rnd_poly.powmod(exponent, &f);
 
             // Compute a nontrivial factor
-            let g =
-                (h - Polynomial::new(*self, vec![Self::Value::multiplicative_identity()])).gcd(&f);
+            let g = (h - Polynomial::multiplicative_identity(*self)).gcd(&f);
 
             // Check whether g is a nontrivial factor. If not, try again.
             if g.degree() >= 1 && g.degree() < f.degree() {

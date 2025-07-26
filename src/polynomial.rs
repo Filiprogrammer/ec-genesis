@@ -31,6 +31,12 @@ impl<F: Field> Polynomial<F> {
         }
     }
 
+    pub fn multiplicative_identity(_field: F) -> Self {
+        Self {
+            coefficients: vec![F::Value::multiplicative_identity()],
+        }
+    }
+
     pub fn random(field: F, min_degree: usize, max_degree: usize) -> Self {
         let coefficients_len = max_degree + 1;
         let coefficients = loop {
@@ -61,6 +67,10 @@ impl<F: Field> Polynomial<F> {
 
     pub fn is_additive_identity(&self) -> bool {
         self.coefficients.len() == 1 && self.coefficients[0].is_additive_identity()
+    }
+
+    pub fn is_multiplicative_identity(&self) -> bool {
+        self.coefficients.len() == 1 && self.coefficients[0].is_multiplicative_identity()
     }
 
     pub fn leading_coefficient(&self) -> &F::Value {
