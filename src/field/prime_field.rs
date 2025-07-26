@@ -218,7 +218,7 @@ impl<const P: u64> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
     }
 
     fn sqrt(&self) -> SqrtResult<PrimeField<P>> {
-        if (((P + 1) / 2) % 2) != 0 {
+        if (P.div_ceil(2) % 2) != 0 {
             todo!();
         }
 
