@@ -6,13 +6,12 @@ use std::ops::{Add, Div, Mul, Rem, Sub};
 /// Coefficient count at which Karatsuba algorithm starts being faster for multiplication
 const KARATSUBA_THRESHOLD: usize = 18;
 
-// TODO: Rename to UnivariatePolynomial
 #[derive(Clone, Debug)]
-pub struct Polynomial<F: Field> {
+pub struct UnivariatePolynomial<F: Field> {
     coefficients: Vec<F::Value>,
 }
 
-impl<F: Field> Polynomial<F> {
+impl<F: Field> UnivariatePolynomial<F> {
     // Coefficients are ordered by ascending exponents (x^0, x^1, x^2, x^3, ...)
     pub fn new(field: F, coefficients: Vec<F::Value>) -> Self {
         if coefficients.is_empty() {
@@ -246,11 +245,12 @@ impl<F: Field> Polynomial<F> {
     }
 }
 
-impl_operator!(Add, add, Polynomial::add, Polynomial<F>, Polynomial<F>, F: Field);
-impl_operator!(Sub, sub, Polynomial::sub, Polynomial<F>, Polynomial<F>, F: Field);
-impl_operator!(Mul, mul, Polynomial::mul, Polynomial<F>, Polynomial<F>, F: Field);
-impl_operator!(Div, div, Polynomial::div, Polynomial<F>, Polynomial<F>, F: Field);
-impl_operator!(Rem, rem, Polynomial::rem, Polynomial<F>, Polynomial<F>, F: Field);
+use UnivariatePolynomial as UniPoly;
+impl_operator!(Add, add, UniPoly::add, UniPoly<F>, UniPoly<F>, F: Field);
+impl_operator!(Sub, sub, UniPoly::sub, UniPoly<F>, UniPoly<F>, F: Field);
+impl_operator!(Mul, mul, UniPoly::mul, UniPoly<F>, UniPoly<F>, F: Field);
+impl_operator!(Div, div, UniPoly::div, UniPoly<F>, UniPoly<F>, F: Field);
+impl_operator!(Rem, rem, UniPoly::rem, UniPoly<F>, UniPoly<F>, F: Field);
 
 fn prune_highest_zero_coefficients<F: Field>(coeffs: &mut Vec<F::Value>) {
     let mut new_length = coeffs.len();

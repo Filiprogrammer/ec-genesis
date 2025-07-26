@@ -4,7 +4,7 @@ use crate::modular_arithmetic::{
     modular_add, modular_exponentiate, modular_multiplicative_inverse, modular_multiply,
     modular_subtract,
 };
-use crate::polynomial::Polynomial;
+use crate::polynomial::univariate_polynomial::UnivariatePolynomial;
 use crate::random;
 use std::fmt::Display;
 use std::ops::{Add, AddAssign, Div, Mul, Sub};
@@ -71,7 +71,7 @@ impl<const P: u64> Field for PrimeField<P> {
 
         // The Cantor-Zassenhaus algorithm can now be used on the square-free cubic.
         // f(x) = x^3 + ax + b
-        let f = Polynomial::new(
+        let f = UnivariatePolynomial::new(
             *self,
             vec![
                 b.clone(),
@@ -85,7 +85,7 @@ impl<const P: u64> Field for PrimeField<P> {
 
         let g = loop {
             // Choose a random polynomial with degree less than 3
-            let rnd_poly = Polynomial::random(*self, 1, 2);
+            let rnd_poly = UnivariatePolynomial::random(*self, 1, 2);
 
             // Determine the exponent
             let e_double = Self::Value {
@@ -102,7 +102,7 @@ impl<const P: u64> Field for PrimeField<P> {
             let h = rnd_poly.powmod(exponent, &f);
 
             // Compute a nontrivial factor
-            let g = (h - Polynomial::multiplicative_identity(*self)).gcd(&f);
+            let g = (h - UnivariatePolynomial::multiplicative_identity(*self)).gcd(&f);
 
             // Check whether g is a nontrivial factor. If not, try again.
             if g.degree() >= 1 && g.degree() < f.degree() {
