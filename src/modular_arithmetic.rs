@@ -84,7 +84,7 @@ define_modular_arithmetic_functions!(u64, modadd_u64, modsub_u64, modmul_u64, ee
 
 macro_rules! auto_integer_size_call {
     ($func_u32:ident, $func_u64:ident, $max:expr, $($arg:expr),+) => {
-        if $max < u32::MAX as u64 {
+        if $max <= u32::MAX as u64 {
             $func_u32::<$max>($($arg as u32),+) as u64
         } else {
             $func_u64::<$max>($($arg),+)
