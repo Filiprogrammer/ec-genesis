@@ -6,43 +6,55 @@ use std::ops::{Add, Div, Mul, Rem, Sub};
 /// Coefficient count at which Karatsuba algorithm starts being faster for multiplication
 const KARATSUBA_THRESHOLD: usize = 18;
 
-#[derive(Clone, Debug)]
-pub struct UnivariatePolynomial<F: Field> {
-    coefficients: Vec<F::Value>,
+#[derive(Clone, Copy)]
+pub struct UnivariatePolynomialRing<F: Field> {
+    field: F,
 }
 
-impl<F: Field> UnivariatePolynomial<F> {
+impl<F: Field> UnivariatePolynomialRing<F> {
+    pub fn new(field: F) -> Self {
+        Self { field }
+    }
+
+    pub fn field(&self) -> F {
+        self.field
+    }
+
     // Coefficients are ordered by ascending exponents (x^0, x^1, x^2, x^3, ...)
-    pub fn new(field: F, coefficients: Vec<F::Value>) -> Self {
+    pub fn polynomial(&self, coefficients: Vec<F::Value>) -> UnivariatePolynomial<F> {
         if coefficients.is_empty() {
-            return Self::additive_identity(field);
+            return self.additive_identity();
         }
 
         let mut coefficients = coefficients;
         prune_highest_zero_coefficients::<F>(&mut coefficients);
 
-        Self { coefficients }
+        UnivariatePolynomial { coefficients }
     }
 
-    pub fn additive_identity(_field: F) -> Self {
-        Self {
+    pub fn additive_identity(&self) -> UnivariatePolynomial<F> {
+        UnivariatePolynomial {
             coefficients: vec![F::Value::additive_identity()],
         }
     }
 
-    pub fn multiplicative_identity(_field: F) -> Self {
-        Self {
+    pub fn multiplicative_identity(&self) -> UnivariatePolynomial<F> {
+        UnivariatePolynomial {
             coefficients: vec![F::Value::multiplicative_identity()],
         }
     }
 
-    pub fn random(field: F, min_degree: usize, max_degree: usize) -> Self {
+    pub fn random_polynomial(
+        &self,
+        min_degree: usize,
+        max_degree: usize,
+    ) -> UnivariatePolynomial<F> {
         let coefficients_len = max_degree + 1;
         let coefficients = loop {
             let mut coefficients = Vec::with_capacity(coefficients_len);
 
             for _ in 0..coefficients_len {
-                coefficients.push(field.random_value());
+                coefficients.push(self.field.random_value());
             }
 
             prune_highest_zero_coefficients::<F>(&mut coefficients);
@@ -52,9 +64,16 @@ impl<F: Field> UnivariatePolynomial<F> {
             }
         };
 
-        Self { coefficients }
+        UnivariatePolynomial { coefficients }
     }
+}
 
+#[derive(Clone, Debug)]
+pub struct UnivariatePolynomial<F: Field> {
+    coefficients: Vec<F::Value>,
+}
+
+impl<F: Field> UnivariatePolynomial<F> {
     pub fn coefficients(&self) -> &Vec<F::Value> {
         &self.coefficients
     }

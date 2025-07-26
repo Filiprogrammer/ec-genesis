@@ -1,12 +1,13 @@
 use elliptic_curve_rs::field::prime_field::PrimeField;
 use elliptic_curve_rs::field::real_field::RealField;
 use elliptic_curve_rs::field::Field;
-use elliptic_curve_rs::polynomial::univariate_polynomial::UnivariatePolynomial;
+use elliptic_curve_rs::polynomial::univariate_polynomial::UnivariatePolynomialRing;
 
 fn real_field_unipoly_add(acoeffs: Vec<f64>, bcoeffs: Vec<f64>, expected: Vec<f64>) {
     let field = RealField::new();
-    let a = UnivariatePolynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
-    let b = UnivariatePolynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
+    let poly_ring = UnivariatePolynomialRing::new(field);
+    let a = poly_ring.polynomial(acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = poly_ring.polynomial(bcoeffs.into_iter().map(|x| field.value(x)).collect());
     let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
 
     let c = a + b;
@@ -26,8 +27,9 @@ fn prime_field_unipoly_add<const MODULUS: u64>(
     expected: Vec<u64>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
-    let a = UnivariatePolynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
-    let b = UnivariatePolynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
+    let poly_ring = UnivariatePolynomialRing::new(field);
+    let a = poly_ring.polynomial(acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = poly_ring.polynomial(bcoeffs.into_iter().map(|x| field.value(x)).collect());
     let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
 
     let c = a + b;
@@ -43,8 +45,9 @@ fn test_prime_field_univariate_polynomial_add() {
 
 fn real_field_unipoly_sub(acoeffs: Vec<f64>, bcoeffs: Vec<f64>, expected: Vec<f64>) {
     let field = RealField::new();
-    let a = UnivariatePolynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
-    let b = UnivariatePolynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
+    let poly_ring = UnivariatePolynomialRing::new(field);
+    let a = poly_ring.polynomial(acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = poly_ring.polynomial(bcoeffs.into_iter().map(|x| field.value(x)).collect());
     let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
 
     let c = a - b;
@@ -68,8 +71,9 @@ fn prime_field_unipoly_sub<const MODULUS: u64>(
     expected: Vec<u64>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
-    let a = UnivariatePolynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
-    let b = UnivariatePolynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
+    let poly_ring = UnivariatePolynomialRing::new(field);
+    let a = poly_ring.polynomial(acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = poly_ring.polynomial(bcoeffs.into_iter().map(|x| field.value(x)).collect());
     let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
 
     let c = a - b;
@@ -85,8 +89,9 @@ fn test_prime_field_univariate_polynomial_sub() {
 
 fn real_field_unipoly_mul(acoeffs: Vec<f64>, bcoeffs: Vec<f64>, expected: Vec<f64>) {
     let field = RealField::new();
-    let a = UnivariatePolynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
-    let b = UnivariatePolynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
+    let poly_ring = UnivariatePolynomialRing::new(field);
+    let a = poly_ring.polynomial(acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = poly_ring.polynomial(bcoeffs.into_iter().map(|x| field.value(x)).collect());
     let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
 
     let c = a * b;
@@ -106,8 +111,9 @@ fn prime_field_unipoly_mul<const MODULUS: u64>(
     expected: Vec<u64>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
-    let a = UnivariatePolynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
-    let b = UnivariatePolynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
+    let poly_ring = UnivariatePolynomialRing::new(field);
+    let a = poly_ring.polynomial(acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = poly_ring.polynomial(bcoeffs.into_iter().map(|x| field.value(x)).collect());
     let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
 
     let c = a * b;
@@ -127,8 +133,9 @@ fn real_field_unipoly_div(
     expected: Option<(Vec<f64>, Vec<f64>)>,
 ) {
     let field = RealField::new();
-    let a = UnivariatePolynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
-    let b = UnivariatePolynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
+    let poly_ring = UnivariatePolynomialRing::new(field);
+    let a = poly_ring.polynomial(acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = poly_ring.polynomial(bcoeffs.into_iter().map(|x| field.value(x)).collect());
 
     let result = a.divrem(&b);
 
@@ -172,8 +179,9 @@ fn prime_field_unipoly_div<const MODULUS: u64>(
     expected: Option<(Vec<u64>, Vec<u64>)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
-    let a = UnivariatePolynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
-    let b = UnivariatePolynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
+    let poly_ring = UnivariatePolynomialRing::new(field);
+    let a = poly_ring.polynomial(acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = poly_ring.polynomial(bcoeffs.into_iter().map(|x| field.value(x)).collect());
 
     let result = a.divrem(&b);
 
@@ -202,8 +210,9 @@ fn test_prime_field_univariate_polynomial_div() {
 
 fn real_field_unipoly_gcd(acoeffs: Vec<f64>, bcoeffs: Vec<f64>, expected: Vec<f64>) {
     let field = RealField::new();
-    let a = UnivariatePolynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
-    let b = UnivariatePolynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
+    let poly_ring = UnivariatePolynomialRing::new(field);
+    let a = poly_ring.polynomial(acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = poly_ring.polynomial(bcoeffs.into_iter().map(|x| field.value(x)).collect());
     let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
 
     let result = a.gcd(&b);
@@ -242,8 +251,9 @@ fn prime_field_unipoly_gcd<const MODULUS: u64>(
     expected: Vec<u64>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
-    let a = UnivariatePolynomial::new(field, acoeffs.into_iter().map(|x| field.value(x)).collect());
-    let b = UnivariatePolynomial::new(field, bcoeffs.into_iter().map(|x| field.value(x)).collect());
+    let poly_ring = UnivariatePolynomialRing::new(field);
+    let a = poly_ring.polynomial(acoeffs.into_iter().map(|x| field.value(x)).collect());
+    let b = poly_ring.polynomial(bcoeffs.into_iter().map(|x| field.value(x)).collect());
     let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
 
     let result = a.gcd(&b);
@@ -262,7 +272,8 @@ fn test_prime_field_univariate_polynomial_gcd() {
 
 fn real_field_unipoly_pow(basecoeffs: Vec<f64>, exponent: u64, expected: Vec<f64>) {
     let field = RealField::new();
-    let base = UnivariatePolynomial::new(field, basecoeffs.into_iter().map(|x| field.value(x)).collect());
+    let poly_ring = UnivariatePolynomialRing::new(field);
+    let base = poly_ring.polynomial(basecoeffs.into_iter().map(|x| field.value(x)).collect());
     let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
 
     let result = base.pow(exponent);
@@ -286,7 +297,8 @@ fn prime_field_unipoly_pow<const MODULUS: u64>(
     expected: Vec<u64>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
-    let base = UnivariatePolynomial::new(field, basecoeffs.into_iter().map(|x| field.value(x)).collect());
+    let poly_ring = UnivariatePolynomialRing::new(field);
+    let base = poly_ring.polynomial(basecoeffs.into_iter().map(|x| field.value(x)).collect());
     let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
 
     let result = base.pow(exponent);
@@ -307,8 +319,9 @@ fn real_field_unipoly_powmod(
     expected: Vec<f64>,
 ) {
     let field = RealField::new();
-    let base = UnivariatePolynomial::new(field, basecoeffs.into_iter().map(|x| field.value(x)).collect());
-    let modulus = UnivariatePolynomial::new(field, modcoeffs.into_iter().map(|x| field.value(x)).collect());
+    let poly_ring = UnivariatePolynomialRing::new(field);
+    let base = poly_ring.polynomial(basecoeffs.into_iter().map(|x| field.value(x)).collect());
+    let modulus = poly_ring.polynomial(modcoeffs.into_iter().map(|x| field.value(x)).collect());
     let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
 
     // More efficient alternative to `base.pow(exponent) % modulus`
@@ -338,8 +351,9 @@ fn prime_field_unipoly_powmod<const MODULUS: u64>(
     expected: Vec<u64>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
-    let base = UnivariatePolynomial::new(field, basecoeffs.into_iter().map(|x| field.value(x)).collect());
-    let modulus = UnivariatePolynomial::new(field, modcoeffs.into_iter().map(|x| field.value(x)).collect());
+    let poly_ring = UnivariatePolynomialRing::new(field);
+    let base = poly_ring.polynomial(basecoeffs.into_iter().map(|x| field.value(x)).collect());
+    let modulus = poly_ring.polynomial(modcoeffs.into_iter().map(|x| field.value(x)).collect());
     let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
 
     // More efficient alternative to `base.pow(exponent) % modulus`
