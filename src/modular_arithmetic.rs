@@ -51,16 +51,16 @@ macro_rules! define_modular_arithmetic_functions {
         }
 
         #[inline(always)]
-        fn $modmulinv_name<const P: u64>(value: $type) -> $type {
+        const fn $modmulinv_name<const P: u64>(value: $type) -> $type {
             let modulus = P as $type;
             let mut a = modulus;
             let mut b = value;
             let mut quotient = a / b;
             let mut remainder = a - quotient * b;
-            let mut s2 = <$type>::from(1u32);
+            let mut s2 = 1;
             let mut s3 = modulus - quotient;
 
-            while remainder != <$type>::from(0u32) {
+            while remainder != 0 {
                 a = b;
                 b = remainder;
                 quotient = a / b;
@@ -70,7 +70,7 @@ macro_rules! define_modular_arithmetic_functions {
                 s3 = $modsub_name::<P>(s1, $modmul_name::<P>(quotient, s2));
             }
 
-            assert_eq!(b, 1, "Modular inverse requires gcd = 1 (inputs must be coprime)");
+            assert!(b == 1, "Modular inverse requires gcd = 1 (inputs must be coprime)");
 
             s2
         }
@@ -111,7 +111,7 @@ pub const fn modular_multiply<const P: u64>(a: u64, b: u64) -> u64 {
 }
 
 #[inline(always)]
-pub fn modular_multiplicative_inverse<const P: u64>(value: u64) -> u64 {
+pub const fn modular_multiplicative_inverse<const P: u64>(value: u64) -> u64 {
     auto_integer_size_call!(modmulinv_u32, modmulinv_u64, P, value)
 }
 
