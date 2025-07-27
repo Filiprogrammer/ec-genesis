@@ -36,6 +36,8 @@ impl Display for ShortWeierstrassEllipticCurveConstructError {
     }
 }
 
+impl std::error::Error for ShortWeierstrassEllipticCurveConstructError {}
+
 impl<F: Field> ShortWeierstrassEllipticCurve<F> {
     pub fn new(
         field: F,

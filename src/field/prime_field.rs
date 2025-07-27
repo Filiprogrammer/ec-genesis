@@ -27,6 +27,8 @@ impl Display for NonPrimeModulusError {
     }
 }
 
+impl std::error::Error for NonPrimeModulusError {}
+
 impl<const P: u64> PrimeField<P> {
     pub const fn new() -> Result<Self, NonPrimeModulusError> {
         if !fermat_primality_test::<P>() {

@@ -30,6 +30,8 @@ impl Display for UnivariatePolynomialQuotientRingConstructError {
     }
 }
 
+impl std::error::Error for UnivariatePolynomialQuotientRingConstructError {}
+
 impl<F: Field> UnivariatePolynomialQuotientRing<F> {
     pub fn new(
         polynomial_ring: UnivariatePolynomialRing<F>,

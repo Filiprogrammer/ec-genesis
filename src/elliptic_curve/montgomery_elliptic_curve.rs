@@ -33,6 +33,8 @@ impl Display for MontgomeryEllipticCurveConstructError {
     }
 }
 
+impl std::error::Error for MontgomeryEllipticCurveConstructError {}
+
 impl<F: Field> MontgomeryEllipticCurve<F> {
     pub fn new(
         field: F,
@@ -103,6 +105,8 @@ impl Display for MontgomeryEllipticCurveFromWeierstrassError {
         }
     }
 }
+
+impl std::error::Error for MontgomeryEllipticCurveFromWeierstrassError {}
 
 impl<F: Field> TryFrom<WeierstrassEllipticCurve<F>> for MontgomeryEllipticCurve<F> {
     type Error = MontgomeryEllipticCurveFromWeierstrassError;

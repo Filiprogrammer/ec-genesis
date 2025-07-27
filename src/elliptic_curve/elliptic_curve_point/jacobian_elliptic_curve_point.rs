@@ -25,6 +25,8 @@ impl Display for JacobianEllipticCurvePointConstructError {
     }
 }
 
+impl std::error::Error for JacobianEllipticCurvePointConstructError {}
+
 impl<F: Field, C: EllipticCurve<F>> JacobianEllipticCurvePoint<F, C> {
     pub fn new(
         x: F::Value,
