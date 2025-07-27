@@ -17,6 +17,8 @@ pub trait EllipticCurve<F: Field> {
 
 pub mod elliptic_curve_point;
 
+mod elliptic_curve_point_counting;
+
 pub mod montgomery_elliptic_curve;
 pub mod short_weierstrass_elliptic_curve;
 pub mod weierstrass_elliptic_curve;

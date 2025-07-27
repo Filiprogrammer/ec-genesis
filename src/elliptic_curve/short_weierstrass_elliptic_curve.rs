@@ -1,9 +1,13 @@
+use super::elliptic_curve_point_counting::schoof;
 use super::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use super::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
 use super::{EllipticCurve, NonZeroU128WithInfinity};
 use crate::field::{Field, FieldValue, SqrtResult};
 use std::fmt::Display;
 use std::num::NonZeroU128;
+
+/// Minimum field characteristic at which the Schoof algorithm starts being used for point counting
+const SCHOOF_THRESHOLD: u64 = 1700000;
 
 #[derive(Clone)]
 pub struct ShortWeierstrassEllipticCurve<F: Field> {
@@ -103,25 +107,16 @@ impl<F: Field> EllipticCurve<F> for ShortWeierstrassEllipticCurve<F> {
             return NonZeroU128WithInfinity::Infinity;
         }
 
-        // Naive approach
-        let mut order = 1; // Start at 1, since this includes the point at infinity
-        for x in 0..F::characteristic() {
-            match self.get_y(&self.field.value(x)) {
-                SqrtResult::Two(_, _) => {
-                    order += 2;
-                }
-                SqrtResult::One(_) => {
-                    order += 1;
-                }
-                SqrtResult::None => {}
-            }
-        }
+        let order = if F::characteristic() < SCHOOF_THRESHOLD {
+            // Use the naive approach on small order curves.
+            count_points_naive(self) as u128
+        } else {
+            // Use the Schoof algorithm on large order curves.
+            let trace = schoof::frobenius_trace(self);
+            (F::characteristic() as i128 + 1 - trace as i128) as u128
+        };
 
         NonZeroU128WithInfinity::Finite(unsafe { NonZeroU128::new_unchecked(order) })
-
-        // TODO: Schoof–Elkies–Atkin algorithm
-        // order = P + 1 - t
-        // We need to find the Frobenius trace t
     }
 }
 
@@ -130,4 +125,23 @@ fn depressed_cubic_reduced_discriminant<F: Field>(a: &F::Value, b: &F::Value) ->
     let acube = F::Value::mul(a, a) * a;
     let bsquare = F::Value::mul(b, b);
     acube.mul_factor(4) + bsquare.mul_factor(27)
+}
+
+// Naive point counting approach
+// The return value is only 64 bits wide, since this is unsuited for large order curves anyway.
+fn count_points_naive<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> u64 {
+    let mut order = 1; // Start at 1, since this includes the point at infinity
+    for x in 0..F::characteristic() {
+        match curve.get_y(&curve.field.value(x)) {
+            SqrtResult::Two(_, _) => {
+                order += 2;
+            }
+            SqrtResult::One(_) => {
+                order += 1;
+            }
+            SqrtResult::None => {}
+        }
+    }
+
+    order
 }
