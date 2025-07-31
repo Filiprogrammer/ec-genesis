@@ -118,6 +118,7 @@ impl<F: Field> EllipticCurve<F> for ShortWeierstrassEllipticCurve<F> {
             (F::characteristic() as i128 + 1 - trace as i128) as u128
         };
 
+        // This is safe because the order of an elliptic curve is always positive
         NonZeroU128WithInfinity::Finite(unsafe { NonZeroU128::new_unchecked(order) })
     }
 }
