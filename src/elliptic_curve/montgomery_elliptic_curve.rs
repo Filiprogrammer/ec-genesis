@@ -170,7 +170,7 @@ impl<F: Field> EllipticCurve<F> for MontgomeryEllipticCurve<F> {
 
     fn discriminant(&self) -> F::Value {
         let reduced_disc = F::Value::mul(&self.a, &self.a) - self.field.value(4);
-        (F::Value::mul(&self.b, &self.b) * reduced_disc).mul_factor(16)
+        (reduced_disc * &self.b * &self.b).mul_factor(16)
     }
 
     fn order(&self) -> NonZeroU128WithInfinity {
