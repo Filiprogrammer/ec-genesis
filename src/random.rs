@@ -1,20 +1,18 @@
 use std::cell::Cell;
+use std::collections::hash_map::RandomState;
+use std::hash::{BuildHasher, Hasher};
 use std::thread_local;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 // 64-bit Linear congruential generator parameters
 const A: u64 = 6364136223846793005;
 const C: u64 = 1442695040888963407;
 
-fn get_timestamp_seed() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .expect("Time must not go backwards")
-        .as_nanos() as u64
+fn generate_pseudo_random_seed() -> u64 {
+    RandomState::new().build_hasher().finish()
 }
 
 thread_local! {
-    static RNG_STATE: Cell<u64> = Cell::new(get_timestamp_seed());
+    static RNG_STATE: Cell<u64> = Cell::new(generate_pseudo_random_seed());
 }
 
 pub fn random() -> u64 {
