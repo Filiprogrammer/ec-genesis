@@ -2,6 +2,7 @@ pub mod elliptic_curve;
 pub mod field;
 mod modular_arithmetic;
 pub mod polynomial;
+mod primes;
 mod random;
 
 macro_rules! impl_operator {

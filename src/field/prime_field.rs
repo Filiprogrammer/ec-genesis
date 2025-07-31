@@ -5,6 +5,7 @@ use crate::modular_arithmetic::{
     modular_subtract,
 };
 use crate::polynomial::univariate_polynomial::UnivariatePolynomialRing;
+use crate::primes::fermat_primality_test;
 use crate::random;
 use std::fmt::Display;
 use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub};
@@ -280,24 +281,6 @@ impl<const P: u64> Neg for PrimeFieldValue<P> {
     fn neg(self) -> Self {
         Self::additive_identity() - self
     }
-}
-
-const fn fermat_primality_test<const P: u64>() -> bool {
-    if P < 2 {
-        return false;
-    }
-
-    let mut a = 2;
-    let max_a = if P > 9 { 9 } else { P };
-    while a < max_a {
-        if modular_exponentiate::<P>(a, P - 1) != 1 {
-            return false;
-        }
-
-        a += 1;
-    }
-
-    true
 }
 
 /// This function expects modulus to be at least 3.
