@@ -7,7 +7,7 @@ use crate::modular_arithmetic::{
 use crate::polynomial::univariate_polynomial::UnivariatePolynomialRing;
 use crate::random;
 use std::fmt::Display;
-use std::ops::{Add, AddAssign, Div, Mul, Sub};
+use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub};
 
 #[derive(Clone, Copy)]
 pub struct PrimeField<const P: u64>(());
@@ -272,6 +272,13 @@ impl<const P: u64> AddAssign for PrimeFieldValue<P> {
 impl<const P: u64> AddAssign<&Self> for PrimeFieldValue<P> {
     fn add_assign(&mut self, other: &Self) {
         self.value = modular_add::<P>(self.value, other.value);
+    }
+}
+
+impl<const P: u64> Neg for PrimeFieldValue<P> {
+    type Output = Self;
+    fn neg(self) -> Self {
+        Self::additive_identity() - self
     }
 }
 

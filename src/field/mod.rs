@@ -1,4 +1,4 @@
-use std::ops::{Add, AddAssign, Div, Mul, Sub};
+use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub};
 
 pub enum SqrtResult<F: Field> {
     None,
@@ -32,6 +32,7 @@ pub trait FieldValue<F: Field>:
     + for<'a> AddAssign<&'a Self>
     + Sub<Self, Output = Self>
     + for<'a> Sub<&'a Self, Output = Self>
+    + Neg<Output = Self>
     + Mul<Self, Output = Self>
     + for<'a> Mul<&'a Self, Output = Self>
     + Div<Self, Output = Option<Self>>
