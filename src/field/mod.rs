@@ -14,19 +14,7 @@ pub enum DepressedCubicRoots<F: Field> {
 }
 
 pub trait Field: Sized + Copy {
-    type Value: FieldValue<Self>
-        + Clone
-        + PartialEq
-        + Add<Self::Value, Output = Self::Value>
-        + for<'a> Add<&'a Self::Value, Output = Self::Value>
-        + AddAssign
-        + for<'a> AddAssign<&'a Self::Value>
-        + Sub<Self::Value, Output = Self::Value>
-        + for<'a> Sub<&'a Self::Value, Output = Self::Value>
-        + Mul<Self::Value, Output = Self::Value>
-        + for<'a> Mul<&'a Self::Value, Output = Self::Value>
-        + Div<Self::Value, Output = Option<Self::Value>>
-        + for<'a> Div<&'a Self::Value, Output = Option<Self::Value>>;
+    type Value: FieldValue<Self>;
 
     fn value(&self, value: u64) -> Self::Value;
     fn random_value(&self) -> Self::Value;
@@ -34,7 +22,21 @@ pub trait Field: Sized + Copy {
     fn solve_depressed_cubic(&self, a: &Self::Value, b: &Self::Value) -> DepressedCubicRoots<Self>;
 }
 
-pub trait FieldValue<F: Field>: Sized {
+pub trait FieldValue<F: Field>:
+    Sized
+    + Clone
+    + PartialEq
+    + Add<Self, Output = Self>
+    + for<'a> Add<&'a Self, Output = Self>
+    + AddAssign
+    + for<'a> AddAssign<&'a Self>
+    + Sub<Self, Output = Self>
+    + for<'a> Sub<&'a Self, Output = Self>
+    + Mul<Self, Output = Self>
+    + for<'a> Mul<&'a Self, Output = Self>
+    + Div<Self, Output = Option<Self>>
+    + for<'a> Div<&'a Self, Output = Option<Self>>
+{
     fn additive_identity() -> Self;
     fn multiplicative_identity() -> Self;
     fn is_additive_identity(&self) -> bool;
