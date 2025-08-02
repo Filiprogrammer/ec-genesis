@@ -128,8 +128,6 @@ fn test_prime_field_ec_short_weierstrass_mul_bignum() {
         Some((2778988650, 3039179689)),
         Some((4111548049, 3863700411)),
     );
-
-    // These large multiplications actually take a few milliseconds to compute in a debug build
     prime_field_ec_short_weierstrass_mul::<15606866381837752733>(
         0,
         7,
