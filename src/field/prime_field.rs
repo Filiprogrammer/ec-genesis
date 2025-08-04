@@ -215,7 +215,7 @@ impl<const P: u64> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
     }
 
     fn sqrt(&self) -> SqrtResult<PrimeField<P>> {
-        if (P.div_ceil(2) % 2) != 0 {
+        if !P.div_ceil(2).is_multiple_of(2) {
             todo!();
         }
 
@@ -243,7 +243,7 @@ impl<const P: u64> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
         }
 
         // https://www.sciencedirect.com/science/article/pii/S1877050921001022
-        let result = if P % 3 == 0 {
+        let result = if P.is_multiple_of(3) {
             let exponent = P / 3;
             modular_exponentiate::<P>(self.value, exponent)
         } else if P % 3 == 2 {

@@ -247,7 +247,7 @@ where
     }
 
     fn mul(&self, factor: u64, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
-        let mut r = if factor % 2 == 0 {
+        let mut r = if factor.is_multiple_of(2) {
             Self::PointAtInfinity(PhantomData)
         } else {
             self.clone()
