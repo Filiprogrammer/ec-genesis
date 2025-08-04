@@ -117,13 +117,11 @@ mod u64_impl {
 }
 
 macro_rules! auto_integer_size_call {
-    ($func_u32:path, $func_u64:path, $max:expr, $($arg:expr),+) => {
+    ($func:ident, $max:expr, $($arg:expr),+) => {
         if $max <= u32::MAX as u64 {
-            use $func_u32 as f;
-            f::<$max>($($arg as u32),+) as u64
+            u32_impl::$func::<$max>($($arg as u32),+) as u64
         } else {
-            use $func_u64 as f;
-            f::<$max>($($arg),+)
+            u64_impl::$func::<$max>($($arg),+)
         }
     };
 }
@@ -132,33 +130,33 @@ macro_rules! auto_integer_size_call {
 /// This function assumes that `a` and `b` are less than `modulus`, and `modulus` is not zero.
 #[inline(always)]
 pub const fn modular_add<const P: u64>(a: u64, b: u64) -> u64 {
-    auto_integer_size_call!(u32_impl::modadd, u64_impl::modadd, P, a, b)
+    auto_integer_size_call!(modadd, P, a, b)
 }
 
 /// Calculate `(a - b) % modulus` without an overflow or underflow.
 /// This function assumes that `a` and `b` are less than `modulus`, and `modulus` is not zero.
 #[inline(always)]
 pub const fn modular_subtract<const P: u64>(a: u64, b: u64) -> u64 {
-    auto_integer_size_call!(u32_impl::modsub, u64_impl::modsub, P, a, b)
+    auto_integer_size_call!(modsub, P, a, b)
 }
 
 /// Calculate `(a * b) % modulus`.
 /// This function assumes that `modulus` is not zero.
 #[inline(always)]
 pub const fn modular_multiply<const P: u64>(a: u64, b: u64) -> u64 {
-    auto_integer_size_call!(u32_impl::modmul, u64_impl::modmul, P, a, b)
+    auto_integer_size_call!(modmul, P, a, b)
 }
 
 /// Calculate the multiplicative inverse of `value` under the modulus.
 /// This function assumes that `value` and `modulus` are coprime.
 #[inline(always)]
 pub const fn modular_multiplicative_inverse<const P: u64>(value: u64) -> u64 {
-    auto_integer_size_call!(u32_impl::modmulinv, u64_impl::modmulinv, P, value)
+    auto_integer_size_call!(modmulinv, P, value)
 }
 
 /// Calculate `(base ^ exponent) % modulus`.
 /// This function assumes that `modulus` is not zero.
 #[inline(always)]
 pub const fn modular_exponentiate<const P: u64>(base: u64, exponent: u64) -> u64 {
-    auto_integer_size_call!(u32_impl::modexp, u64_impl::modexp, P, base, exponent)
+    auto_integer_size_call!(modexp, P, base, exponent)
 }
