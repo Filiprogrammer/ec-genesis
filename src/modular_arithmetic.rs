@@ -1,17 +1,91 @@
+macro_rules! modadd {
+    ($T:ty, $a:expr, $b:expr, $modulus:expr) => {{
+        let (a, b) = ($a, $b);
+        let modulus = $modulus as $T;
+
+        // Overflow-safe alternative to if (a + b) >= modulus
+        if a >= (modulus - b) {
+            // a + b % modulus would overflow
+            a - (modulus - b)
+        } else {
+            // The numbers are small enough that this does not overflow
+            (a + b) % modulus
+        }
+    }};
+}
+
+macro_rules! modsub {
+    ($T:ty, $a:expr, $b:expr, $modulus:expr) => {{
+        let (a, b) = ($a, $b);
+        let modulus = $modulus as $T;
+
+        if a >= b {
+            // This will not underflow since b is not larger than a
+            a - b
+        } else {
+            // Overflow-safe alternative to a + modulus - b
+            modulus - (b - a)
+        }
+    }};
+}
+
+// Extended Euclidean algorithm for multiplicative inverse
+macro_rules! modmulinv {
+    ($T:ty, $value:expr, $modulus:expr, $modsub_fn:tt, $modmul_fn:tt) => {{
+        let modulus = $modulus as $T;
+        let mut a = modulus;
+        let mut b = $value;
+        let mut quotient = a / b;
+        let mut remainder = a - quotient * b;
+        let mut s2 = 1;
+        let mut s3 = modulus - quotient;
+
+        while remainder != 0 {
+            a = b;
+            b = remainder;
+            quotient = a / b;
+            remainder = a - quotient * b;
+            let s1 = s2;
+            s2 = s3;
+            s3 = $modsub_fn!(s1, $modmul_fn!(quotient, s2));
+        }
+
+        assert!(b == 1, "Modular inverse requires gcd = 1 (inputs must be coprime)");
+
+        s2
+    }};
+}
+
+macro_rules! modexp {
+    ($T:ty, $base:expr, $exponent:expr, $modmul_fn:tt) => {{
+        let (mut base, mut exponent) = ($base, $exponent);
+        let mut result = 1;
+
+        while exponent > 1 {
+            if exponent & 1 == 1 {
+                // Multiply
+                result = $modmul_fn!(result, base);
+            }
+
+            // Square
+            base = $modmul_fn!(base, base);
+            exponent >>= 1;
+        }
+
+        if exponent == 1 {
+            // Last multiply
+            result = $modmul_fn!(result, base);
+        }
+
+        result
+    }};
+}
+
 macro_rules! impl_modadd {
     ($(#[$attr:meta],)* $T:ty) => {
         $(#[$attr])*
         pub(super) const fn modadd<const P: u64>(a: $T, b: $T) -> $T {
-            let modulus = P as $T;
-
-            // Overflow-safe alternative to if (a + b) >= modulus
-            if a >= (modulus - b) {
-                // a + b % modulus would overflow
-                a - (modulus - b)
-            } else {
-                // The numbers are small enough that this does not overflow
-                (a + b) % modulus
-            }
+            modadd!($T, a, b, P)
         }
     };
 }
@@ -20,45 +94,25 @@ macro_rules! impl_modsub {
     ($(#[$attr:meta],)* $T:ty) => {
         $(#[$attr])*
         pub(super) const fn modsub<const P: u64>(a: $T, b: $T) -> $T {
-            let modulus = P as $T;
-
-            if a >= b {
-                // This will not underflow since b is not larger than a
-                a - b
-            } else {
-                // Overflow-safe alternative to a + modulus - b
-                modulus - (b - a)
-            }
+            modsub!($T, a, b, P)
         }
+    };
+}
+
+macro_rules! call_modmul {
+    ($a:expr, $b:expr) => {
+        modmul::<P>($a, $b)
     };
 }
 
 macro_rules! impl_modmulinv {
     ($(#[$attr:meta],)* $T:ty) => {
-        // Extended Euclidean algorithm for multiplicative inverse
         $(#[$attr])*
         pub(super) const fn modmulinv<const P: u64>(value: $T) -> $T {
-            let modulus = P as $T;
-            let mut a = modulus;
-            let mut b = value;
-            let mut quotient = a / b;
-            let mut remainder = a - quotient * b;
-            let mut s2 = 1;
-            let mut s3 = modulus - quotient;
-
-            while remainder != 0 {
-                a = b;
-                b = remainder;
-                quotient = a / b;
-                remainder = a - quotient * b;
-                let s1 = s2;
-                s2 = s3;
-                s3 = modsub::<P>(s1, modmul::<P>(quotient, s2));
+            macro_rules! call_modsub {
+                ($a:expr, $b:expr) => { modsub::<P>($a, $b) };
             }
-
-            assert!(b == 1, "Modular inverse requires gcd = 1 (inputs must be coprime)");
-
-            s2
+            modmulinv!($T, value, P, call_modsub, call_modmul)
         }
     };
 }
@@ -66,26 +120,8 @@ macro_rules! impl_modmulinv {
 macro_rules! impl_modexp {
     ($(#[$attr:meta],)* $T:ty) => {
         $(#[$attr])*
-        pub(super) const fn modexp<const P: u64>(mut base: $T, mut exponent: $T) -> $T {
-            let mut result = 1;
-
-            while exponent > 1 {
-                if exponent & 1 == 1 {
-                    // Multiply
-                    result = modmul::<P>(result, base);
-                }
-
-                // Square
-                base = modmul::<P>(base, base);
-                exponent >>= 1;
-            }
-
-            if exponent == 1 {
-                // Last multiply
-                result = modmul::<P>(result, base);
-            }
-
-            result
+        pub(super) const fn modexp<const P: u64>(base: $T, exponent: $T) -> $T {
+            modexp!($T, base, exponent, call_modmul)
         }
     };
 }
