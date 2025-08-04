@@ -196,3 +196,46 @@ pub const fn modular_multiplicative_inverse<const P: u64>(value: u64) -> u64 {
 pub const fn modular_exponentiate<const P: u64>(base: u64, exponent: u64) -> u64 {
     auto_integer_size_call!(modexp, P, base, exponent)
 }
+
+/// Solve a system of congruences using the Chinese Remainder Theorem.
+/// This function assumes that all moduli are coprime and that their product fits in 128 bits.
+pub fn chinese_remainder_theorem(remainders: &[u64], moduli: &[u64]) -> u64 {
+    let mut result = 0;
+    let mod_product = moduli.iter().product();
+
+    for (remainder, modulus) in remainders.iter().zip(moduli.iter()) {
+        let m_i = mod_product / modulus;
+        let inverse_m_i = modmulinv_dyn(m_i % modulus, *modulus);
+        let m_i_times_inverse = modmul_dyn(m_i, inverse_m_i, mod_product);
+        let term = modmul_dyn(*remainder, m_i_times_inverse, mod_product);
+        result = modadd_dyn(result, term, mod_product);
+    }
+
+    result
+}
+
+fn modadd_dyn(a: u64, b: u64, modulus: u64) -> u64 {
+    modadd!(u64, a, b, modulus)
+}
+
+fn modsub_dyn(a: u64, b: u64, modulus: u64) -> u64 {
+    modsub!(u64, a, b, modulus)
+}
+
+fn modmul_dyn(a: u64, b: u64, modulus: u64) -> u64 {
+    ((a as u128 * b as u128) % modulus as u128) as u64
+}
+
+fn modmulinv_dyn(value: u64, modulus: u64) -> u64 {
+    macro_rules! call_modsub_dyn {
+        ($a:expr, $b:expr) => {
+            modsub_dyn($a, $b, modulus)
+        };
+    }
+    macro_rules! call_modmul_dyn {
+        ($a:expr, $b:expr) => {
+            modmul_dyn($a, $b, modulus)
+        };
+    }
+    modmulinv!(u64, value, modulus, call_modsub_dyn, call_modmul_dyn)
+}
