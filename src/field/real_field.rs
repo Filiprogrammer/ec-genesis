@@ -38,7 +38,7 @@ impl Field for RealField {
 
     fn random_value(&self) -> Self::Value {
         Self::Value {
-            value: random::random() as f64,
+            value: random::random_u64() as f64,
         }
     }
 

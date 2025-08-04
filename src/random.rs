@@ -15,11 +15,15 @@ thread_local! {
     static RNG_STATE: Cell<u64> = Cell::new(generate_pseudo_random_seed());
 }
 
-pub fn random() -> u64 {
+pub fn random_u64() -> u64 {
     RNG_STATE.with(|rng_state| {
         let current = rng_state.get();
         let next = current.wrapping_mul(A).wrapping_add(C);
         rng_state.set(next);
         next
     })
+}
+
+pub fn random_u128() -> u128 {
+    random_u64() as u128 | ((random_u64() as u128) << 64)
 }

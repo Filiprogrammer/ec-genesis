@@ -48,7 +48,7 @@ impl<const P: u64> Field for PrimeField<P> {
 
     fn random_value(&self) -> Self::Value {
         Self::Value {
-            value: random::random() % P,
+            value: random::random_u64() % P,
         }
     }
 
