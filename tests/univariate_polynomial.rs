@@ -21,10 +21,10 @@ fn test_real_field_univariate_polynomial_add() {
     real_field_unipoly_add(vec![1.0, 2.0, 3.0, 4.0], vec![4.0, 5.0, 6.0], vec![5.0, 7.0, 9.0, 4.0]);
 }
 
-fn prime_field_unipoly_add<const MODULUS: u64>(
-    acoeffs: Vec<u64>,
-    bcoeffs: Vec<u64>,
-    expected: Vec<u64>,
+fn prime_field_unipoly_add<const MODULUS: u128>(
+    acoeffs: Vec<u128>,
+    bcoeffs: Vec<u128>,
+    expected: Vec<u128>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let poly_ring = UnivariatePolynomialRing::new(field);
@@ -65,10 +65,10 @@ fn test_real_field_univariate_polynomial_sub() {
     );
 }
 
-fn prime_field_unipoly_sub<const MODULUS: u64>(
-    acoeffs: Vec<u64>,
-    bcoeffs: Vec<u64>,
-    expected: Vec<u64>,
+fn prime_field_unipoly_sub<const MODULUS: u128>(
+    acoeffs: Vec<u128>,
+    bcoeffs: Vec<u128>,
+    expected: Vec<u128>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let poly_ring = UnivariatePolynomialRing::new(field);
@@ -105,10 +105,10 @@ fn test_real_field_univariate_polynomial_mul() {
     real_field_unipoly_mul(vec![2.0, 3.0, 1.0], vec![5.0, 2.0], vec![10.0, 19.0, 11.0, 2.0]);
 }
 
-fn prime_field_unipoly_mul<const MODULUS: u64>(
-    acoeffs: Vec<u64>,
-    bcoeffs: Vec<u64>,
-    expected: Vec<u64>,
+fn prime_field_unipoly_mul<const MODULUS: u128>(
+    acoeffs: Vec<u128>,
+    bcoeffs: Vec<u128>,
+    expected: Vec<u128>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let poly_ring = UnivariatePolynomialRing::new(field);
@@ -173,10 +173,10 @@ fn test_real_field_univariate_polynomial_div() {
     );
 }
 
-fn prime_field_unipoly_div<const MODULUS: u64>(
-    acoeffs: Vec<u64>,
-    bcoeffs: Vec<u64>,
-    expected: Option<(Vec<u64>, Vec<u64>)>,
+fn prime_field_unipoly_div<const MODULUS: u128>(
+    acoeffs: Vec<u128>,
+    bcoeffs: Vec<u128>,
+    expected: Option<(Vec<u128>, Vec<u128>)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let poly_ring = UnivariatePolynomialRing::new(field);
@@ -245,10 +245,10 @@ fn test_real_field_univariate_polynomial_gcd() {
     real_field_unipoly_gcd(vec![0.0], vec![6.0, 2.0], vec![3.0, 1.0]);
 }
 
-fn prime_field_unipoly_gcd<const MODULUS: u64>(
-    acoeffs: Vec<u64>,
-    bcoeffs: Vec<u64>,
-    expected: Vec<u64>,
+fn prime_field_unipoly_gcd<const MODULUS: u128>(
+    acoeffs: Vec<u128>,
+    bcoeffs: Vec<u128>,
+    expected: Vec<u128>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let poly_ring = UnivariatePolynomialRing::new(field);
@@ -270,7 +270,7 @@ fn test_prime_field_univariate_polynomial_gcd() {
     prime_field_unipoly_gcd::<7>(vec![6, 2], vec![0], vec![3, 1]);
 }
 
-fn real_field_unipoly_pow(basecoeffs: Vec<f64>, exponent: u64, expected: Vec<f64>) {
+fn real_field_unipoly_pow(basecoeffs: Vec<f64>, exponent: u128, expected: Vec<f64>) {
     let field = RealField::new();
     let poly_ring = UnivariatePolynomialRing::new(field);
     let base = poly_ring.polynomial(basecoeffs.into_iter().map(|x| field.value(x)).collect());
@@ -291,10 +291,10 @@ fn test_real_field_univariate_polynomial_pow() {
     );
 }
 
-fn prime_field_unipoly_pow<const MODULUS: u64>(
-    basecoeffs: Vec<u64>,
-    exponent: u64,
-    expected: Vec<u64>,
+fn prime_field_unipoly_pow<const MODULUS: u128>(
+    basecoeffs: Vec<u128>,
+    exponent: u128,
+    expected: Vec<u128>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let poly_ring = UnivariatePolynomialRing::new(field);
@@ -314,7 +314,7 @@ fn test_prime_field_univariate_polynomial_pow() {
 
 fn real_field_unipoly_powmod(
     basecoeffs: Vec<f64>,
-    exponent: u64,
+    exponent: u128,
     modcoeffs: Vec<f64>,
     expected: Vec<f64>,
 ) {
@@ -344,11 +344,11 @@ fn test_real_field_univariate_polynomial_powmod() {
     );
 }
 
-fn prime_field_unipoly_powmod<const MODULUS: u64>(
-    basecoeffs: Vec<u64>,
-    exponent: u64,
-    modcoeffs: Vec<u64>,
-    expected: Vec<u64>,
+fn prime_field_unipoly_powmod<const MODULUS: u128>(
+    basecoeffs: Vec<u128>,
+    exponent: u128,
+    modcoeffs: Vec<u128>,
+    expected: Vec<u128>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let poly_ring = UnivariatePolynomialRing::new(field);

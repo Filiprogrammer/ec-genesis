@@ -11,11 +11,11 @@ use std::fmt::Display;
 use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub};
 
 #[derive(Clone, Copy)]
-pub struct PrimeField<const P: u64>(());
+pub struct PrimeField<const P: u128>(());
 
 #[derive(Clone, PartialEq, Eq)]
-pub struct PrimeFieldValue<const P: u64> {
-    value: u64,
+pub struct PrimeFieldValue<const P: u128> {
+    value: u128,
 }
 
 #[derive(Debug)]
@@ -29,7 +29,7 @@ impl Display for NonPrimeModulusError {
 
 impl std::error::Error for NonPrimeModulusError {}
 
-impl<const P: u64> PrimeField<P> {
+impl<const P: u128> PrimeField<P> {
     pub const fn new() -> Result<Self, NonPrimeModulusError> {
         if !fermat_primality_test::<P>() {
             return Err(NonPrimeModulusError);
@@ -39,20 +39,20 @@ impl<const P: u64> PrimeField<P> {
     }
 }
 
-impl<const P: u64> Field for PrimeField<P> {
+impl<const P: u128> Field for PrimeField<P> {
     type Value = PrimeFieldValue<P>;
 
-    fn value(&self, number: u64) -> Self::Value {
+    fn value(&self, number: u128) -> Self::Value {
         Self::Value { value: number % P }
     }
 
     fn random_value(&self) -> Self::Value {
         Self::Value {
-            value: random::random_u64() % P,
+            value: random::random_u128() % P,
         }
     }
 
-    fn characteristic() -> u64 {
+    fn characteristic() -> u128 {
         P
     }
 
@@ -91,7 +91,7 @@ impl<const P: u64> Field for PrimeField<P> {
             // Determine the exponent
             let e_double = Self::Value {
                 value: modular_subtract::<P>(
-                    modular_exponentiate::<P>(P, rnd_poly.degree() as u64),
+                    modular_exponentiate::<P>(P, rnd_poly.degree() as u128),
                     1,
                 ),
             };
@@ -158,7 +158,7 @@ impl<const P: u64> Field for PrimeField<P> {
     }
 }
 
-impl<const P: u64> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
+impl<const P: u128> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
     fn additive_identity() -> Self {
         Self { value: 0 }
     }
@@ -195,7 +195,7 @@ impl<const P: u64> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
 
     fn mul_factor(&self, factor: u32) -> Self {
         Self {
-            value: modular_multiply::<P>(factor as u64 % P, self.value),
+            value: modular_multiply::<P>(factor as u128 % P, self.value),
         }
     }
 
@@ -261,24 +261,24 @@ impl<const P: u64> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
     }
 }
 
-impl_operator!(Add, add, FieldValue::add, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: u64);
-impl_operator!(Sub, sub, FieldValue::sub, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: u64);
-impl_operator!(Mul, mul, FieldValue::mul, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: u64);
-impl_operator!(Div, div, FieldValue::div, PrimeFieldValue<P>, Option<PrimeFieldValue<P>>, const P: u64);
+impl_operator!(Add, add, FieldValue::add, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: u128);
+impl_operator!(Sub, sub, FieldValue::sub, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: u128);
+impl_operator!(Mul, mul, FieldValue::mul, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: u128);
+impl_operator!(Div, div, FieldValue::div, PrimeFieldValue<P>, Option<PrimeFieldValue<P>>, const P: u128);
 
-impl<const P: u64> AddAssign for PrimeFieldValue<P> {
+impl<const P: u128> AddAssign for PrimeFieldValue<P> {
     fn add_assign(&mut self, other: Self) {
         self.value = modular_add::<P>(self.value, other.value);
     }
 }
 
-impl<const P: u64> AddAssign<&Self> for PrimeFieldValue<P> {
+impl<const P: u128> AddAssign<&Self> for PrimeFieldValue<P> {
     fn add_assign(&mut self, other: &Self) {
         self.value = modular_add::<P>(self.value, other.value);
     }
 }
 
-impl<const P: u64> Neg for PrimeFieldValue<P> {
+impl<const P: u128> Neg for PrimeFieldValue<P> {
     type Output = Self;
     fn neg(self) -> Self {
         Self::additive_identity() - self
@@ -286,7 +286,7 @@ impl<const P: u64> Neg for PrimeFieldValue<P> {
 }
 
 /// This function expects modulus to be at least 3.
-fn legendre<const P: u64>(a: u64) -> i8 {
+fn legendre<const P: u128>(a: u128) -> i8 {
     match modular_exponentiate::<P>(a, (P - 1) / 2) {
         1 => 1,
         0 => 0,

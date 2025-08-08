@@ -246,7 +246,7 @@ where
         }
     }
 
-    fn mul(&self, factor: u64, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
+    fn mul(&self, factor: u128, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
         let mut r = if factor.is_multiple_of(2) {
             Self::PointAtInfinity(PhantomData)
         } else {
@@ -294,7 +294,7 @@ impl<F: Field> EllipticCurvePointOps<F, WeierstrassEllipticCurve<F>>
         todo!()
     }
 
-    fn mul(&self, factor: u64, curve: &WeierstrassEllipticCurve<F>) -> Self {
+    fn mul(&self, factor: u128, curve: &WeierstrassEllipticCurve<F>) -> Self {
         todo!()
     }
 

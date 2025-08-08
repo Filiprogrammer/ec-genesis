@@ -1,3 +1,5 @@
+use crate::bigint::u256::{U256DivisorU128, U256};
+
 macro_rules! modadd {
     ($T:ty, $a:expr, $b:expr, $modulus:expr) => {{
         let (a, b) = ($a, $b);
@@ -84,7 +86,7 @@ macro_rules! modexp {
 macro_rules! impl_modadd {
     ($(#[$attr:meta],)* $T:ty) => {
         $(#[$attr])*
-        pub(super) const fn modadd<const P: u64>(a: $T, b: $T) -> $T {
+        pub(super) const fn modadd<const P: u128>(a: $T, b: $T) -> $T {
             modadd!($T, a, b, P)
         }
     };
@@ -93,7 +95,7 @@ macro_rules! impl_modadd {
 macro_rules! impl_modsub {
     ($(#[$attr:meta],)* $T:ty) => {
         $(#[$attr])*
-        pub(super) const fn modsub<const P: u64>(a: $T, b: $T) -> $T {
+        pub(super) const fn modsub<const P: u128>(a: $T, b: $T) -> $T {
             modsub!($T, a, b, P)
         }
     };
@@ -108,7 +110,7 @@ macro_rules! call_modmul {
 macro_rules! impl_modmulinv {
     ($(#[$attr:meta],)* $T:ty) => {
         $(#[$attr])*
-        pub(super) const fn modmulinv<const P: u64>(value: $T) -> $T {
+        pub(super) const fn modmulinv<const P: u128>(value: $T) -> $T {
             macro_rules! call_modsub {
                 ($a:expr, $b:expr) => { modsub::<P>($a, $b) };
             }
@@ -120,7 +122,7 @@ macro_rules! impl_modmulinv {
 macro_rules! impl_modexp {
     ($(#[$attr:meta],)* $T:ty) => {
         $(#[$attr])*
-        pub(super) const fn modexp<const P: u64>(base: $T, exponent: $T) -> $T {
+        pub(super) const fn modexp<const P: u128>(base: $T, exponent: $T) -> $T {
             modexp!($T, base, exponent, call_modmul)
         }
     };
@@ -131,7 +133,7 @@ mod u32_impl {
     impl_modsub!(#[inline(always)], u32);
 
     #[inline(always)]
-    pub(super) const fn modmul<const P: u64>(a: u32, b: u32) -> u32 {
+    pub(super) const fn modmul<const P: u128>(a: u32, b: u32) -> u32 {
         ((a as u64 * b as u64) % P as u64) as u32
     }
 
@@ -144,20 +146,37 @@ mod u64_impl {
     impl_modsub!(#[inline(always)], u64);
 
     #[inline(always)]
-    pub(super) const fn modmul<const P: u64>(a: u64, b: u64) -> u64 {
-        ((a as u128 * b as u128) % P as u128) as u64
+    pub(super) const fn modmul<const P: u128>(a: u64, b: u64) -> u64 {
+        ((a as u128 * b as u128) % P) as u64
     }
 
     impl_modmulinv!(u64);
     impl_modexp!(u64);
 }
 
+mod u128_impl {
+    use crate::bigint::u256::U256;
+
+    impl_modadd!(#[inline(always)], u128);
+    impl_modsub!(#[inline(always)], u128);
+
+    pub(super) const fn modmul<const P: u128>(a: u128, b: u128) -> u128 {
+        let full_product = U256::from(a.widening_mul(b));
+        U256::divrem_128_q128r128_const::<P>(&full_product).1
+    }
+
+    impl_modmulinv!(u128);
+    impl_modexp!(u128);
+}
+
 macro_rules! auto_integer_size_call {
     ($func:ident, $max:expr, $($arg:expr),+) => {
-        if $max <= u32::MAX as u64 {
-            u32_impl::$func::<$max>($($arg as u32),+) as u64
+        if $max <= u32::MAX as u128 {
+            u32_impl::$func::<$max>($($arg as u32),+) as u128
+        } else if $max <= u64::MAX as u128 {
+            u64_impl::$func::<$max>($($arg as u64),+) as u128
         } else {
-            u64_impl::$func::<$max>($($arg),+)
+            u128_impl::$func::<$max>($($arg),+)
         }
     };
 }
@@ -165,77 +184,80 @@ macro_rules! auto_integer_size_call {
 /// Calculate `(a + b) % modulus` without an overflow.
 /// This function assumes that `a` and `b` are less than `modulus`, and `modulus` is not zero.
 #[inline(always)]
-pub const fn modular_add<const P: u64>(a: u64, b: u64) -> u64 {
+pub const fn modular_add<const P: u128>(a: u128, b: u128) -> u128 {
     auto_integer_size_call!(modadd, P, a, b)
 }
 
 /// Calculate `(a - b) % modulus` without an overflow or underflow.
 /// This function assumes that `a` and `b` are less than `modulus`, and `modulus` is not zero.
 #[inline(always)]
-pub const fn modular_subtract<const P: u64>(a: u64, b: u64) -> u64 {
+pub const fn modular_subtract<const P: u128>(a: u128, b: u128) -> u128 {
     auto_integer_size_call!(modsub, P, a, b)
 }
 
 /// Calculate `(a * b) % modulus`.
-/// This function assumes that `modulus` is not zero.
+/// This function assumes that `a` and `b` are less than `modulus`, and `modulus` is not zero.
 #[inline(always)]
-pub const fn modular_multiply<const P: u64>(a: u64, b: u64) -> u64 {
+pub const fn modular_multiply<const P: u128>(a: u128, b: u128) -> u128 {
     auto_integer_size_call!(modmul, P, a, b)
 }
 
 /// Calculate the multiplicative inverse of `value` under the modulus.
 /// This function assumes that `value` and `modulus` are coprime.
 #[inline(always)]
-pub const fn modular_multiplicative_inverse<const P: u64>(value: u64) -> u64 {
+pub const fn modular_multiplicative_inverse<const P: u128>(value: u128) -> u128 {
     auto_integer_size_call!(modmulinv, P, value)
 }
 
 /// Calculate `(base ^ exponent) % modulus`.
 /// This function assumes that `modulus` is not zero.
 #[inline(always)]
-pub const fn modular_exponentiate<const P: u64>(base: u64, exponent: u64) -> u64 {
+pub const fn modular_exponentiate<const P: u128>(base: u128, exponent: u128) -> u128 {
     auto_integer_size_call!(modexp, P, base, exponent)
 }
 
 /// Solve a system of congruences using the Chinese Remainder Theorem.
 /// This function assumes that all moduli are coprime and that their product fits in 128 bits.
-pub fn chinese_remainder_theorem(remainders: &[u64], moduli: &[u64]) -> u64 {
+pub fn chinese_remainder_theorem(remainders: &[u128], moduli: &[u128]) -> u128 {
     let mut result = 0;
     let mod_product = moduli.iter().product();
+    let divisor = U256DivisorU128::from(mod_product);
 
     for (remainder, modulus) in remainders.iter().zip(moduli.iter()) {
         let m_i = mod_product / modulus;
         let inverse_m_i = modmulinv_dyn(m_i % modulus, *modulus);
-        let m_i_times_inverse = modmul_dyn(m_i, inverse_m_i, mod_product);
-        let term = modmul_dyn(*remainder, m_i_times_inverse, mod_product);
+        let m_i_times_inverse = modmul_dyn(m_i, inverse_m_i, &divisor);
+        let term = modmul_dyn(*remainder, m_i_times_inverse, &divisor);
         result = modadd_dyn(result, term, mod_product);
     }
 
     result
 }
 
-fn modadd_dyn(a: u64, b: u64, modulus: u64) -> u64 {
-    modadd!(u64, a, b, modulus)
+fn modadd_dyn(a: u128, b: u128, modulus: u128) -> u128 {
+    modadd!(u128, a, b, modulus)
 }
 
-fn modsub_dyn(a: u64, b: u64, modulus: u64) -> u64 {
-    modsub!(u64, a, b, modulus)
+fn modsub_dyn(a: u128, b: u128, modulus: u128) -> u128 {
+    modsub!(u128, a, b, modulus)
 }
 
-fn modmul_dyn(a: u64, b: u64, modulus: u64) -> u64 {
-    ((a as u128 * b as u128) % modulus as u128) as u64
+fn modmul_dyn(a: u128, b: u128, modulus: &U256DivisorU128) -> u128 {
+    let full_product = U256::from(a.widening_mul(b));
+    full_product.divrem_128_q128r128(modulus).1 // Barrett reduce
 }
 
-fn modmulinv_dyn(value: u64, modulus: u64) -> u64 {
+fn modmulinv_dyn(value: u128, modulus: u128) -> u128 {
     macro_rules! call_modsub_dyn {
         ($a:expr, $b:expr) => {
             modsub_dyn($a, $b, modulus)
         };
     }
+    let divisor = modulus.into();
     macro_rules! call_modmul_dyn {
         ($a:expr, $b:expr) => {
-            modmul_dyn($a, $b, modulus)
+            modmul_dyn($a, $b, &divisor)
         };
     }
-    modmulinv!(u64, value, modulus, call_modsub_dyn, call_modmul_dyn)
+    modmulinv!(u128, value, modulus, call_modsub_dyn, call_modmul_dyn)
 }

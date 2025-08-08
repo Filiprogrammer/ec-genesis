@@ -1,10 +1,5 @@
+use crate::bigint::u256::NonZeroU256WithInfinity;
 use crate::field::{Field, SqrtResult};
-use std::num::NonZeroU128;
-
-pub enum NonZeroU128WithInfinity {
-    Finite(NonZeroU128),
-    Infinity,
-}
 
 pub trait EllipticCurve<F: Field> {
     fn get_y(&self, x: &F::Value) -> SqrtResult<F>;
@@ -12,7 +7,7 @@ pub trait EllipticCurve<F: Field> {
 
     // Find the total number of points on the curve.
     // On a finite field this number is within the interval [p+1-2*sqrt(p), p+1+2*sqrt(p)]
-    fn order(&self) -> NonZeroU128WithInfinity;
+    fn order(&self) -> NonZeroU256WithInfinity;
 }
 
 pub mod elliptic_curve_point;

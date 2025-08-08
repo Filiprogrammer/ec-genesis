@@ -345,7 +345,7 @@ impl<F: Field> EllipticCurvePointOps<F, MontgomeryEllipticCurve<F>>
         montgomery_double(self, curve)
     }
 
-    fn mul(&self, factor: u64, curve: &MontgomeryEllipticCurve<F>) -> Self {
+    fn mul(&self, factor: u128, curve: &MontgomeryEllipticCurve<F>) -> Self {
         if factor == 0 {
             return Self::point_at_infinity();
         }

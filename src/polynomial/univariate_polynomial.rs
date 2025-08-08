@@ -222,7 +222,7 @@ impl<F: Field> UnivariatePolynomial<F> {
         g.normalize()
     }
 
-    pub fn pow(&self, exponent: u64) -> Self {
+    pub fn pow(&self, exponent: u128) -> Self {
         let mut result = Self {
             coefficients: vec![F::Value::multiplicative_identity()],
         };
@@ -242,7 +242,7 @@ impl<F: Field> UnivariatePolynomial<F> {
         result
     }
 
-    pub fn powmod(&self, exponent: u64, modulus: &Self) -> Self {
+    pub fn powmod(&self, exponent: u128, modulus: &Self) -> Self {
         let mut result = Self {
             coefficients: vec![F::Value::multiplicative_identity()],
         };

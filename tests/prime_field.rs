@@ -23,12 +23,12 @@ fn test_prime_field_cbrt() {
     assert!(root == field.value(66));
 }
 
-fn prime_field_solve_depressed_cubic<const MODULUS: u64>(
-    a: u64,
-    b: u64,
-    expected_x1: Option<u64>,
-    expected_x2: Option<u64>,
-    expected_x3: Option<u64>,
+fn prime_field_solve_depressed_cubic<const MODULUS: u128>(
+    a: u128,
+    b: u128,
+    expected_x1: Option<u128>,
+    expected_x2: Option<u128>,
+    expected_x3: Option<u128>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     // 0 = x^3 + 9x + 1

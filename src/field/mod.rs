@@ -16,9 +16,9 @@ pub enum DepressedCubicRoots<F: Field> {
 pub trait Field: Sized + Copy {
     type Value: FieldValue<Self>;
 
-    fn value(&self, value: u64) -> Self::Value;
+    fn value(&self, value: u128) -> Self::Value;
     fn random_value(&self) -> Self::Value;
-    fn characteristic() -> u64;
+    fn characteristic() -> u128;
     fn solve_depressed_cubic(&self, a: &Self::Value, b: &Self::Value) -> DepressedCubicRoots<Self>;
 }
 

@@ -1,6 +1,6 @@
 use crate::modular_arithmetic::modular_exponentiate;
 
-pub const fn fermat_primality_test<const P: u64>() -> bool {
+pub const fn fermat_primality_test<const P: u128>() -> bool {
     if P < 2 {
         return false;
     }
@@ -18,7 +18,7 @@ pub const fn fermat_primality_test<const P: u64>() -> bool {
     true
 }
 
-pub fn next_prime(n: u64) -> u64 {
+pub fn next_prime(n: u128) -> u128 {
     if n == 1 {
         return 2;
     }

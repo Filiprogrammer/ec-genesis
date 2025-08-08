@@ -141,7 +141,7 @@ impl<F: Field> UnivariatePolynomialResidue<F> {
         }
     }
 
-    pub fn pow(&self, exponent: u64) -> Self {
+    pub fn pow(&self, exponent: u128) -> Self {
         Self {
             inner: self.inner.powmod(exponent, self.quotient_ring.modulus()),
             quotient_ring: self.quotient_ring.clone(),

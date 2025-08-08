@@ -30,7 +30,7 @@ impl Default for RealField {
 impl Field for RealField {
     type Value = RealFieldValue;
 
-    fn value(&self, number: u64) -> Self::Value {
+    fn value(&self, number: u128) -> Self::Value {
         Self::Value {
             value: number as f64,
         }
@@ -42,7 +42,7 @@ impl Field for RealField {
         }
     }
 
-    fn characteristic() -> u64 {
+    fn characteristic() -> u128 {
         0
     }
 

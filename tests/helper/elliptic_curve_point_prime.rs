@@ -9,9 +9,9 @@ use elliptic_curve_rs::field::prime_field::PrimeField;
 use elliptic_curve_rs::field::Field;
 use std::marker::PhantomData;
 
-pub fn create_affine_point<const MODULUS: u64, C: EllipticCurve<PrimeField<MODULUS>>>(
+pub fn create_affine_point<const MODULUS: u128, C: EllipticCurve<PrimeField<MODULUS>>>(
     field: &PrimeField<MODULUS>,
-    raw: Option<(u64, u64)>,
+    raw: Option<(u128, u128)>,
 ) -> AffineEllipticCurvePoint<PrimeField<MODULUS>, C> {
     match raw {
         Some((x, y)) => AffineEllipticCurvePoint::Finite(
@@ -22,9 +22,9 @@ pub fn create_affine_point<const MODULUS: u64, C: EllipticCurve<PrimeField<MODUL
     }
 }
 
-pub fn create_projective_point<const MODULUS: u64, C: EllipticCurve<PrimeField<MODULUS>>>(
+pub fn create_projective_point<const MODULUS: u128, C: EllipticCurve<PrimeField<MODULUS>>>(
     field: &PrimeField<MODULUS>,
-    raw: (u64, u64, u64),
+    raw: (u128, u128, u128),
 ) -> ProjectiveEllipticCurvePoint<PrimeField<MODULUS>, C> {
     ProjectiveEllipticCurvePoint::<_, C>::new(
         field.value(raw.0),
@@ -33,16 +33,16 @@ pub fn create_projective_point<const MODULUS: u64, C: EllipticCurve<PrimeField<M
     )
 }
 
-pub fn create_projectivexz_point<const MODULUS: u64, C: EllipticCurve<PrimeField<MODULUS>>>(
+pub fn create_projectivexz_point<const MODULUS: u128, C: EllipticCurve<PrimeField<MODULUS>>>(
     field: &PrimeField<MODULUS>,
-    raw: (u64, u64),
+    raw: (u128, u128),
 ) -> ProjectiveXZEllipticCurvePoint<PrimeField<MODULUS>, C> {
     ProjectiveXZEllipticCurvePoint::<_, C>::new(field.value(raw.0), field.value(raw.1))
 }
 
-pub fn create_jacobian_point<const MODULUS: u64, C: EllipticCurve<PrimeField<MODULUS>>>(
+pub fn create_jacobian_point<const MODULUS: u128, C: EllipticCurve<PrimeField<MODULUS>>>(
     field: &PrimeField<MODULUS>,
-    raw: (u64, u64, u64),
+    raw: (u128, u128, u128),
 ) -> JacobianEllipticCurvePoint<PrimeField<MODULUS>, C> {
     JacobianEllipticCurvePoint::<_, C>::new(
         field.value(raw.0),
@@ -52,10 +52,10 @@ pub fn create_jacobian_point<const MODULUS: u64, C: EllipticCurve<PrimeField<MOD
     .unwrap()
 }
 
-pub fn assert_eq_affine_point<const MODULUS: u64, C: EllipticCurve<PrimeField<MODULUS>>>(
+pub fn assert_eq_affine_point<const MODULUS: u128, C: EllipticCurve<PrimeField<MODULUS>>>(
     field: &PrimeField<MODULUS>,
     point: AffineEllipticCurvePoint<PrimeField<MODULUS>, C>,
-    expected: Option<(u64, u64)>,
+    expected: Option<(u128, u128)>,
 ) {
     match (point, expected) {
         (AffineEllipticCurvePoint::Finite(coords, _), Some(expected)) => {
@@ -67,27 +67,27 @@ pub fn assert_eq_affine_point<const MODULUS: u64, C: EllipticCurve<PrimeField<MO
     }
 }
 
-pub fn assert_eq_projective_point<const MODULUS: u64, C: EllipticCurve<PrimeField<MODULUS>>>(
+pub fn assert_eq_projective_point<const MODULUS: u128, C: EllipticCurve<PrimeField<MODULUS>>>(
     field: &PrimeField<MODULUS>,
     point: ProjectiveEllipticCurvePoint<PrimeField<MODULUS>, C>,
-    expected: (u64, u64, u64),
+    expected: (u128, u128, u128),
 ) {
     assert!(point.x() / point.z() == field.value(expected.0) / field.value(expected.2));
     assert!(point.y() / point.z() == field.value(expected.1) / field.value(expected.2));
 }
 
-pub fn assert_eq_projectivexz_point<const MODULUS: u64, C: EllipticCurve<PrimeField<MODULUS>>>(
+pub fn assert_eq_projectivexz_point<const MODULUS: u128, C: EllipticCurve<PrimeField<MODULUS>>>(
     field: &PrimeField<MODULUS>,
     point: ProjectiveXZEllipticCurvePoint<PrimeField<MODULUS>, C>,
-    expected: (u64, u64),
+    expected: (u128, u128),
 ) {
     assert!(point.x() / point.z() == field.value(expected.0) / field.value(expected.1));
 }
 
-pub fn assert_eq_jacobian_point<const MODULUS: u64, C: EllipticCurve<PrimeField<MODULUS>>>(
+pub fn assert_eq_jacobian_point<const MODULUS: u128, C: EllipticCurve<PrimeField<MODULUS>>>(
     field: &PrimeField<MODULUS>,
     point: JacobianEllipticCurvePoint<PrimeField<MODULUS>, C>,
-    expected: (u64, u64, u64),
+    expected: (u128, u128, u128),
 ) {
     assert!(
         point.x() / (point.z() * point.z())

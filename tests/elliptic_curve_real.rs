@@ -56,7 +56,7 @@ fn test_real_field_ec_short_weierstrass_add() {
 fn real_field_ec_short_weierstrass_mul(
     a: f64,
     b: f64,
-    factor: u64,
+    factor: u128,
     p: Option<(f64, f64)>,
     expected: Option<(f64, f64)>,
 ) {

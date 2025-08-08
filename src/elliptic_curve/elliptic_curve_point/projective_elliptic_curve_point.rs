@@ -185,7 +185,7 @@ impl<F: Field> EllipticCurvePointOps<F, ShortWeierstrassEllipticCurve<F>>
         todo!()
     }
 
-    fn mul(&self, factor: u64, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
+    fn mul(&self, factor: u128, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
         todo!()
     }
 
@@ -201,7 +201,7 @@ impl<F: Field> EllipticCurvePointOps<F, WeierstrassEllipticCurve<F>>
         todo!()
     }
 
-    fn mul(&self, factor: u64, curve: &WeierstrassEllipticCurve<F>) -> Self {
+    fn mul(&self, factor: u128, curve: &WeierstrassEllipticCurve<F>) -> Self {
         todo!()
     }
 

@@ -1,8 +1,9 @@
+use elliptic_curve_rs::bigint::u256::{NonZeroU256WithInfinity, U256};
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::projectivexz_elliptic_curve_point::ProjectiveXZEllipticCurvePoint;
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::EllipticCurvePointOps;
 use elliptic_curve_rs::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
-use elliptic_curve_rs::elliptic_curve::{EllipticCurve, NonZeroU128WithInfinity};
+use elliptic_curve_rs::elliptic_curve::EllipticCurve;
 use elliptic_curve_rs::field::prime_field::PrimeField;
 use elliptic_curve_rs::field::{Field, SqrtResult};
 mod helper;
@@ -10,12 +11,12 @@ use helper::elliptic_curve_point_prime::{
     assert_eq_affine_point, assert_eq_projectivexz_point, create_affine_point,
 };
 
-fn prime_field_ec_short_weierstrass_add<const MODULUS: u64>(
-    a: u64,
-    b: u64,
-    p: Option<(u64, u64)>,
-    q: Option<(u64, u64)>,
-    expected: Option<(u64, u64)>,
+fn prime_field_ec_short_weierstrass_add<const MODULUS: u128>(
+    a: u128,
+    b: u128,
+    p: Option<(u128, u128)>,
+    q: Option<(u128, u128)>,
+    expected: Option<(u128, u128)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = field.value(a);
@@ -82,12 +83,12 @@ fn test_prime_field_ec_short_weierstrass_add_bignum() {
     );
 }
 
-fn prime_field_ec_short_weierstrass_mul<const MODULUS: u64>(
-    a: u64,
-    b: u64,
-    factor: u64,
-    p: Option<(u64, u64)>,
-    expected: Option<(u64, u64)>,
+fn prime_field_ec_short_weierstrass_mul<const MODULUS: u128>(
+    a: u128,
+    b: u128,
+    factor: u128,
+    p: Option<(u128, u128)>,
+    expected: Option<(u128, u128)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = field.value(a);
@@ -144,11 +145,11 @@ fn test_prime_field_ec_short_weierstrass_mul_bignum() {
     );
 }
 
-fn prime_field_ec_short_weierstrass_get_y<const MODULUS: u64>(
-    a: u64,
-    b: u64,
-    x: u64,
-    expected_y: Option<(u64, u64)>,
+fn prime_field_ec_short_weierstrass_get_y<const MODULUS: u128>(
+    a: u128,
+    b: u128,
+    x: u128,
+    expected_y: Option<(u128, u128)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = field.value(a);
@@ -176,10 +177,10 @@ fn test_prime_field_ec_short_weierstrass_get_y() {
     );
 }
 
-fn prime_field_ec_short_weierstrass_order<const MODULUS: u64>(
-    a: u64,
-    b: u64,
-    expected_order: u128,
+fn prime_field_ec_short_weierstrass_order<const MODULUS: u128>(
+    a: u128,
+    b: u128,
+    expected_order: U256,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = field.value(a);
@@ -189,28 +190,28 @@ fn prime_field_ec_short_weierstrass_order<const MODULUS: u64>(
     let order = ec.order();
 
     match order {
-        NonZeroU128WithInfinity::Infinity => {
+        NonZeroU256WithInfinity::Infinity => {
             panic!("Order of elliptic curve cannot be infinite on a finite field")
         }
-        NonZeroU128WithInfinity::Finite(order) => assert_eq!(order.get(), expected_order),
+        NonZeroU256WithInfinity::Finite(order) => assert_eq!(order.get(), expected_order),
     }
 }
 
 #[test]
 fn test_prime_field_ec_short_weierstrass_order() {
-    prime_field_ec_short_weierstrass_order::<43>(2, 3, 46);
-    prime_field_ec_short_weierstrass_order::<379>(9, 1, 348);
-    prime_field_ec_short_weierstrass_order::<1223>(2, 3, 1230);
-    prime_field_ec_short_weierstrass_order::<2399>(0, 7, 2400);
-    prime_field_ec_short_weierstrass_order::<32771>(2, 3, 32752);
-    prime_field_ec_short_weierstrass_order::<65539>(2, 3, 65168);
-    prime_field_ec_short_weierstrass_order::<1048583>(2, 3, 1048126);
-    prime_field_ec_short_weierstrass_order::<16777259>(1, 2, 16774632);
+    prime_field_ec_short_weierstrass_order::<43>(2, 3, 46u64.into());
+    prime_field_ec_short_weierstrass_order::<379>(9, 1, 348u64.into());
+    prime_field_ec_short_weierstrass_order::<1223>(2, 3, 1230u64.into());
+    prime_field_ec_short_weierstrass_order::<2399>(0, 7, 2400u64.into());
+    prime_field_ec_short_weierstrass_order::<32771>(2, 3, 32752u64.into());
+    prime_field_ec_short_weierstrass_order::<65539>(2, 3, 65168u64.into());
+    prime_field_ec_short_weierstrass_order::<1048583>(2, 3, 1048126u64.into());
+    prime_field_ec_short_weierstrass_order::<16777259>(1, 2, 16774632u64.into());
 }
 
-fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: u64>(
-    short_weierstrass_params: (u64, u64),
-    expected_montgomery_params: Vec<(u64, u64)>,
+fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: u128>(
+    short_weierstrass_params: (u128, u128),
+    expected_montgomery_params: Vec<(u128, u128)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = field.value(short_weierstrass_params.0);
@@ -261,11 +262,11 @@ fn test_prime_field_ec_montgomery_from_short_weierstrass() {
     );
 }
 
-fn prime_field_ec_montgomery_double<const MODULUS: u64>(
-    a: u64,
-    b: u64,
-    p: (u64, u64),
-    expected: (u64, u64),
+fn prime_field_ec_montgomery_double<const MODULUS: u128>(
+    a: u128,
+    b: u128,
+    p: (u128, u128),
+    expected: (u128, u128),
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = field.value(a);
@@ -307,9 +308,9 @@ fn test_prime_field_ec_montgomery_double() {
     prime_field_ec_montgomery_double::<65519>(49264, 27258, (43513, 1), (42014, 1));
 }
 
-fn prime_field_ec_short_weierstrass_and_montgomery_double_match<const MODULUS: u64>(
-    short_weierstrass_params: (u64, u64),
-    short_weierstrass_point: Option<(u64, u64)>,
+fn prime_field_ec_short_weierstrass_and_montgomery_double_match<const MODULUS: u128>(
+    short_weierstrass_params: (u128, u128),
+    short_weierstrass_point: Option<(u128, u128)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let sw_a = field.value(short_weierstrass_params.0);
@@ -335,10 +336,10 @@ fn test_prime_field_ec_short_weierstrass_and_montgomery_double_match() {
     prime_field_ec_short_weierstrass_and_montgomery_double_match::<65519>((2, 3), Some((3, 6)));
 }
 
-fn prime_field_ec_short_weierstrass_and_montgomery_mul_match<const MODULUS: u64>(
-    short_weierstrass_params: (u64, u64),
-    factor: u64,
-    short_weierstrass_point: Option<(u64, u64)>,
+fn prime_field_ec_short_weierstrass_and_montgomery_mul_match<const MODULUS: u128>(
+    short_weierstrass_params: (u128, u128),
+    factor: u128,
+    short_weierstrass_point: Option<(u128, u128)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let sw_a = field.value(short_weierstrass_params.0);

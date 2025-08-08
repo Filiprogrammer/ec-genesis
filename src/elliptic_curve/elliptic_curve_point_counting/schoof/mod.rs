@@ -11,7 +11,7 @@ use division_polynomial::nth_division_polynomial;
 mod symbolic_point;
 use symbolic_point::ProjectiveSymbolicEllipticCurvePoint;
 
-pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> i64 {
+pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> i128 {
     let field = curve.field();
     let p = F::characteristic();
 
@@ -45,7 +45,7 @@ pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> i6
     let psqrt = p.isqrt();
     let l_product_limit = 4 * psqrt + (2 * (p - psqrt * psqrt)) / psqrt;
 
-    let mut l = 2u64;
+    let mut l = 2u128;
     let mut l_product = l;
     let mut ls = vec![2];
     let mut trace_remainders = vec![t2];
@@ -125,9 +125,9 @@ pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> i6
 
     // Map the unsigned CRT-result into the interval [-2*sqrt(p), 2*sqrt(p)].
     if trace_unsigned > (l_product / 2) {
-        trace_unsigned as i64 - l_product as i64
+        trace_unsigned as i128 - l_product as i128
     } else {
-        trace_unsigned as i64
+        trace_unsigned as i128
     }
 }
 

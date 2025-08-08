@@ -1,13 +1,14 @@
 use super::elliptic_curve_point_counting::schoof;
 use super::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use super::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
-use super::{EllipticCurve, NonZeroU128WithInfinity};
+use super::EllipticCurve;
+use crate::bigint::i256::I256;
+use crate::bigint::u256::{NonZeroU256, NonZeroU256WithInfinity, U256};
 use crate::field::{Field, FieldValue, SqrtResult};
 use std::fmt::Display;
-use std::num::NonZeroU128;
 
 /// Minimum field characteristic at which the Schoof algorithm starts being used for point counting
-const SCHOOF_THRESHOLD: u64 = 1700000;
+const SCHOOF_THRESHOLD: u128 = 1700000;
 
 #[derive(Clone)]
 pub struct ShortWeierstrassEllipticCurve<F: Field> {
@@ -103,23 +104,22 @@ impl<F: Field> EllipticCurve<F> for ShortWeierstrassEllipticCurve<F> {
         -depressed_cubic_reduced_discriminant::<F>(&self.a, &self.b).mul_factor(16)
     }
 
-    fn order(&self) -> NonZeroU128WithInfinity {
+    fn order(&self) -> NonZeroU256WithInfinity {
         if F::characteristic() == 0 {
             // The field is infinite, thus there is an infinite number of points on the curve, meaning the order is infinite.
-            return NonZeroU128WithInfinity::Infinity;
+            return NonZeroU256WithInfinity::Infinity;
         }
 
         let order = if F::characteristic() < SCHOOF_THRESHOLD {
             // Use the naive approach on small order curves.
-            count_points_naive(self) as u128
+            count_points_naive(self).into()
         } else {
             // Use the Schoof algorithm on large order curves.
             let trace = schoof::frobenius_trace(self);
-            (F::characteristic() as i128 + 1 - trace as i128) as u128
+            U256::from(F::characteristic() + 1) - I256::from(trace)
         };
 
-        // This is safe because the order of an elliptic curve is always positive
-        NonZeroU128WithInfinity::Finite(unsafe { NonZeroU128::new_unchecked(order) })
+        NonZeroU256WithInfinity::Finite(NonZeroU256::new(order).expect("EC order must be positive"))
     }
 }
 
