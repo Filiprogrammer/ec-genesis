@@ -1,3 +1,12 @@
+#![feature(
+    bigint_helper_methods,
+    const_cmp,
+    const_from,
+    const_trait_impl,
+    const_ops
+)]
+
+pub mod bigint;
 pub mod elliptic_curve;
 pub mod field;
 mod modular_arithmetic;
