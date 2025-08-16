@@ -366,6 +366,7 @@ fn prime_field_ec_short_weierstrass_order<const MODULUS: U256>(
 }
 
 #[test]
+#[ignore = "long execution time"]
 fn test_prime_field_ec_short_weierstrass_order() {
     prime_field_ec_short_weierstrass_order::<{ 43.into() }>(2, 3, 46);
     prime_field_ec_short_weierstrass_order::<{ 379.into() }>(9, 1, 348);
@@ -375,6 +376,46 @@ fn test_prime_field_ec_short_weierstrass_order() {
     prime_field_ec_short_weierstrass_order::<{ 65539.into() }>(2, 3, 65168);
     prime_field_ec_short_weierstrass_order::<{ 1048583.into() }>(2, 3, 1048126);
     prime_field_ec_short_weierstrass_order::<{ 16777259.into() }>(1, 2, 16774632);
+    prime_field_ec_short_weierstrass_order::<{ 1180591620717411280603.into() }>(
+        2,
+        3,
+        1180591620702690831592,
+    );
+    prime_field_ec_short_weierstrass_order::<{ 1237927368122529767435869243.into() }>(
+        2,
+        3,
+        1237927368122466106098749394,
+    );
+
+    // secp112r1
+    prime_field_ec_short_weierstrass_order::<{ 0xDB7C2ABF62E35E668076BEAD208B.into() }>(
+        0xDB7C2ABF62E35E668076BEAD2088,
+        0x659EF8BA043916EEDE8911702B22,
+        0xdb7c2abf62e35e7628dfac6561c5,
+    );
+
+    // secp112r2
+    prime_field_ec_short_weierstrass_order::<{ 0xDB7C2ABF62E35E668076BEAD208B.into() }>(
+        0x6127c24c05f38a0aaaf65c0ef02c,
+        0x51def1815db5ed74fcc34c85d709,
+        0xDB7C2ABF62E35D65F2841483412C,
+    );
+
+    // secp128r2
+    prime_field_ec_short_weierstrass_order::<{ 0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFF.into() }>(
+        0xd6031998d1b3bbfebf59cc9bbff9aee1,
+        0x5eeefca380d02919dc2c6558bb6d8a5d,
+        0xFFFFFFFDFFFFFFFEF80091C8184ED68C,
+    );
+
+    // secp160r1
+    prime_field_ec_short_weierstrass_order::<
+        { (0xFFFFFFFFFFFFFFFFFFFFFFFF7FFFFFFF, 0xFFFFFFFF).into() },
+    >(
+        (0xFFFFFFFFFFFFFFFFFFFFFFFF7FFFFFFC, 0xFFFFFFFF),
+        (0x54BD7A8B65ACF89F81D4D4ADC565FA45, 0x1C97BEFC),
+        (0x000000000001f4c8f927aed3ca752257, 0x0100000000),
+    );
 
     // secp256k1
     prime_field_ec_short_weierstrass_order::<
