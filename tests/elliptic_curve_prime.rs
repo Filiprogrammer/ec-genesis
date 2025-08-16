@@ -228,6 +228,44 @@ fn test_prime_field_ec_short_weierstrass_order() {
     prime_field_ec_short_weierstrass_order::<16777259>(1, 2, 16774632u64.into());
 }
 
+fn prime_field_ec_short_weierstrass_discriminant<const MODULUS: u128>(
+    a: u128,
+    b: u128,
+    expected: u128,
+) {
+    let field = PrimeField::<MODULUS>::new().unwrap();
+    let a = field.value(a);
+    let b = field.value(b);
+    let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
+    let expected = field.value(expected);
+    assert!(ec.discriminant() == expected);
+}
+
+#[test]
+fn test_prime_field_ec_short_weierstrass_discriminant() {
+    // secp112r1
+    prime_field_ec_short_weierstrass_discriminant::<0xDB7C2ABF62E35E668076BEAD208B>(
+        0xDB7C2ABF62E35E668076BEAD2088,
+        0x659EF8BA043916EEDE8911702B22,
+        431641039663814096123514803737201,
+    );
+}
+
+fn prime_field_ec_montgomery_discriminant<const MODULUS: u128>(a: u128, b: u128, expected: u128) {
+    let field = PrimeField::<MODULUS>::new().unwrap();
+    let a = field.value(a);
+    let b = field.value(b);
+    let ec = MontgomeryEllipticCurve::new(field, a, b).unwrap();
+    let expected = field.value(expected);
+    assert!(ec.discriminant() == expected);
+}
+
+#[test]
+fn test_prime_field_ec_montgomery_discriminant() {
+    prime_field_ec_montgomery_discriminant::<419>(158, 1, 53);
+    prime_field_ec_montgomery_discriminant::<419>(413, 1, 93);
+}
+
 fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: u128>(
     short_weierstrass_params: (u128, u128),
     expected_montgomery_params: Vec<(u128, u128)>,
