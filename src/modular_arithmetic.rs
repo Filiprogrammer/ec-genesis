@@ -39,22 +39,22 @@ macro_rules! modmulinv {
         let mut b = $value;
         let mut quotient = a / b;
         let mut remainder = a - quotient * b;
-        let mut s2 = 1;
-        let mut s3 = modulus - quotient;
+        let mut t2 = 1;
+        let mut t3 = modulus - quotient;
 
         while remainder != 0 {
             a = b;
             b = remainder;
             quotient = a / b;
             remainder = a - quotient * b;
-            let s1 = s2;
-            s2 = s3;
-            s3 = $modsub_fn!(s1, $modmul_fn!(quotient, s2));
+            let t1 = t2;
+            t2 = t3;
+            t3 = $modsub_fn!(t1, $modmul_fn!(quotient, t2));
         }
 
         assert!(b == 1, "Modular inverse requires gcd = 1 (inputs must be coprime)");
 
-        s2
+        t2
     }};
 }
 

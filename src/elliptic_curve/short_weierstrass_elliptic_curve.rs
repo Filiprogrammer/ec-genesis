@@ -57,9 +57,7 @@ impl<F: Field> ShortWeierstrassEllipticCurve<F> {
             return Err(ShortWeierstrassEllipticCurveConstructError::SingularCurve);
         }
 
-        let instance = Self { field, a, b };
-
-        Ok(instance)
+        Ok(Self { field, a, b })
     }
 
     pub fn field(&self) -> F {

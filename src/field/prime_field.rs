@@ -210,30 +210,26 @@ impl<const P: u128> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
     }
 
     fn div(&self, rhs: &Self) -> Option<Self> {
-        if rhs.is_additive_identity() {
-            return None;
-        }
-
-        Some(self * rhs.multiplicative_inverse().expect("rhs must not be zero"))
+        rhs.multiplicative_inverse().map(|inverse| self * inverse)
     }
 
     fn sqrt(&self) -> SqrtResult<PrimeField<P>> {
-        if !P.div_ceil(2).is_multiple_of(2) {
-            todo!();
-        }
-
         match legendre::<P>(self.value) {
             1 => {
-                let positive_root = modular_exponentiate::<P>(self.value, (P + 1) / 4);
+                if P & 3 != 3 {
+                    todo!("Tonelli-Shanks algorithm not yet implemented");
+                } else {
+                    let positive_root = modular_exponentiate::<P>(self.value, (P + 1) / 4);
 
-                SqrtResult::Two(
-                    Self {
-                        value: positive_root,
-                    },
-                    Self {
-                        value: P - positive_root,
-                    },
-                )
+                    SqrtResult::Two(
+                        Self {
+                            value: positive_root,
+                        },
+                        Self {
+                            value: P - positive_root,
+                        },
+                    )
+                }
             }
             0 => SqrtResult::One(Self { value: 0 }),
             _ => SqrtResult::None,

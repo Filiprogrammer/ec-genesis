@@ -221,11 +221,8 @@ where
 {
     fn add(&self, other: &Self, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
         match (self, other) {
-            (Self::PointAtInfinity(_), Self::PointAtInfinity(_)) => {
-                Self::PointAtInfinity(PhantomData)
-            }
-            (Self::PointAtInfinity(_), Self::Finite(_, _)) => other.clone(),
-            (Self::Finite(_, _), Self::PointAtInfinity(_)) => self.clone(),
+            (Self::PointAtInfinity(_), _) => other.clone(),
+            (_, Self::PointAtInfinity(_)) => self.clone(),
             (Self::Finite(pc, _), Self::Finite(qc, _)) => {
                 let s = if pc == qc {
                     (pc.x().mul_factor(3) * pc.x() + curve.a()) / F::Value::add(pc.y(), pc.y())
