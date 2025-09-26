@@ -1,9 +1,10 @@
 #![feature(
     bigint_helper_methods,
     const_cmp,
-    const_from,
+    const_convert,
     const_trait_impl,
-    const_ops
+    const_ops,
+    derive_const
 )]
 
 pub mod bigint;

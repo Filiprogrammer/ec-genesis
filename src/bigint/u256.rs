@@ -2,7 +2,8 @@ use super::i256::I256;
 use std::cmp::Ordering;
 use std::ops::{Add, AddAssign, BitAnd, BitAndAssign, Mul, MulAssign, Not, Sub, SubAssign};
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug)]
+#[derive_const(Eq, PartialEq)]
 pub struct U256([u64; 4]);
 
 macro_rules! divrem_128_q128r128 {
