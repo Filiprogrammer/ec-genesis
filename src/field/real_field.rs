@@ -179,6 +179,10 @@ impl FieldValue<RealField> for RealFieldValue {
         }
     }
 
+    fn is_square(&self) -> bool {
+        self.value >= 0.0
+    }
+
     fn cbrt(&self) -> Self {
         Self {
             value: self.value.cbrt(),

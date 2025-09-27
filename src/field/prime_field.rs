@@ -236,6 +236,10 @@ impl<const P: u128> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
         }
     }
 
+    fn is_square(&self) -> bool {
+        legendre::<P>(self.value) >= 0
+    }
+
     fn cbrt(&self) -> Self {
         if self.value == 0 {
             todo!();

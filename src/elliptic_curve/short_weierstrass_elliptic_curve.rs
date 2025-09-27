@@ -92,10 +92,7 @@ impl<F: Field> TryFrom<MontgomeryEllipticCurve<F>> for ShortWeierstrassEllipticC
 impl<F: Field> EllipticCurve<F> for ShortWeierstrassEllipticCurve<F> {
     fn get_y(&self, x: &F::Value) -> SqrtResult<F> {
         // sqrt(x^3 + ax + b)
-        let xcube = F::Value::mul(x, x) * x;
-        let ax = F::Value::mul(&self.a, x);
-        let ysquare = xcube + ax + &self.b;
-        ysquare.sqrt()
+        evaluate_depressed_cubic::<F>(&self.a, &self.b, x).sqrt()
     }
 
     fn discriminant(&self) -> F::Value {
@@ -134,19 +131,22 @@ fn depressed_cubic_reduced_discriminant<F: Field>(a: &F::Value, b: &F::Value) ->
     acube.mul_factor(4) + bsquare.mul_factor(27)
 }
 
+/// x^3 + ax + b
+fn evaluate_depressed_cubic<F: Field>(a: &F::Value, b: &F::Value, x: &F::Value) -> F::Value {
+    F::Value::mul(x, x) * x + F::Value::mul(a, x) + b
+}
+
 // Naive point counting approach
 // The return value is only 64 bits wide, since this is unsuited for large order curves anyway.
 fn count_points_naive<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> u64 {
     let mut order = 1; // Start at 1, since this includes the point at infinity
     for x in 0..F::characteristic() {
-        match curve.get_y(&curve.field.value(x)) {
-            SqrtResult::Two(_, _) => {
-                order += 2;
-            }
-            SqrtResult::One(_) => {
-                order += 1;
-            }
-            SqrtResult::None => {}
+        let ysquare = evaluate_depressed_cubic::<F>(&curve.a, &curve.b, &curve.field.value(x));
+
+        if ysquare.is_additive_identity() {
+            order += 1;
+        } else if ysquare.is_square() {
+            order += 2;
         }
     }
 

@@ -49,6 +49,7 @@ pub trait FieldValue<F: Field>:
     fn multiplicative_inverse(&self) -> Option<Self>;
     fn div(&self, rhs: &Self) -> Option<Self>;
     fn sqrt(&self) -> SqrtResult<F>;
+    fn is_square(&self) -> bool;
     fn cbrt(&self) -> Self;
 }
 
