@@ -72,6 +72,10 @@ impl<F: Field> EllipticCurve<F> for WeierstrassEllipticCurve<F> {
         todo!();
     }
 
+    fn j_invariant(&self) -> F::Value {
+        todo!();
+    }
+
     fn order(&self) -> NonZeroU256WithInfinity {
         todo!();
     }

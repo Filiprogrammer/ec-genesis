@@ -178,6 +178,13 @@ impl<F: Field> EllipticCurve<F> for MontgomeryEllipticCurve<F> {
         (reduced_disc * &self.b * &self.b).mul_factor(16)
     }
 
+    fn j_invariant(&self) -> F::Value {
+        let asquare = F::Value::mul(&self.a, &self.a);
+        let asq_minus_3 = F::Value::sub(&asquare, &self.field.value(3));
+        let t = (F::Value::mul(&asq_minus_3, &asq_minus_3) * asq_minus_3).mul_factor(256);
+        (t / (asquare - self.field.value(4))).expect("Curve must not be singular")
+    }
+
     fn order(&self) -> NonZeroU256WithInfinity {
         todo!();
     }

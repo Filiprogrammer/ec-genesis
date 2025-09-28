@@ -104,6 +104,12 @@ impl<F: Field> EllipticCurve<F> for ShortWeierstrassEllipticCurve<F> {
         -depressed_cubic_reduced_discriminant::<F>(&self.a, &self.b).mul_factor(16)
     }
 
+    fn j_invariant(&self) -> F::Value {
+        let acube = F::Value::mul(&self.a, &self.a) * &self.a;
+        let reduced_disc = depressed_cubic_reduced_discriminant::<F>(&self.a, &self.b);
+        (acube.mul_factor(1728 * 4) / reduced_disc).expect("Curve must not be singular")
+    }
+
     fn order(&self) -> NonZeroU256WithInfinity {
         if F::characteristic() == 0 {
             // The field is infinite, thus there is an infinite number of points on the curve, meaning the order is infinite.
