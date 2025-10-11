@@ -1,3 +1,4 @@
+use crate::bigint::u256::U256;
 use std::cell::Cell;
 use std::collections::hash_map::RandomState;
 use std::hash::{BuildHasher, Hasher};
@@ -26,4 +27,8 @@ pub fn random_u64() -> u64 {
 
 pub fn random_u128() -> u128 {
     random_u64() as u128 | ((random_u64() as u128) << 64)
+}
+
+pub fn random_u256() -> U256 {
+    (random_u128(), random_u128()).into()
 }
