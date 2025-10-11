@@ -11,7 +11,7 @@ macro_rules! modadd {
             a - (modulus - b)
         } else {
             // The numbers are small enough that this does not overflow
-            (a + b) % modulus
+            a + b
         }
     }};
 }
