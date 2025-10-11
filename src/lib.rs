@@ -4,6 +4,7 @@
     const_convert,
     const_index,
     const_trait_impl,
+    const_try,
     const_ops,
     derive_const
 )]

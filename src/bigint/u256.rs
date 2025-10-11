@@ -231,6 +231,13 @@ impl const From<(u128, u128)> for U256 {
     }
 }
 
+impl const TryFrom<usize> for U256 {
+    type Error = std::num::TryFromIntError;
+    fn try_from(value: usize) -> Result<Self, Self::Error> {
+        Ok(Self::from((value.try_into()?, 0)))
+    }
+}
+
 impl const TryFrom<U256> for u64 {
     type Error = ();
     fn try_from(value: U256) -> Result<Self, Self::Error> {
