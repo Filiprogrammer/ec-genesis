@@ -226,17 +226,17 @@ impl const From<(u128, u128)> for U256 {
     }
 }
 
-impl const TryInto<u64> for U256 {
+impl const TryFrom<U256> for u64 {
     type Error = ();
-    fn try_into(self) -> Result<u64, ()> {
-        (&self).try_into()
+    fn try_from(value: U256) -> Result<Self, Self::Error> {
+        (&value).try_into()
     }
 }
 
-impl const TryInto<u128> for U256 {
+impl const TryFrom<U256> for u128 {
     type Error = ();
-    fn try_into(self) -> Result<u128, ()> {
-        (&self).try_into()
+    fn try_from(value: U256) -> Result<Self, Self::Error> {
+        (&value).try_into()
     }
 }
 
@@ -246,22 +246,22 @@ impl const From<U256> for (u128, u128) {
     }
 }
 
-impl const TryInto<u64> for &U256 {
+impl const TryFrom<&U256> for u64 {
     type Error = ();
-    fn try_into(self) -> Result<u64, ()> {
-        if self.0[1] == 0 && self.0[2] == 0 && self.0[3] == 0 {
-            Ok(self.0[0])
+    fn try_from(value: &U256) -> Result<Self, Self::Error> {
+        if value.0[1] == 0 && value.0[2] == 0 && value.0[3] == 0 {
+            Ok(value.0[0])
         } else {
             Err(())
         }
     }
 }
 
-impl const TryInto<u128> for &U256 {
+impl const TryFrom<&U256> for u128 {
     type Error = ();
-    fn try_into(self) -> Result<u128, ()> {
-        if self.0[2] == 0 && self.0[3] == 0 {
-            Ok(self.0[0] as u128 | ((self.0[1] as u128) << 64))
+    fn try_from(value: &U256) -> Result<Self, Self::Error> {
+        if value.0[2] == 0 && value.0[3] == 0 {
+            Ok(value.0[0] as u128 | ((value.0[1] as u128) << 64))
         } else {
             Err(())
         }
