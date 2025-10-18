@@ -83,6 +83,7 @@ macro_rules! additive_op {
 
 impl U256 {
     pub const MIN: Self = Self([0; 4]);
+    pub const ONE: Self = 1u64.into();
     pub const MAX: Self = Self([u64::MAX; 4]);
     pub const BITS: u32 = 256;
 
@@ -147,7 +148,7 @@ impl U256 {
     }
 
     pub const fn overflowing_neg(&self) -> (Self, bool) {
-        let (result, overflow) = (!self).overflowing_add(&1u64.into());
+        let (result, overflow) = (!self).overflowing_add(&Self::ONE);
         (result, !overflow)
     }
 
