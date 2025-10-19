@@ -231,7 +231,7 @@ impl<const P: u128> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
                     )
                 }
             }
-            0 => SqrtResult::One(Self { value: 0 }),
+            0 => SqrtResult::One(Self::additive_identity()),
             _ => SqrtResult::None,
         }
     }

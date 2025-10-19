@@ -86,7 +86,7 @@ pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> i1
         let x_pow_p_squared = x_pow_p.pow(p);
 
         // y^(p^2) / y = (y^(p - 1))^(p + 1)
-        let y_pow_p_squared_minus_1 = y_pow_p_minus_1.pow(1 + p); // x-only part of y^(p^2)
+        let y_pow_p_squared_minus_1 = y_pow_p_minus_1.pow(p + 1); // x-only part of y^(p^2)
 
         let pi_squared_point = ProjectiveSymbolicEllipticCurvePoint::new(
             x_pow_p_squared,
