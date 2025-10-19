@@ -199,7 +199,7 @@ fn test_prime_field_ec_short_weierstrass_get_y() {
 fn prime_field_ec_short_weierstrass_order<const MODULUS: u128>(
     a: u128,
     b: u128,
-    expected_order: U256,
+    expected_order: impl Into<U256>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = field.value(a);
@@ -212,20 +212,20 @@ fn prime_field_ec_short_weierstrass_order<const MODULUS: u128>(
         NonZeroU256WithInfinity::Infinity => {
             panic!("Order of elliptic curve cannot be infinite on a finite field")
         }
-        NonZeroU256WithInfinity::Finite(order) => assert_eq!(order.get(), expected_order),
+        NonZeroU256WithInfinity::Finite(order) => assert_eq!(order.get(), expected_order.into()),
     }
 }
 
 #[test]
 fn test_prime_field_ec_short_weierstrass_order() {
-    prime_field_ec_short_weierstrass_order::<43>(2, 3, 46u64.into());
-    prime_field_ec_short_weierstrass_order::<379>(9, 1, 348u64.into());
-    prime_field_ec_short_weierstrass_order::<1223>(2, 3, 1230u64.into());
-    prime_field_ec_short_weierstrass_order::<2399>(0, 7, 2400u64.into());
-    prime_field_ec_short_weierstrass_order::<32771>(2, 3, 32752u64.into());
-    prime_field_ec_short_weierstrass_order::<65539>(2, 3, 65168u64.into());
-    prime_field_ec_short_weierstrass_order::<1048583>(2, 3, 1048126u64.into());
-    prime_field_ec_short_weierstrass_order::<16777259>(1, 2, 16774632u64.into());
+    prime_field_ec_short_weierstrass_order::<43>(2, 3, 46u64);
+    prime_field_ec_short_weierstrass_order::<379>(9, 1, 348u64);
+    prime_field_ec_short_weierstrass_order::<1223>(2, 3, 1230u64);
+    prime_field_ec_short_weierstrass_order::<2399>(0, 7, 2400u64);
+    prime_field_ec_short_weierstrass_order::<32771>(2, 3, 32752u64);
+    prime_field_ec_short_weierstrass_order::<65539>(2, 3, 65168u64);
+    prime_field_ec_short_weierstrass_order::<1048583>(2, 3, 1048126u64);
+    prime_field_ec_short_weierstrass_order::<16777259>(1, 2, 16774632u64);
 }
 
 fn prime_field_ec_short_weierstrass_discriminant<const MODULUS: u128>(
