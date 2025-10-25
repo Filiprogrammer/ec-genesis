@@ -112,9 +112,9 @@ impl U256 {
 
     pub const fn checked_add_signed(&self, other: &I256) -> Option<Self> {
         if other.is_negative() {
-            self.checked_sub(&U256::new(other.0).wrapping_neg())
+            self.checked_sub(&Self(other.0).wrapping_neg())
         } else {
-            self.checked_add(&U256(other.0))
+            self.checked_add(&Self(other.0))
         }
     }
 
@@ -136,9 +136,9 @@ impl U256 {
 
     pub const fn checked_sub_signed(&self, other: &I256) -> Option<Self> {
         if other.is_negative() {
-            self.checked_add(&U256::new(other.0).wrapping_neg())
+            self.checked_add(&Self(other.0).wrapping_neg())
         } else {
-            self.checked_sub(&U256(other.0))
+            self.checked_sub(&Self(other.0))
         }
     }
 
