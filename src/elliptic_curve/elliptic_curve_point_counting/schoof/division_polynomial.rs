@@ -6,7 +6,7 @@ use crate::polynomial::univariate_polynomial::{UnivariatePolynomial, UnivariateP
 // When n is even, the 2y-factor is omitted.
 // TODO: Maybe move this to EllipticCurve and make it public but then it might have to return a BivariatePolynomial to make it work generally also for general Weierstrass curves.
 pub fn nth_division_polynomial<F: Field>(
-    n: u128,
+    n: u32,
     curve: &ShortWeierstrassEllipticCurve<F>,
 ) -> UnivariatePolynomial<F> {
     let field = curve.field();

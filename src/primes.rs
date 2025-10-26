@@ -18,7 +18,7 @@ pub const fn fermat_primality_test<const P: u128>() -> bool {
     true
 }
 
-pub fn next_prime(n: u128) -> u128 {
+pub fn next_prime(n: u32) -> u32 {
     if n == 1 {
         return 2;
     }

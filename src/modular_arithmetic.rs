@@ -219,21 +219,21 @@ pub const fn modular_exponentiate<const P: u128>(base: u128, exponent: u128) -> 
 /// Solve a system of congruences using the Chinese Remainder Theorem.
 /// This assumes that all moduli are coprime and that their product fits in 128 bits.
 pub struct ChineseRemainderTheorem {
-    congruences: Vec<(u128, u128)>,
+    congruences: Vec<(u32, u32)>,
     mod_product: u128,
 }
 
 impl ChineseRemainderTheorem {
-    pub fn new(remainder: u128, modulus: u128) -> Self {
+    pub fn new(remainder: u32, modulus: u32) -> Self {
         Self {
             congruences: vec![(remainder, modulus)],
-            mod_product: modulus,
+            mod_product: modulus.into(),
         }
     }
 
-    pub fn add_congruence(&mut self, remainder: u128, modulus: u128) {
+    pub fn add_congruence(&mut self, remainder: u32, modulus: u32) {
         self.congruences.push((remainder, modulus));
-        self.mod_product *= modulus;
+        self.mod_product *= modulus as u128;
     }
 
     pub fn mod_product(&self) -> &u128 {
@@ -245,10 +245,10 @@ impl ChineseRemainderTheorem {
         let divisor = U256DivisorU128::from(self.mod_product);
 
         for (remainder, modulus) in self.congruences {
-            let m_i = self.mod_product / modulus;
-            let inverse_m_i = modmulinv_dyn(m_i % modulus, modulus);
-            let m_i_times_inverse = modmul_dyn(m_i, inverse_m_i, &divisor);
-            let term = modmul_dyn(remainder, m_i_times_inverse, &divisor);
+            let m_i = self.mod_product / modulus as u128;
+            let inverse_m_i = modmulinv_dyn_32((m_i % modulus as u128) as u32, modulus);
+            let m_i_times_inverse = modmul_dyn(m_i, inverse_m_i.into(), &divisor);
+            let term = modmul_dyn(remainder.into(), m_i_times_inverse, &divisor);
             result = modadd_dyn(result, term, self.mod_product);
         }
 
@@ -260,26 +260,21 @@ fn modadd_dyn(a: u128, b: u128, modulus: u128) -> u128 {
     modadd!(u128, a, b, modulus)
 }
 
-fn modsub_dyn(a: u128, b: u128, modulus: u128) -> u128 {
-    modsub!(u128, a, b, modulus)
-}
-
 fn modmul_dyn(a: u128, b: u128, modulus: &U256DivisorU128) -> u128 {
     let full_product = U256::from(a.widening_mul(b));
     full_product.divrem_128_q128r128(modulus).1 // Barrett reduce
 }
 
-fn modmulinv_dyn(value: u128, modulus: u128) -> u128 {
+fn modmulinv_dyn_32(value: u32, modulus: u32) -> u32 {
     macro_rules! call_modsub_dyn {
-        ($a:expr, $b:expr) => {
-            modsub_dyn($a, $b, modulus)
-        };
+        ($a:expr, $b:expr) => {{
+            modsub!(u32, $a, $b, modulus)
+        }};
     }
-    let divisor = modulus.into();
     macro_rules! call_modmul_dyn {
-        ($a:expr, $b:expr) => {
-            modmul_dyn($a, $b, &divisor)
-        };
+        ($a:expr, $b:expr) => {{
+            (($a as u64 * $b as u64) % modulus as u64) as u32
+        }};
     }
-    modmulinv!(u128, value, modulus, call_modsub_dyn, call_modmul_dyn)
+    modmulinv!(u32, value, modulus, call_modsub_dyn, call_modmul_dyn)
 }

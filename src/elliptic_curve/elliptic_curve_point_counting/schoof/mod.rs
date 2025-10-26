@@ -55,7 +55,7 @@ pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> i1
         let div_poly = nth_division_polynomial(l, curve);
 
         // p_l = p mod l
-        let p_l = p % l;
+        let p_l = (p % l as u128) as u32;
 
         // All following polynomials will be in the quotient ring F[x]/(\psi_l)
         let ring = UnivariatePolynomialRing::new(field);

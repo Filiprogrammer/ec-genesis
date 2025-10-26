@@ -140,7 +140,7 @@ impl<F: Field> ProjectiveSymbolicEllipticCurvePoint<F> {
         }
     }
 
-    pub fn mul(&self, factor: u128, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
+    pub fn mul(&self, factor: u32, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
         if let Some(factor_msb) = factor.checked_ilog2() {
             let mut r = self.clone();
 
