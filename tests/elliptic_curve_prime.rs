@@ -347,18 +347,21 @@ fn test_prime_field_ec_montgomery_from_short_weierstrass() {
     prime_field_ec_montgomery_from_short_weierstrass::<59>((58, 1), vec![]);
 
     // TODO: Confirm whether this is actually correct. So far I have only confirmed with ChatGPT.
-    prime_field_ec_montgomery_from_short_weierstrass::<19>((2, 16), vec![(13, 17)]);
+    prime_field_ec_montgomery_from_short_weierstrass::<19>((2, 16), vec![(13, 17), (6, 2)]);
 
     // When multiple affine 2-torsion points exist, there can be multiple correct conversions,
     // but they are isomorphic and represent the same elliptic curve,
     // just written in different coordinates.
     // This conversion might need multiple attempts internally,
     // since not all roots satisfy the 3x^2 + a being a quadratic residue condition.
-    prime_field_ec_montgomery_from_short_weierstrass::<11>((1, 9), vec![(4, 5), (3, 3)]);
+    prime_field_ec_montgomery_from_short_weierstrass::<11>(
+        (1, 9),
+        vec![(4, 5), (7, 6), (3, 3), (8, 8)],
+    );
 
     prime_field_ec_montgomery_from_short_weierstrass::<65519>(
         (2, 3),
-        vec![(49264, 27258), (64745, 46233)],
+        vec![(49264, 27258), (16255, 38261), (64745, 46233), (774, 19286)],
     );
 }
 
