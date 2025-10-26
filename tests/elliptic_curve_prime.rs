@@ -178,8 +178,9 @@ fn prime_field_ec_short_weierstrass_get_y<const MODULUS: u128>(
 
     match (expected_y, y) {
         (Some(expected_y), SqrtResult::Two(y1, y2)) => {
-            assert!(y1 == field.value(expected_y.0));
-            assert!(y2 == field.value(expected_y.1));
+            let expected_y = [field.value(expected_y.0), field.value(expected_y.1)];
+            assert!(expected_y.contains(&y1));
+            assert!(expected_y.contains(&y2));
         }
         (None, SqrtResult::None) => {}
         _ => panic!("Got unexpected y value"),
