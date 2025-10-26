@@ -246,15 +246,10 @@ impl<const P: u128> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
         }
 
         // https://www.sciencedirect.com/science/article/pii/S1877050921001022
-        let result = if P.is_multiple_of(3) {
-            let exponent = P / 3;
-            modular_exponentiate::<P>(self.value, exponent)
-        } else if P % 3 == 2 {
-            let exponent = 2 * (P / 3) + 1;
-            modular_exponentiate::<P>(self.value, exponent)
-        } else {
-            // if P % 3 == 1
-            todo!()
+        let result = match P % 3 {
+            0 => modular_exponentiate::<P>(self.value, P / 3),
+            2 => modular_exponentiate::<P>(self.value, 2 * (P / 3) + 1),
+            /*1*/ _ => todo!(),
         };
 
         Self { value: result }
