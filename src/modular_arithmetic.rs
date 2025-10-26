@@ -217,21 +217,43 @@ pub const fn modular_exponentiate<const P: u128>(base: u128, exponent: u128) -> 
 }
 
 /// Solve a system of congruences using the Chinese Remainder Theorem.
-/// This function assumes that all moduli are coprime and that their product fits in 128 bits.
-pub fn chinese_remainder_theorem(remainders: &[u128], moduli: &[u128]) -> u128 {
-    let mut result = 0;
-    let mod_product = moduli.iter().product();
-    let divisor = U256DivisorU128::from(mod_product);
+/// This assumes that all moduli are coprime and that their product fits in 128 bits.
+pub struct ChineseRemainderTheorem {
+    congruences: Vec<(u128, u128)>,
+    mod_product: u128,
+}
 
-    for (remainder, modulus) in remainders.iter().zip(moduli.iter()) {
-        let m_i = mod_product / modulus;
-        let inverse_m_i = modmulinv_dyn(m_i % modulus, *modulus);
-        let m_i_times_inverse = modmul_dyn(m_i, inverse_m_i, &divisor);
-        let term = modmul_dyn(*remainder, m_i_times_inverse, &divisor);
-        result = modadd_dyn(result, term, mod_product);
+impl ChineseRemainderTheorem {
+    pub fn new(remainder: u128, modulus: u128) -> Self {
+        Self {
+            congruences: vec![(remainder, modulus)],
+            mod_product: modulus,
+        }
     }
 
-    result
+    pub fn add_congruence(&mut self, remainder: u128, modulus: u128) {
+        self.congruences.push((remainder, modulus));
+        self.mod_product *= modulus;
+    }
+
+    pub fn mod_product(&self) -> &u128 {
+        &self.mod_product
+    }
+
+    pub fn solve(self) -> u128 {
+        let mut result = 0;
+        let divisor = U256DivisorU128::from(self.mod_product);
+
+        for (remainder, modulus) in self.congruences {
+            let m_i = self.mod_product / modulus;
+            let inverse_m_i = modmulinv_dyn(m_i % modulus, modulus);
+            let m_i_times_inverse = modmul_dyn(m_i, inverse_m_i, &divisor);
+            let term = modmul_dyn(remainder, m_i_times_inverse, &divisor);
+            result = modadd_dyn(result, term, self.mod_product);
+        }
+
+        result
+    }
 }
 
 fn modadd_dyn(a: u128, b: u128, modulus: u128) -> u128 {

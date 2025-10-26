@@ -1,6 +1,6 @@
 use crate::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use crate::field::{Field, FieldValue};
-use crate::modular_arithmetic::chinese_remainder_theorem;
+use crate::modular_arithmetic::ChineseRemainderTheorem;
 use crate::polynomial::univariate_polynomial::UnivariatePolynomialRing;
 use crate::polynomial::univariate_polynomial_quotient_ring::UnivariatePolynomialQuotientRing;
 use crate::primes::next_prime;
@@ -45,15 +45,11 @@ pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> i1
     let psqrt = p.isqrt();
     let l_product_limit = 4 * psqrt + (2 * (p - psqrt * psqrt)) / psqrt;
 
-    let mut l = 2u128;
-    let mut l_product = l;
-    let mut ls = vec![2];
-    let mut trace_remainders = vec![t2];
+    let mut l = 2;
+    let mut congruences = ChineseRemainderTheorem::new(t2, l);
 
-    while l_product <= l_product_limit {
+    while congruences.mod_product() <= &l_product_limit {
         l = next_prime(l); // TODO: This might break with p = 5. l must not equal p (But for some reason it works regardless)
-        l_product *= l;
-        ls.push(l);
 
         // Compute the l-division polynomial \psi_l over F_p
         let div_poly = nth_division_polynomial(l, curve);
@@ -118,10 +114,11 @@ pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> i1
             rhs = rhs.add(&pi_point, curve);
         }
 
-        trace_remainders.push(trace_remainder_candidate);
+        congruences.add_congruence(trace_remainder_candidate, l);
     }
 
-    let trace_unsigned = chinese_remainder_theorem(&trace_remainders, &ls);
+    let l_product = *congruences.mod_product();
+    let trace_unsigned = congruences.solve();
 
     // Map the unsigned CRT-result into the interval [-2*sqrt(p), 2*sqrt(p)].
     if trace_unsigned > (l_product / 2) {
