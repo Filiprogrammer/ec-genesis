@@ -94,6 +94,10 @@ impl U256 {
         self.0 == [0; 4]
     }
 
+    pub const fn cast_signed(self) -> I256 {
+        I256::new(self.0)
+    }
+
     pub const fn overflowing_add(&self, other: &Self) -> (Self, bool) {
         let mut result = Self::MIN;
         additive_op!(U256, carrying_add, self, other, result)
