@@ -1,6 +1,7 @@
 use super::u256::U256;
 
-#[derive(Clone, Eq, PartialEq)]
+#[derive(Clone)]
+#[derive_const(Eq, PartialEq)]
 pub struct I256(pub(super) [u64; 4]);
 
 impl I256 {
