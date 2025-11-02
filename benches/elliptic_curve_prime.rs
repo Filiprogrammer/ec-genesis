@@ -43,6 +43,23 @@ fn bench_prime_field_ec_short_weierstrass_mul_64bit(bench: &mut Bencher) {
 }
 
 #[bench]
+fn bench_prime_field_ec_short_weierstrass_mul_secp112r1(bench: &mut Bencher) {
+    let field = PrimeField::<0xDB7C2ABF62E35E668076BEAD208B>::new().unwrap();
+    let a = field.value(0xDB7C2ABF62E35E668076BEAD2088);
+    let b = field.value(0x659EF8BA043916EEDE8911702B22);
+    let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
+    let p = AffineEllipticCurvePoint::Finite(
+        CoordinatesXY::new(
+            field.value(0x09487239995A5EE76B55F9C2F098),
+            field.value(0xA89CE5AF8724C0A23E0E0FF77500),
+        ),
+        PhantomData,
+    );
+
+    bench.iter(|| p.mul(black_box(0x47C627276B8CFF85245F0F306456), &ec));
+}
+
+#[bench]
 fn bench_prime_field_ec_short_weierstrass_from_montgomery_mul_32bit(bench: &mut Bencher) {
     let field = PrimeField::<4294967291>::new().unwrap();
     let a = field.value(2);
@@ -90,4 +107,35 @@ fn bench_prime_field_ec_montgomery_mul_64bit(bench: &mut Bencher) {
     let p = ProjectiveXZEllipticCurvePoint::new(field.value(9334878665331157626), field.value(1));
 
     bench.iter(|| p.mul(black_box(11179818173389321856), &ec));
+}
+
+#[bench]
+fn bench_prime_field_ec_short_weierstrass_mul_secp128r2(bench: &mut Bencher) {
+    let field = PrimeField::<0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFF>::new().unwrap();
+    let a = field.value(0xD6031998D1B3BBFEBF59CC9BBFF9AEE1);
+    let b = field.value(0x5EEEFCA380D02919DC2C6558BB6D8A5D);
+    let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
+    let p = AffineEllipticCurvePoint::Finite(
+        CoordinatesXY::new(
+            field.value(0x7B6AA5D85E572983E6FB32A7CDEBC140),
+            field.value(0x27B6916A894D3AEE7106FE805FC34B44),
+        ),
+        PhantomData,
+    );
+
+    bench.iter(|| p.mul(black_box(0x128F826422EFD3BFB26F2E6EEA85BFEC), &ec));
+}
+
+#[bench]
+fn bench_prime_field_ec_montgomery_mul_secp128r2(bench: &mut Bencher) {
+    let field = PrimeField::<0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFF>::new().unwrap();
+    let a = field.value(0xBE5BB569B67DB95875BB326ABC96194D);
+    let b = field.value(1);
+    let ec = MontgomeryEllipticCurve::new(field, a, b).unwrap();
+    let p = ProjectiveXZEllipticCurvePoint::new(
+        field.value(0x914C1409CC2D4111151221D98F0F0E26),
+        field.value(1),
+    );
+
+    bench.iter(|| p.mul(black_box(0x128F826422EFD3BFB26F2E6EEA85BFEC), &ec));
 }
