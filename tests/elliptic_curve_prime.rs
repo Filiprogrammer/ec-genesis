@@ -77,6 +77,15 @@ fn test_prime_field_ec_short_weierstrass_add() {
         Some((11986886467404514233, 17328624311251125994)),
         Some((10606477980131936931, 15648422892505159718)),
     );
+
+    // secp112r1
+    prime_field_ec_short_weierstrass_add::<0xDB7C2ABF62E35E668076BEAD208B>(
+        0xDB7C2ABF62E35E668076BEAD2088,
+        0x659EF8BA043916EEDE8911702B22,
+        Some((0x09487239995A5EE76B55F9C2F098, 0xA89CE5AF8724C0A23E0E0FF77500)),
+        Some((1, 0x39B2913C706FDD91CB5B47041051)),
+        Some((0xBE86C7AB0B9F2BF429B97242EE6B, 0x3CD32723668801DF9BDDFE5133F7)),
+    );
 }
 
 fn prime_field_ec_short_weierstrass_mul<const MODULUS: u128>(
@@ -185,6 +194,12 @@ fn test_prime_field_ec_short_weierstrass_get_y() {
         10606477980131936931,
         Some((4713498379549080831, 13733245694160470596)),
     );
+    prime_field_ec_short_weierstrass_get_y::<0xDB7C2ABF62E35E668076BEAD208B>(
+        0xDB7C2ABF62E35E668076BEAD2088,
+        0x659EF8BA043916EEDE8911702B22,
+        0x09487239995A5EE76B55F9C2F098,
+        Some((0xA89CE5AF8724C0A23E0E0FF77500, 0x32DF450FDBBE9DC44268AEB5AB8B)),
+    );
 }
 
 fn prime_field_ec_short_weierstrass_order<const MODULUS: u128>(
@@ -255,6 +270,13 @@ fn prime_field_ec_montgomery_discriminant<const MODULUS: u128>(a: u128, b: u128,
 fn test_prime_field_ec_montgomery_discriminant() {
     prime_field_ec_montgomery_discriminant::<419>(158, 1, 53);
     prime_field_ec_montgomery_discriminant::<419>(413, 1, 93);
+
+    // secp128r2
+    prime_field_ec_montgomery_discriminant::<0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFF>(
+        0xBE5BB569B67DB95875BB326ABC96194D,
+        1,
+        0xDF6B3306AE4CC03C1F29A2CC012F3597,
+    );
 }
 
 fn prime_field_ec_short_weierstrass_j_invariant<const MODULUS: u128>(
@@ -293,6 +315,13 @@ fn prime_field_ec_montgomery_j_invariant<const MODULUS: u128>(a: u128, b: u128, 
 fn test_prime_field_ec_montgomery_j_invariant() {
     prime_field_ec_montgomery_j_invariant::<419>(158, 1, 356);
     prime_field_ec_montgomery_j_invariant::<419>(413, 1, 62);
+
+    // secp128r2
+    prime_field_ec_montgomery_j_invariant::<0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFF>(
+        0xBE5BB569B67DB95875BB326ABC96194D,
+        1,
+        0x92A06B59BE064918B6FDD808C5363C53,
+    );
 }
 
 fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: u128>(
