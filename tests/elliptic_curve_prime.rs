@@ -35,10 +35,6 @@ fn test_prime_field_ec_short_weierstrass_add() {
     prime_field_ec_short_weierstrass_add::<11>(0, 1, Some((2, 3)), Some((2, 8)), None);
     prime_field_ec_short_weierstrass_add::<11>(0, 1, Some((2, 3)), Some((5, 7)), Some((7, 5)));
     prime_field_ec_short_weierstrass_add::<11>(0, 7, Some((3, 1)), Some((7, 3)), Some((4, 4)));
-}
-
-#[test]
-fn test_prime_field_ec_short_weierstrass_add_bignum() {
     prime_field_ec_short_weierstrass_add::<11927>(
         2,
         3,
@@ -106,14 +102,8 @@ fn test_prime_field_ec_short_weierstrass_mul() {
     prime_field_ec_short_weierstrass_mul::<11>(0, 7, 99, Some((3, 1)), None);
     prime_field_ec_short_weierstrass_mul::<11>(0, 7, 99, Some((7, 8)), Some((2, 2)));
     prime_field_ec_short_weierstrass_mul::<19>(3, 1, 104, Some((15, 18)), Some((11, 4)));
-
-    // moduli of 21 or higher would cause an overflow in the Fermat primality test without modular exponentiation
     prime_field_ec_short_weierstrass_mul::<31>(2, 3, 7777777, Some((12, 22)), Some((12, 22)));
     prime_field_ec_short_weierstrass_mul::<83>(2, 3, 1787461, Some((4, 18)), Some((71, 49)));
-}
-
-#[test]
-fn test_prime_field_ec_short_weierstrass_mul_bignum() {
     prime_field_ec_short_weierstrass_mul::<11927>(2, 3, 7675, Some((23, 17)), Some((99, 3578)));
     prime_field_ec_short_weierstrass_mul::<65539>(
         2,
