@@ -152,27 +152,29 @@ impl U256 {
     }
 
     pub const fn widening_mul(&self, other: &Self) -> (Self, Self) {
-        let mut result = [0u64; 8];
+        let mut result = [0u128; 4];
         let mut i = 0;
-        while i < 4 {
+        while i < 2 {
             let mut carry = 0;
             let mut j = 0;
-            while j < 4 {
-                let (lo, hi) = self.0[i].widening_mul(other.0[j]);
+            while j < 2 {
+                let a = self.0[i * 2] as u128 | ((self.0[i * 2 + 1] as u128) << 64);
+                let b = other.0[j * 2] as u128 | ((other.0[j * 2 + 1] as u128) << 64);
+                let (lo, hi) = a.widening_mul(b);
                 let (t1, overflow1) = result[i + j].overflowing_add(lo);
                 let (t2, overflow2) = t1.overflowing_add(carry);
                 result[i + j] = t2;
-                carry = hi + overflow1 as u64 + overflow2 as u64;
+                carry = hi + overflow1 as u128 + overflow2 as u128;
 
                 j += 1;
             }
 
-            result[4 + i] += carry;
+            result[2 + i] += carry;
             i += 1;
         }
 
-        let [a, b, c, d, e, f, g, h] = result;
-        (Self([a, b, c, d]), Self([e, f, g, h]))
+        let [a, b, c, d] = result;
+        ((a, b).into(), (c, d).into())
     }
 
     pub const fn wrapping_mul(&self, other: &Self) -> Self {
