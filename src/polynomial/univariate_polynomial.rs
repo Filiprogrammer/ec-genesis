@@ -158,15 +158,13 @@ impl<F: Field> UnivariatePolynomial<F> {
             // quotient += t
             quotient[t_degree] = FieldValue::add(&quotient[t_degree], &t_coeff);
 
-            let mut t_coeffs = Vec::with_capacity(t_degree + 1);
-            t_coeffs.resize(t_degree, F::Value::additive_identity());
-            t_coeffs.push(t_coeff);
-            let t = Self {
-                coefficients: t_coeffs,
-            };
-
-            // remainder = remainder - t * divisor
-            remainder = remainder - t * divisor;
+            // remainder -= t * divisor
+            for (rem_coeff, div_coeff) in
+                remainder.coefficients[t_degree..].iter_mut().zip(divisor_coeffs)
+            {
+                *rem_coeff -= FieldValue::mul(&t_coeff, div_coeff);
+            }
+            prune_highest_zero_coefficients::<F>(&mut remainder.coefficients);
         }
 
         Some((
