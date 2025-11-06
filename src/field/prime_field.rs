@@ -8,7 +8,7 @@ use crate::polynomial::univariate_polynomial::UnivariatePolynomialRing;
 use crate::primes::fermat_primality_test;
 use crate::random;
 use std::fmt::Display;
-use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub};
+use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub, SubAssign};
 
 #[derive(Clone, Copy)]
 pub struct PrimeField<const P: u128>(());
@@ -270,6 +270,18 @@ impl<const P: u128> AddAssign for PrimeFieldValue<P> {
 impl<const P: u128> AddAssign<&Self> for PrimeFieldValue<P> {
     fn add_assign(&mut self, other: &Self) {
         self.value = modular_add::<P>(self.value, other.value);
+    }
+}
+
+impl<const P: u128> SubAssign for PrimeFieldValue<P> {
+    fn sub_assign(&mut self, other: Self) {
+        self.value = modular_subtract::<P>(self.value, other.value);
+    }
+}
+
+impl<const P: u128> SubAssign<&Self> for PrimeFieldValue<P> {
+    fn sub_assign(&mut self, other: &Self) {
+        self.value = modular_subtract::<P>(self.value, other.value);
     }
 }
 

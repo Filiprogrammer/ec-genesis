@@ -1,7 +1,7 @@
 use super::{DepressedCubicRoots, Field, FieldValue, SqrtResult};
 use crate::impl_operator;
 use crate::random;
-use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub};
+use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub, SubAssign};
 
 #[derive(Clone, Copy)]
 pub struct RealField(());
@@ -204,6 +204,18 @@ impl AddAssign for RealFieldValue {
 impl AddAssign<&Self> for RealFieldValue {
     fn add_assign(&mut self, other: &Self) {
         self.value += other.value;
+    }
+}
+
+impl SubAssign for RealFieldValue {
+    fn sub_assign(&mut self, other: Self) {
+        self.value -= other.value;
+    }
+}
+
+impl SubAssign<&Self> for RealFieldValue {
+    fn sub_assign(&mut self, other: &Self) {
+        self.value -= other.value;
     }
 }
 
