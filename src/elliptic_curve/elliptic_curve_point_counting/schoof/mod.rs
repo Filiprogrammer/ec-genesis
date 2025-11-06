@@ -62,9 +62,9 @@ pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> i1
         let quotient_ring = UnivariatePolynomialQuotientRing::new(ring, div_poly)
             .expect("This division polynomial is guaranteed to be non-zero");
 
-        // Frobenius image \pi(P) = (x^p, y^p)
         let x = quotient_ring.residue(x.coefficients().clone());
         let x_pow_p = x.pow(p);
+        let x_pow_p_squared = x_pow_p.pow(p);
 
         // Calculate y^p / y
         // y^p / y = y^(p - 1) = (y^2)^((p - 1) / 2) = (x^3 + ax + b)^((p - 1) / 2)
@@ -72,18 +72,17 @@ pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> i1
         let y_squared = quotient_ring.residue(y_squared.coefficients().clone());
         let y_pow_p_minus_1 = y_squared.pow(p / 2); // x-only part of y^p
 
+        // y^(p^2) / y = (y^(p - 1))^(p + 1)
+        let y_pow_p_squared_minus_1 = y_pow_p_minus_1.pow(p + 1); // x-only part of y^(p^2)
+
+        // Frobenius image \pi(P) = (x^p, y^p)
         let pi_point = ProjectiveSymbolicEllipticCurvePoint::new(
-            x_pow_p.clone(),
-            y_pow_p_minus_1.clone(),
+            x_pow_p,
+            y_pow_p_minus_1,
             quotient_ring.multiplicative_identity(),
         );
 
         // \pi^2(P) = (x^(p^2), y^(p^2))
-        let x_pow_p_squared = x_pow_p.pow(p);
-
-        // y^(p^2) / y = (y^(p - 1))^(p + 1)
-        let y_pow_p_squared_minus_1 = y_pow_p_minus_1.pow(p + 1); // x-only part of y^(p^2)
-
         let pi_squared_point = ProjectiveSymbolicEllipticCurvePoint::new(
             x_pow_p_squared,
             y_pow_p_squared_minus_1,
