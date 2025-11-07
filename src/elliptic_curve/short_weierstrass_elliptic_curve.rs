@@ -8,7 +8,7 @@ use crate::field::{Field, FieldValue, SqrtResult};
 use std::fmt::Display;
 
 /// Minimum field characteristic at which the Schoof algorithm starts being used for point counting
-const SCHOOF_THRESHOLD: u128 = 1700000;
+const SCHOOF_THRESHOLD: u128 = 170000;
 
 #[derive(Clone)]
 pub struct ShortWeierstrassEllipticCurve<F: Field> {
