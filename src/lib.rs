@@ -2,6 +2,7 @@
     bigint_helper_methods,
     const_cmp,
     const_convert,
+    const_index,
     const_trait_impl,
     const_ops,
     derive_const

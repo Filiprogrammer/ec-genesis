@@ -253,7 +253,7 @@ impl const From<U256> for (u128, u128) {
 impl const TryFrom<&U256> for u64 {
     type Error = ();
     fn try_from(value: &U256) -> Result<Self, Self::Error> {
-        if value.0[1] == 0 && value.0[2] == 0 && value.0[3] == 0 {
+        if value.0[1..] == [0; 3] {
             Ok(value.0[0])
         } else {
             Err(())
@@ -264,7 +264,7 @@ impl const TryFrom<&U256> for u64 {
 impl const TryFrom<&U256> for u128 {
     type Error = ();
     fn try_from(value: &U256) -> Result<Self, Self::Error> {
-        if value.0[2] == 0 && value.0[3] == 0 {
+        if value.0[2..] == [0; 2] {
             Ok(value.0[0] as u128 | ((value.0[1] as u128) << 64))
         } else {
             Err(())
@@ -283,7 +283,7 @@ impl const From<&U256> for (u128, u128) {
 
 impl const PartialEq<u64> for U256 {
     fn eq(&self, other: &u64) -> bool {
-        (self.0[3] == 0) && (self.0[2] == 0) && (self.0[1] == 0) && (&self.0[0] == other)
+        self.0[1..] == [0; 3] && (&self.0[0] == other)
     }
 }
 
@@ -304,9 +304,7 @@ impl const PartialOrd<u64> for U256 {
 
 impl const PartialEq<u128> for U256 {
     fn eq(&self, other: &u128) -> bool {
-        (self.0[3] == 0)
-            && (self.0[2] == 0)
-            && (&(self.0[0] as u128 | ((self.0[1] as u128) << 64)) == other)
+        self.0[2..] == [0; 2] && &(self.0[0] as u128 | ((self.0[1] as u128) << 64)) == other
     }
 }
 
