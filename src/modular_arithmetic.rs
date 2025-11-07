@@ -247,8 +247,8 @@ impl ChineseRemainderTheorem {
         for (remainder, modulus) in self.congruences {
             let m_i = self.mod_product / modulus as u128;
             let inverse_m_i = modmulinv_dyn_32((m_i % modulus as u128) as u32, modulus);
-            let m_i_times_inverse = modmul_dyn(m_i, inverse_m_i.into(), &divisor);
-            let term = modmul_dyn(remainder.into(), m_i_times_inverse, &divisor);
+            let m_i_times_inverse = modmul_dyn_128x32(m_i, inverse_m_i, &divisor);
+            let term = modmul_dyn_128x32(m_i_times_inverse, remainder, &divisor);
             result = modadd_dyn(result, term, self.mod_product);
         }
 
@@ -260,8 +260,8 @@ fn modadd_dyn(a: u128, b: u128, modulus: u128) -> u128 {
     modadd!(u128, a, b, modulus)
 }
 
-fn modmul_dyn(a: u128, b: u128, modulus: &U256DivisorU128) -> u128 {
-    let full_product = U256::from(a.widening_mul(b));
+fn modmul_dyn_128x32(a: u128, b: u32, modulus: &U256DivisorU128) -> u128 {
+    let full_product = U256::from(a.widening_mul(b.into()));
     full_product.divrem_128_q128r128(modulus).1 // Barrett reduce
 }
 
