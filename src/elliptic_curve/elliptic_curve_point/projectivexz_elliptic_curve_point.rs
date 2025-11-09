@@ -355,7 +355,7 @@ impl<F: Field> EllipticCurvePointOps<F, MontgomeryEllipticCurve<F>>
 
         if let Some(factor_msb) = factor.checked_ilog2() {
             for i in (0..factor_msb).rev() {
-                if (factor & (1 << i)) == 0 {
+                if !factor.bit(i) {
                     r1 = montgomery_differential_add(&r1, &r0, &self.x, &self.z);
                     r0 = montgomery_double(&r0, curve);
                 } else {

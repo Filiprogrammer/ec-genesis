@@ -256,7 +256,7 @@ where
                 // Double
                 q = q.add(&q, curve);
 
-                if (factor & (1 << i)) != 0 {
+                if factor.bit(i) {
                     // and Add
                     r = r.add(&q, curve);
                 }
