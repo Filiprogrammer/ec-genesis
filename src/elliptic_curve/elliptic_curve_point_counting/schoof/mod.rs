@@ -121,9 +121,9 @@ pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> i1
 
     // Map the unsigned CRT-result into the interval [-2*sqrt(p), 2*sqrt(p)].
     if trace_unsigned > (l_product / 2) {
-        trace_unsigned as i128 - l_product as i128
+        trace_unsigned.cast_signed() - l_product.cast_signed()
     } else {
-        trace_unsigned as i128
+        trace_unsigned.cast_signed()
     }
 }
 
