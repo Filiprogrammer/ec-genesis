@@ -137,8 +137,8 @@ fn evaluate_depressed_cubic<F: Field>(a: &F::Value, b: &F::Value, x: &F::Value) 
 }
 
 // Naive point counting approach
-// The return value is only 64 bits wide, since this is unsuited for large order curves anyway.
-fn count_points_naive<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> u64 {
+// The return value is only 128 bits wide, since this is unsuited for large order curves anyway.
+fn count_points_naive<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> u128 {
     let mut order = 1; // Start at 1, since this includes the point at infinity
     for x in 0..F::characteristic() {
         let ysquare = evaluate_depressed_cubic::<F>(&curve.a, &curve.b, &curve.field.value(x));

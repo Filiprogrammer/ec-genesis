@@ -83,7 +83,7 @@ macro_rules! additive_op {
 
 impl U256 {
     pub const MIN: Self = Self([0; 4]);
-    pub const ONE: Self = 1u64.into();
+    pub const ONE: Self = 1.into();
     pub const MAX: Self = Self([u64::MAX; 4]);
     pub const BITS: u32 = 256;
 
@@ -205,12 +205,6 @@ impl U256 {
         let mu = &divisor.mu;
         let divisor = divisor.divisor;
         divrem_128_q128r128!(self, divisor, mu)
-    }
-}
-
-impl const From<u64> for U256 {
-    fn from(value: u64) -> Self {
-        Self([value, 0, 0, 0])
     }
 }
 

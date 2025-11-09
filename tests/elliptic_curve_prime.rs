@@ -224,14 +224,14 @@ fn prime_field_ec_short_weierstrass_order<const MODULUS: u128>(
 
 #[test]
 fn test_prime_field_ec_short_weierstrass_order() {
-    prime_field_ec_short_weierstrass_order::<43>(2, 3, 46u64);
-    prime_field_ec_short_weierstrass_order::<379>(9, 1, 348u64);
-    prime_field_ec_short_weierstrass_order::<1223>(2, 3, 1230u64);
-    prime_field_ec_short_weierstrass_order::<2399>(0, 7, 2400u64);
-    prime_field_ec_short_weierstrass_order::<32771>(2, 3, 32752u64);
-    prime_field_ec_short_weierstrass_order::<65539>(2, 3, 65168u64);
-    prime_field_ec_short_weierstrass_order::<1048583>(2, 3, 1048126u64);
-    prime_field_ec_short_weierstrass_order::<16777259>(1, 2, 16774632u64);
+    prime_field_ec_short_weierstrass_order::<43>(2, 3, 46);
+    prime_field_ec_short_weierstrass_order::<379>(9, 1, 348);
+    prime_field_ec_short_weierstrass_order::<1223>(2, 3, 1230);
+    prime_field_ec_short_weierstrass_order::<2399>(0, 7, 2400);
+    prime_field_ec_short_weierstrass_order::<32771>(2, 3, 32752);
+    prime_field_ec_short_weierstrass_order::<65539>(2, 3, 65168);
+    prime_field_ec_short_weierstrass_order::<1048583>(2, 3, 1048126);
+    prime_field_ec_short_weierstrass_order::<16777259>(1, 2, 16774632);
 }
 
 fn prime_field_ec_short_weierstrass_discriminant<const MODULUS: u128>(
