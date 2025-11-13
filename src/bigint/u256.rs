@@ -6,7 +6,7 @@ use std::ops::{Add, AddAssign, BitAnd, BitAndAssign, Mul, MulAssign, Not, Sub, S
 #[derive_const(Eq, PartialEq)]
 pub struct U256([u64; 4]);
 
-macro_rules! divrem_128_q128r128 {
+macro_rules! divrem_128_q128 {
     ($dividend:expr, $divisor:expr, $mu:expr) => {{
         let (lo, hi) = $dividend.into();
         assert!(hi < $divisor);
@@ -196,15 +196,15 @@ impl U256 {
     }
 
     // Narrowing Barrett reduction/division with precalculated mu
-    pub const fn divrem_128_q128r128_const<const DIVISOR: u128>(&self) -> (u128, u128) {
+    pub const fn divrem_128_q128_const<const DIVISOR: u128>(&self) -> (u128, u128) {
         let mu = const { U256DivisorU128::from(DIVISOR).mu };
-        divrem_128_q128r128!(self, DIVISOR, mu)
+        divrem_128_q128!(self, DIVISOR, mu)
     }
 
-    pub const fn divrem_128_q128r128(&self, divisor: &U256DivisorU128) -> (u128, u128) {
+    pub const fn divrem_128_q128(&self, divisor: &U256DivisorU128) -> (u128, u128) {
         let mu = &divisor.mu;
         let divisor = divisor.divisor;
-        divrem_128_q128r128!(self, divisor, mu)
+        divrem_128_q128!(self, divisor, mu)
     }
 }
 

@@ -162,7 +162,7 @@ mod u128_impl {
 
     pub(super) const fn modmul<const P: u128>(a: u128, b: u128) -> u128 {
         let full_product = U256::from(a.widening_mul(b));
-        U256::divrem_128_q128r128_const::<P>(&full_product).1
+        U256::divrem_128_q128_const::<P>(&full_product).1
     }
 
     impl_modmulinv!(u128);
@@ -262,7 +262,7 @@ fn modadd_dyn(a: u128, b: u128, modulus: u128) -> u128 {
 
 fn modmul_dyn_128x32(a: u128, b: u32, modulus: &U256DivisorU128) -> u128 {
     let full_product = U256::from(a.widening_mul(b.into()));
-    full_product.divrem_128_q128r128(modulus).1 // Barrett reduce
+    full_product.divrem_128_q128(modulus).1 // Barrett reduce
 }
 
 fn modmulinv_dyn_32(value: u32, modulus: u32) -> u32 {
