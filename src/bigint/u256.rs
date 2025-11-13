@@ -61,7 +61,7 @@ macro_rules! additive_op {
         ($result.0[0], carry) = $lhs.0[0].$fn($rhs as u64, false);
         ($result.0[1], carry) = $lhs.0[1].$fn(($rhs >> 64) as u64, carry);
         let mut i = 2;
-        while (!$assign || carry) && (i < 4) {
+        while (!$assign || carry) && i < 4 {
             ($result.0[i], carry) = $lhs.0[i].$fn(0, carry);
             i += 1;
         }
