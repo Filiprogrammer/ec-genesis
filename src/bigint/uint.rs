@@ -77,6 +77,8 @@ macro_rules! additive_op {
     }};
 }
 
+pub(super) use additive_op;
+
 impl<const N: usize> UInt<N> {
     pub const MIN: Self = Self([0; N]);
     pub const ONE: Self = 1.into();
