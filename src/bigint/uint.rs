@@ -1,6 +1,9 @@
 use super::int::Int;
 use std::cmp::Ordering;
-use std::ops::{Add, AddAssign, BitAnd, BitAndAssign, Mul, MulAssign, Not, Sub, SubAssign};
+use std::ops::{
+    Add, AddAssign, BitAnd, BitAndAssign, Mul, MulAssign, Not, Shl, ShlAssign, Shr, ShrAssign, Sub,
+    SubAssign,
+};
 
 #[derive(Clone, Debug)]
 #[derive_const(Eq, PartialEq)]
@@ -562,5 +565,151 @@ const impl<const N: usize> Not for &UInt<N> {
             !v
         }
         UInt::<N>(self.0.map(f))
+    }
+}
+
+const impl<const N: usize> Shl<u32> for UInt<N> {
+    type Output = Self;
+    fn shl(mut self, shift: u32) -> Self::Output {
+        self <<= shift;
+        self
+    }
+}
+
+const impl<const N: usize> Shl<u32> for &UInt<N> {
+    type Output = UInt<N>;
+    fn shl(self, shift: u32) -> Self::Output {
+        let word_shift = (shift / 64) as usize;
+        let bit_shift = shift % 64;
+        let mut result = UInt::<N>::MIN;
+
+        if word_shift >= N {
+            return result;
+        }
+
+        if bit_shift == 0 {
+            let mut i = N;
+            while i > word_shift {
+                i -= 1;
+                result.0[i] = self.0[i - word_shift];
+            }
+        } else {
+            let mut i = N;
+            while i > (word_shift + 1) {
+                i -= 1;
+                result.0[i] = (self.0[i - word_shift] << bit_shift)
+                    | (self.0[i - word_shift - 1] >> (64 - bit_shift));
+            }
+            result.0[word_shift] = self.0[0] << bit_shift;
+        }
+
+        result
+    }
+}
+
+const impl<const N: usize> ShlAssign<u32> for UInt<N> {
+    fn shl_assign(&mut self, shift: u32) {
+        let word_shift = (shift / 64) as usize;
+        let bit_shift = shift % 64;
+
+        if word_shift >= N {
+            *self = Self::MIN;
+            return;
+        }
+
+        if bit_shift == 0 {
+            let mut i = N;
+            while i > word_shift {
+                i -= 1;
+                self.0[i] = self.0[i - word_shift];
+            }
+        } else {
+            let mut i = N;
+            while i > (word_shift + 1) {
+                i -= 1;
+                self.0[i] = (self.0[i - word_shift] << bit_shift)
+                    | (self.0[i - word_shift - 1] >> (64 - bit_shift));
+            }
+            self.0[word_shift] = self.0[0] << bit_shift;
+        }
+
+        let mut i = 0;
+        while i < word_shift {
+            self.0[i] = 0;
+            i += 1;
+        }
+    }
+}
+
+const impl<const N: usize> Shr<u32> for UInt<N> {
+    type Output = Self;
+    fn shr(mut self, shift: u32) -> Self::Output {
+        self >>= shift;
+        self
+    }
+}
+
+const impl<const N: usize> Shr<u32> for &UInt<N> {
+    type Output = UInt<N>;
+    fn shr(self, shift: u32) -> Self::Output {
+        let word_shift = (shift / 64) as usize;
+        let bit_shift = shift % 64;
+        let mut result = UInt::<N>::MIN;
+
+        if word_shift >= N {
+            return result;
+        }
+
+        if bit_shift == 0 {
+            let mut i = 0;
+            while i < (N - word_shift) {
+                result.0[i] = self.0[i + word_shift];
+                i += 1;
+            }
+        } else {
+            let mut i = 0;
+            while i < (N - word_shift - 1) {
+                result.0[i] = (self.0[i + word_shift] >> bit_shift)
+                    | (self.0[i + word_shift + 1] << (64 - bit_shift));
+                i += 1;
+            }
+            result.0[N - word_shift - 1] = self.0[N - 1] >> bit_shift;
+        }
+
+        result
+    }
+}
+
+const impl<const N: usize> ShrAssign<u32> for UInt<N> {
+    fn shr_assign(&mut self, shift: u32) {
+        let word_shift = (shift / 64) as usize;
+        let bit_shift = shift % 64;
+
+        if word_shift >= N {
+            *self = Self::MIN;
+            return;
+        }
+
+        if bit_shift == 0 {
+            let mut i = 0;
+            while i < (N - word_shift) {
+                self.0[i] = self.0[i + word_shift];
+                i += 1;
+            }
+        } else {
+            let mut i = 0;
+            while i < (N - word_shift - 1) {
+                self.0[i] = (self.0[i + word_shift] >> bit_shift)
+                    | (self.0[i + word_shift + 1] << (64 - bit_shift));
+                i += 1;
+            }
+            self.0[N - word_shift - 1] = self.0[N - 1] >> bit_shift;
+        }
+
+        let mut i = N - word_shift;
+        while i < N {
+            self.0[i] = 0;
+            i += 1;
+        }
     }
 }
