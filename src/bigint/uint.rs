@@ -338,6 +338,10 @@ impl<const N: usize> UInt<N> {
         self.checked_ilog2()
             .expect("argument of integer logarithm must be positive")
     }
+
+    pub const fn bit(&self, index: u32) -> bool {
+        self.0[(index / 64) as usize] & (1 << (index % 64)) != 0
+    }
 }
 
 const impl<const N: usize> From<u128> for UInt<N> {
