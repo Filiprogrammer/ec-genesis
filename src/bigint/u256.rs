@@ -1,7 +1,6 @@
+use super::uint::impl_bigint_op;
 use super::uint::UInt;
-use super::uint::{additive_op, impl_bigint_op};
-use std::cmp::Ordering;
-use std::ops::{Mul, MulAssign, Sub, SubAssign};
+use std::ops::{Mul, MulAssign};
 
 pub type U256 = UInt<4>;
 
@@ -101,38 +100,6 @@ const impl From<&U256> for (u128, u128) {
         )
     }
 }
-
-const impl PartialOrd<u128> for U256 {
-    fn partial_cmp(&self, other: &u128) -> Option<Ordering> {
-        let mut i = 4;
-        while i > 2 {
-            i -= 1;
-
-            if self.0[i] > 0 {
-                return Some(Ordering::Greater);
-            }
-        }
-
-        (self.0[0] as u128 | ((self.0[1] as u128) << 64)).partial_cmp(other)
-    }
-}
-
-const impl Sub<&U256> for &U256 {
-    type Output = U256;
-    fn sub(self, other: &U256) -> Self::Output {
-        self.checked_sub(other).expect("subtraction must not overflow")
-    }
-}
-
-const impl SubAssign<&u128> for U256 {
-    fn sub_assign(&mut self, other: &u128) {
-        let borrow = additive_op!(u128, borrowing_sub, self, *other).1;
-        assert!(!borrow, "subtraction must not overflow");
-    }
-}
-
-impl_bigint_op!(U256, u128, Sub, sub, SubAssign, sub_assign);
-impl_bigint_op!(U256, U256, Sub, sub, SubAssign, sub_assign);
 
 const impl Mul<&U256> for &U256 {
     type Output = U256;

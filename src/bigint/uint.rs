@@ -36,7 +36,7 @@ macro_rules! additive_op {
         let mut carry;
         ($result.0[0], carry) = $lhs.0[0].$fn($rhs, false);
         let mut i = 1;
-        while (!$assign || carry) && i < 4 {//N {
+        while (!$assign || carry) && i < N {
             ($result.0[i], carry) = $lhs.0[i].$fn(0, carry);
             i += 1;
         }
@@ -49,7 +49,7 @@ macro_rules! additive_op {
         ($result.0[0], carry) = $lhs.0[0].$fn($rhs as u64, false);
         ($result.0[1], carry) = $lhs.0[1].$fn(($rhs >> 64) as u64, carry);
         let mut i = 2;
-        while (!$assign || carry) && i < 4 {//N {
+        while (!$assign || carry) && i < N {
             ($result.0[i], carry) = $lhs.0[i].$fn(0, carry);
             i += 1;
         }
@@ -72,8 +72,6 @@ macro_rules! additive_op {
         ($result, carry)
     }};
 }
-
-pub(super) use additive_op;
 
 impl<const N: usize> UInt<N> {
     pub const MIN: Self = Self([0; N]);
@@ -241,6 +239,21 @@ const impl<const N: usize> PartialEq<u128> for UInt<N> {
     }
 }
 
+const impl<const N: usize> PartialOrd<u128> for UInt<N> {
+    fn partial_cmp(&self, other: &u128) -> Option<Ordering> {
+        let mut i = N;
+        while i > 2 {
+            i -= 1;
+
+            if self.0[i] > 0 {
+                return Some(Ordering::Greater);
+            }
+        }
+
+        (self.0[0] as u128 | ((self.0[1] as u128) << 64)).partial_cmp(other)
+    }
+}
+
 const impl<const N: usize> PartialOrd for UInt<N> {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         let mut i = N;
@@ -385,6 +398,13 @@ const impl<const N: usize> Sub<&u128> for &UInt<N> {
     }
 }
 
+const impl<const N: usize> Sub<&UInt<N>> for &UInt<N> {
+    type Output = UInt<N>;
+    fn sub(self, other: &UInt<N>) -> Self::Output {
+        self.checked_sub(other).expect("subtraction must not overflow")
+    }
+}
+
 const impl<const N: usize> Sub<&Int<N>> for &UInt<N> {
     type Output = UInt<N>;
     fn sub(self, other: &Int<N>) -> Self::Output {
@@ -395,6 +415,13 @@ const impl<const N: usize> Sub<&Int<N>> for &UInt<N> {
 const impl<const N: usize> SubAssign<&u64> for UInt<N> {
     fn sub_assign(&mut self, other: &u64) {
         let borrow = additive_op!(u64, borrowing_sub, self, *other).1;
+        assert!(!borrow, "subtraction must not overflow");
+    }
+}
+
+const impl<const N: usize> SubAssign<&u128> for UInt<N> {
+    fn sub_assign(&mut self, other: &u128) {
+        let borrow = additive_op!(u128, borrowing_sub, self, *other).1;
         assert!(!borrow, "subtraction must not overflow");
     }
 }
@@ -411,12 +438,14 @@ const impl<const N: usize> SubAssign<&Int<N>> for UInt<N> {
         if other.is_negative() {
             *self += UInt::<N>::new(other.0).wrapping_neg();
         } else {
-            *self -= &UInt::<N>(other.0);
+            *self -= UInt::<N>(other.0);
         }
     }
 }
 
 impl_bigint_op!(UInt<N>, u64, Sub, sub, SubAssign, sub_assign, const N: usize);
+impl_bigint_op!(UInt<N>, u128, Sub, sub, SubAssign, sub_assign, const N: usize);
+impl_bigint_op!(UInt<N>, UInt<N>, Sub, sub, SubAssign, sub_assign, const N: usize);
 impl_bigint_op!(UInt<N>, Int<N>, Sub, sub, SubAssign, sub_assign, const N: usize);
 
 const impl<const N: usize> Mul<&u64> for &UInt<N> {
