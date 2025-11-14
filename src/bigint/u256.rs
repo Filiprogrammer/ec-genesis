@@ -84,6 +84,25 @@ impl U256 {
         let divisor = divisor.divisor;
         divrem_128_q128!(self, divisor, mu)
     }
+
+    pub const fn isqrt(&self) -> u128 {
+        // TODO: Simplify to `let mut op = self.clone();` once array has [const] Clone
+        let mut op = Self::from(<(u128, u128)>::from(self));
+        let mut result = U256::MIN;
+        let mut one = U256::ONE << (self.ilog2() & !1);
+
+        while !one.is_zero() {
+            if op >= &result + &one {
+                op -= &result + &one;
+                result = (result >> 1) + &one;
+            } else {
+                result >>= 1;
+            }
+            one >>= 2;
+        }
+
+        result.try_into().ok().unwrap()
+    }
 }
 
 const impl From<U256> for (u128, u128) {
