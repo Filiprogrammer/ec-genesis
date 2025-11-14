@@ -379,6 +379,13 @@ const impl<const N: usize> TryFrom<usize> for UInt<N> {
     }
 }
 
+const impl<const N: usize> TryFrom<UInt<N>> for u32 {
+    type Error = ();
+    fn try_from(value: UInt<N>) -> Result<Self, Self::Error> {
+        (&value).try_into()
+    }
+}
+
 const impl<const N: usize> TryFrom<UInt<N>> for u64 {
     type Error = ();
     fn try_from(value: UInt<N>) -> Result<Self, Self::Error> {
@@ -390,6 +397,17 @@ const impl<const N: usize> TryFrom<UInt<N>> for u128 {
     type Error = ();
     fn try_from(value: UInt<N>) -> Result<Self, Self::Error> {
         (&value).try_into()
+    }
+}
+
+const impl<const N: usize> TryFrom<&UInt<N>> for u32 {
+    type Error = ();
+    fn try_from(value: &UInt<N>) -> Result<Self, Self::Error> {
+        if value.0[0] >> 32 == 0 && value.0[1..] == [0; N][1..] {
+            Ok(value.0[0] as u32)
+        } else {
+            Err(())
+        }
     }
 }
 
