@@ -21,15 +21,31 @@ mod primes;
 mod random;
 
 macro_rules! impl_operator {
-    ($trait:ident, $trait_fn:ident, $fn:expr, $in:ty, $out:ty $(, $($generic:tt)+)?) => {
-        impl_operator!{@impl $trait, $trait_fn, $fn, $in, $in, $out $(, $($generic)+)?}
-        impl_operator!{@impl $trait, $trait_fn, $fn, $in, &$in, $out $(, $($generic)+)?}
-        impl_operator!{@impl $trait, $trait_fn, $fn, &$in, $in, $out $(, $($generic)+)?}
-        impl_operator!{@impl $trait, $trait_fn, $fn, &$in, &$in, $out $(, $($generic)+)?}
+    ($trait:ident, $trait_fn:ident, $fn:expr, $lhs:ty, $rhs:ty, $out:ty $(, $($generic:tt)+)?) => {
+        impl_operator!{@dispatch [] $trait, $trait_fn, $fn, $lhs, $rhs, $out $(, $($generic)+)?}
     };
 
-    (@impl $trait:ident, $trait_fn:ident, $fn:expr, $lhs:ty, $rhs:ty, $out:ty $(, $($generic:tt)+)?) => {
-        impl$(<$($generic)*>)? $trait<$rhs> for $lhs {
+    (const $trait:ident, $trait_fn:ident, $fn:expr, $lhs:ty, $rhs:ty, $out:ty $(, $($generic:tt)+)?) => {
+        impl_operator!{@dispatch [const] $trait, $trait_fn, $fn, $lhs, $rhs, $out $(, $($generic)+)?}
+    };
+
+    ($trait:ident, $trait_fn:ident, $fn:expr, $in:ty, $out:ty $(, $($generic:tt)+)?) => {
+        impl_operator!($trait, $trait_fn, $fn, $in, $in, $out $(, $($generic)+)?);
+    };
+
+    (const $trait:ident, $trait_fn:ident, $fn:expr, $in:ty, $out:ty $(, $($generic:tt)+)?) => {
+        impl_operator!(const $trait, $trait_fn, $fn, $in, $in, $out $(, $($generic)+)?);
+    };
+
+    (@dispatch [$($const:tt)?] $trait:ident, $trait_fn:ident, $fn:expr, $lhs:ty, $rhs:ty, $out:ty $(, $($generic:tt)+)?) => {
+        impl_operator!{@impl [$($const)?] $trait, $trait_fn, $fn, $lhs, $rhs, $out $(, $($generic)+)?}
+        impl_operator!{@impl [$($const)?] $trait, $trait_fn, $fn, $lhs, &$rhs, $out $(, $($generic)+)?}
+        impl_operator!{@impl [$($const)?] $trait, $trait_fn, $fn, &$lhs, $rhs, $out $(, $($generic)+)?}
+        impl_operator!{@impl [$($const)?] $trait, $trait_fn, $fn, &$lhs, &$rhs, $out $(, $($generic)+)?}
+    };
+
+    (@impl [$($const:tt)?] $trait:ident, $trait_fn:ident, $fn:expr, $lhs:ty, $rhs:ty, $out:ty $(, $($generic:tt)+)?) => {
+        $($const)? impl$(<$($generic)*>)? $trait<$rhs> for $lhs {
             type Output = $out;
             fn $trait_fn(self, other: $rhs) -> Self::Output {
                 $fn(&self, &other)
