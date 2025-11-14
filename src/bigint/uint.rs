@@ -511,6 +511,13 @@ macro_rules! impl_bigint_op {
 
 pub(super) use impl_bigint_op;
 
+const impl<const N: usize> Add<&u32> for &UInt<N> {
+    type Output = UInt<N>;
+    fn add(self, other: &u32) -> Self::Output {
+        self + *other as u64
+    }
+}
+
 const impl<const N: usize> Add<&u64> for &UInt<N> {
     type Output = UInt<N>;
     fn add(self, other: &u64) -> Self::Output {
@@ -545,6 +552,12 @@ const impl<const N: usize> Add<&Int<N>> for &UInt<N> {
     }
 }
 
+const impl<const N: usize> AddAssign<&u32> for UInt<N> {
+    fn add_assign(&mut self, other: &u32) {
+        *self += *other as u64;
+    }
+}
+
 const impl<const N: usize> AddAssign<&u64> for UInt<N> {
     fn add_assign(&mut self, other: &u64) {
         let carry = additive_op!(u64, carrying_add, self, *other).1;
@@ -573,10 +586,18 @@ const impl<const N: usize> AddAssign<&Int<N>> for UInt<N> {
     }
 }
 
+impl_bigint_op!(UInt<N>, u32, Add, add, AddAssign, add_assign, const N: usize);
 impl_bigint_op!(UInt<N>, u64, Add, add, AddAssign, add_assign, const N: usize);
 impl_bigint_op!(UInt<N>, u128, Add, add, AddAssign, add_assign, const N: usize);
 impl_bigint_op!(UInt<N>, UInt<N>, Add, add, AddAssign, add_assign, const N: usize);
 impl_bigint_op!(UInt<N>, Int<N>, Add, add, AddAssign, add_assign, const N: usize);
+
+const impl<const N: usize> Sub<&u32> for &UInt<N> {
+    type Output = UInt<N>;
+    fn sub(self, other: &u32) -> Self::Output {
+        self - *other as u64
+    }
+}
 
 const impl<const N: usize> Sub<&u64> for &UInt<N> {
     type Output = UInt<N>;
@@ -612,6 +633,12 @@ const impl<const N: usize> Sub<&Int<N>> for &UInt<N> {
     }
 }
 
+const impl<const N: usize> SubAssign<&u32> for UInt<N> {
+    fn sub_assign(&mut self, other: &u32) {
+        *self -= *other as u64;
+    }
+}
+
 const impl<const N: usize> SubAssign<&u64> for UInt<N> {
     fn sub_assign(&mut self, other: &u64) {
         let borrow = additive_op!(u64, borrowing_sub, self, *other).1;
@@ -643,10 +670,18 @@ const impl<const N: usize> SubAssign<&Int<N>> for UInt<N> {
     }
 }
 
+impl_bigint_op!(UInt<N>, u32, Sub, sub, SubAssign, sub_assign, const N: usize);
 impl_bigint_op!(UInt<N>, u64, Sub, sub, SubAssign, sub_assign, const N: usize);
 impl_bigint_op!(UInt<N>, u128, Sub, sub, SubAssign, sub_assign, const N: usize);
 impl_bigint_op!(UInt<N>, UInt<N>, Sub, sub, SubAssign, sub_assign, const N: usize);
 impl_bigint_op!(UInt<N>, Int<N>, Sub, sub, SubAssign, sub_assign, const N: usize);
+
+const impl<const N: usize> Mul<&u32> for &UInt<N> {
+    type Output = UInt<N>;
+    fn mul(self, other: &u32) -> Self::Output {
+        self * *other as u64
+    }
+}
 
 const impl<const N: usize> Mul<&u64> for &UInt<N> {
     type Output = UInt<N>;
@@ -689,6 +724,12 @@ const impl<const N: usize> Mul<&u128> for &UInt<N> {
     }
 }
 
+const impl<const N: usize> MulAssign<&u32> for UInt<N> {
+    fn mul_assign(&mut self, other: &u32) {
+        *self *= *other as u64;
+    }
+}
+
 const impl<const N: usize> MulAssign<&u64> for UInt<N> {
     fn mul_assign(&mut self, other: &u64) {
         let mut carry = 0u64;
@@ -712,8 +753,16 @@ const impl<const N: usize> MulAssign<&u128> for UInt<N> {
     }
 }
 
+impl_bigint_op!(UInt<N>, u32, Mul, mul, MulAssign, mul_assign, const N: usize);
 impl_bigint_op!(UInt<N>, u64, Mul, mul, MulAssign, mul_assign, const N: usize);
 impl_bigint_op!(UInt<N>, u128, Mul, mul, MulAssign, mul_assign, const N: usize);
+
+const impl<const N: usize> Div<&u32> for &UInt<N> {
+    type Output = UInt<N>;
+    fn div(self, divisor: &u32) -> Self::Output {
+        self / *divisor as u64
+    }
+}
 
 const impl<const N: usize> Div<&u64> for &UInt<N> {
     type Output = UInt<N>;
@@ -733,6 +782,12 @@ const impl<const N: usize> Div<&UInt<N>> for &UInt<N> {
     type Output = UInt<N>;
     fn div(self, divisor: &UInt<N>) -> Self::Output {
         self.divrem(divisor).0
+    }
+}
+
+const impl<const N: usize> DivAssign<&u32> for UInt<N> {
+    fn div_assign(&mut self, divisor: &u32) {
+        *self /= *divisor as u64;
     }
 }
 
@@ -757,9 +812,16 @@ const impl<const N: usize> DivAssign<&Self> for UInt<N> {
     }
 }
 
+impl_bigint_op!(UInt<N>, u32, Div, div, DivAssign, div_assign, const N: usize);
 impl_bigint_op!(UInt<N>, u64, Div, div, DivAssign, div_assign, const N: usize);
 impl_bigint_op!(UInt<N>, u128, Div, div, DivAssign, div_assign, const N: usize);
 impl_bigint_op!(UInt<N>, UInt<N>, Div, div, DivAssign, div_assign, const N: usize);
+
+const fn rem_u32<const N: usize>(dividend: &UInt<N>, divisor: &u32) -> u32 {
+    dividend.divrem_64(*divisor as u64).1 as u32
+}
+
+impl_operator!(const Rem, rem, rem_u32, UInt<N>, u32, u32, const N: usize);
 
 const fn rem_u64<const N: usize>(dividend: &UInt<N>, divisor: &u64) -> u64 {
     dividend.divrem_64(*divisor).1
