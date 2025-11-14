@@ -212,27 +212,6 @@ const impl<const N: usize> TryFrom<&UInt<N>> for u128 {
     }
 }
 
-const impl<const N: usize> PartialEq<u64> for UInt<N> {
-    fn eq(&self, other: &u64) -> bool {
-        self.0[1..] == [0; N][1..] && (&self.0[0] == other)
-    }
-}
-
-const impl<const N: usize> PartialOrd<u64> for UInt<N> {
-    fn partial_cmp(&self, other: &u64) -> Option<Ordering> {
-        let mut i = N;
-        while i > 1 {
-            i -= 1;
-
-            if self.0[i] > 0 {
-                return Some(Ordering::Greater);
-            }
-        }
-
-        self.0[0].partial_cmp(other)
-    }
-}
-
 const impl<const N: usize> PartialEq<u128> for UInt<N> {
     fn eq(&self, other: &u128) -> bool {
         self.0[2..] == [0; N][2..] && (&(self.0[0] as u128 | ((self.0[1] as u128) << 64)) == other)
