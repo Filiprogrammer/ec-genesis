@@ -1,8 +1,9 @@
 use super::int::Int;
+use crate::impl_operator;
 use std::cmp::Ordering;
 use std::ops::{
-    Add, AddAssign, BitAnd, BitAndAssign, Mul, MulAssign, Not, Shl, ShlAssign, Shr, ShrAssign, Sub,
-    SubAssign,
+    Add, AddAssign, BitAnd, BitAndAssign, Div, DivAssign, Mul, MulAssign, Not, Rem, RemAssign, Shl,
+    ShlAssign, Shr, ShrAssign, Sub, SubAssign,
 };
 
 #[derive(Clone, Debug)]
@@ -149,6 +150,160 @@ impl<const N: usize> UInt<N> {
 
     pub const fn wrapping_neg(&self) -> Self {
         self.overflowing_neg().0
+    }
+
+    const fn divrem_64(&self, divisor: u64) -> (Self, u64) {
+        let mut qoutient = Self::MIN;
+        let mut remainder = 0;
+        let mut i = N;
+        while i > 0 {
+            i -= 1;
+            let x = (self.0[i] as u128) | ((remainder as u128) << 64);
+            let y = divisor as u128;
+            qoutient.0[i] = (x / y) as u64;
+            remainder = (x % y) as u64;
+        }
+        (qoutient, remainder)
+    }
+
+    const fn divrem_knuth(&self, divisor: &Self, n: usize, m: usize) -> (Self, Self) {
+        // D0: Define
+        // Let U be the dividend (numerator) of m+n words
+        // Let V be the divisor (denominator) of n words, with a non-zero most significant word
+        // n > 1
+        // Let B = 2^64 be the base (radix) of the words
+        assert!(n > 1);
+        let u0 = self;
+        // TODO: Simplify to `let mut v0 = divisor.clone();` once array has [const] Clone
+        let mut v0 = Self([0; N]);
+        let mut i = 0;
+        while i < N {
+            v0.0[i] = divisor.0[i];
+            i += 1;
+        }
+
+        // D1: Normalize
+        // Count the number of leading zero bits of V[n - 1]
+        // Left-shift U and V by that number
+        // The most significant bit of V[n - 1] will be set.
+        // U might overflow by one word. Do not discard that word.
+        let shift = v0.0[n - 1].leading_zeros();
+        v0 <<= shift;
+        let v = v0.0;
+
+        // u = u0 << shift
+        // TODO: Simplify to `let mut u = [0u64; N + 1]` once feature(generic_const_exprs) is ready
+        let mut u = [0u64; 9];
+        let mut carry = 0;
+        let mut i = 0;
+        while i < (m + n) {
+            u[i] = (u0.0[i] << shift) | carry;
+            carry = u0.0[i].unbounded_shr(64 - shift);
+            i += 1;
+        }
+        u[m + n] = carry;
+
+        let mut q = [0u64; N];
+
+        // D2: Initialize j
+        let mut j = m;
+        loop {
+            // D3: Calculate q_hat
+            // q_hat = ((u[n + j] << 64) | u[n - 1 + j]) / v[n - 1];
+            let temp = (u[n - 1 + j] as u128) | ((u[n + j] as u128) << 64);
+            let mut q_hat = temp / v[n - 1] as u128;
+            let mut r_hat = (temp % v[n - 1] as u128) as u64;
+
+            // Test if (q_hat == B) or (q_hat * v[n - 2]) > (r_hat * b + u[n - 2 + j])
+            while (q_hat == (1 << 64))
+                || ((q_hat * v[n - 2] as u128) > (((r_hat as u128) << 64) | u[n - 2 + j] as u128))
+            {
+                q_hat -= 1;
+                if let Some(r_hat_added) = r_hat.checked_add(v[n - 1]) {
+                    r_hat = r_hat_added;
+                } else {
+                    break;
+                }
+            }
+            let q_hat = q_hat as u64;
+
+            // D4: Multiply and subtract
+            let mut borrow = 0;
+            let mut i = 0;
+            while i < n {
+                let (prod_lo, prod_hi) = q_hat.widening_mul(v[i]);
+                let (t1, overflow1) = u[i + j].overflowing_sub(prod_lo);
+                let (t2, overflow2) = t1.overflowing_sub(borrow);
+                u[i + j] = t2;
+                borrow = prod_hi + overflow1 as u64 + overflow2 as u64;
+                i += 1;
+            }
+
+            let (sub, overflow) = u[n + j].overflowing_sub(borrow);
+            u[n + j] = sub;
+
+            // D5: Test remainder
+            q[j] = q_hat;
+
+            if overflow {
+                // D6: Add back
+                q[j] -= 1;
+                let mut carry = false;
+                let mut i = 0;
+                while i < n {
+                    (u[i + j], carry) = u[i + j].carrying_add(v[i], carry);
+                    i += 1;
+                }
+
+                u[n + j] += carry as u64;
+            }
+
+            // D7: Loop on j
+            if let Some(j_dec) = j.checked_sub(1) {
+                j = j_dec;
+            } else {
+                break;
+            }
+        }
+
+        // D8: Unnormalize
+        let mut remainder = [0u64; N];
+        let mut remainder_carry = 0;
+        let mut i = n;
+        while i > 0 {
+            i -= 1;
+            let u_i_shifted = (u[i] >> shift) | remainder_carry;
+            remainder_carry = u[i].unbounded_shl(64 - shift);
+            remainder[i] = u_i_shifted;
+        }
+
+        (Self(q), Self(remainder))
+    }
+
+    pub const fn divrem(&self, divisor: &Self) -> (Self, Self) {
+        assert!(!divisor.is_zero(), "must not divide by zero");
+
+        if self < divisor {
+            // TODO: Simplify to `return (Self::MIN, self.clone());` once array has [const] Clone
+            let mut r = Self([0; N]);
+            let mut i = 0;
+            while i < N {
+                r.0[i] = self.0[i];
+                i += 1;
+            }
+            return (Self::MIN, r);
+        }
+
+        let dividend_ilog2pow64 = self.ilog2pow64();
+        let divisor_ilog2pow64 = divisor.ilog2pow64();
+        if divisor_ilog2pow64 == 0 {
+            let (q, r) = self.divrem_64(divisor.0[0]);
+            (q, (r as u128).into())
+        } else {
+            let n = divisor_ilog2pow64 as usize + 1;
+            let m = dividend_ilog2pow64 as usize + 1 - n;
+            self.divrem_knuth(divisor, n, m)
+        }
     }
 
     const fn checked_ilog2pow64(&self) -> Option<u32> {
@@ -527,6 +682,74 @@ const impl<const N: usize> MulAssign<&u128> for UInt<N> {
 
 impl_bigint_op!(UInt<N>, u64, Mul, mul, MulAssign, mul_assign, const N: usize);
 impl_bigint_op!(UInt<N>, u128, Mul, mul, MulAssign, mul_assign, const N: usize);
+
+const impl<const N: usize> Div<&u64> for &UInt<N> {
+    type Output = UInt<N>;
+    fn div(self, divisor: &u64) -> Self::Output {
+        self.divrem_64(*divisor).0
+    }
+}
+
+const impl<const N: usize> Div<&u128> for &UInt<N> {
+    type Output = UInt<N>;
+    fn div(self, divisor: &u128) -> Self::Output {
+        self.divrem(&(*divisor).into()).0
+    }
+}
+
+const impl<const N: usize> Div<&UInt<N>> for &UInt<N> {
+    type Output = UInt<N>;
+    fn div(self, divisor: &UInt<N>) -> Self::Output {
+        self.divrem(divisor).0
+    }
+}
+
+const impl<const N: usize> DivAssign<&u64> for UInt<N> {
+    fn div_assign(&mut self, divisor: &u64) {
+        // TODO: Implement this efficiently without allocating a new UInt<N>
+        *self = self.divrem_64(*divisor).0
+    }
+}
+
+const impl<const N: usize> DivAssign<&u128> for UInt<N> {
+    fn div_assign(&mut self, divisor: &u128) {
+        // TODO: Implement this efficiently without allocating a new UInt<N>
+        *self = self.divrem(&(*divisor).into()).0;
+    }
+}
+
+const impl<const N: usize> DivAssign<&Self> for UInt<N> {
+    fn div_assign(&mut self, divisor: &Self) {
+        // TODO: Implement this efficiently without allocating a new UInt<N>
+        *self = self.divrem(divisor).0;
+    }
+}
+
+impl_bigint_op!(UInt<N>, u64, Div, div, DivAssign, div_assign, const N: usize);
+impl_bigint_op!(UInt<N>, u128, Div, div, DivAssign, div_assign, const N: usize);
+impl_bigint_op!(UInt<N>, UInt<N>, Div, div, DivAssign, div_assign, const N: usize);
+
+const fn rem_u64<const N: usize>(dividend: &UInt<N>, divisor: &u64) -> u64 {
+    dividend.divrem_64(*divisor).1
+}
+
+impl_operator!(const Rem, rem, rem_u64, UInt<N>, u64, u64, const N: usize);
+
+const impl<const N: usize> Rem<&UInt<N>> for &UInt<N> {
+    type Output = UInt<N>;
+    fn rem(self, divisor: &UInt<N>) -> Self::Output {
+        self.divrem(divisor).1
+    }
+}
+
+const impl<const N: usize> RemAssign<&Self> for UInt<N> {
+    fn rem_assign(&mut self, divisor: &Self) {
+        // TODO: Implement this efficiently without allocating a new UInt<N>
+        *self = self.divrem(divisor).1;
+    }
+}
+
+impl_bigint_op!(UInt<N>, UInt<N>, Rem, rem, RemAssign, rem_assign, const N: usize);
 
 // TODO: This could be moved to a macro
 const impl<const N: usize> BitAnd<u128> for UInt<N> {
