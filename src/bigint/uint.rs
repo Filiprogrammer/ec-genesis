@@ -150,6 +150,37 @@ impl<const N: usize> UInt<N> {
     pub const fn wrapping_neg(&self) -> Self {
         self.overflowing_neg().0
     }
+
+    const fn checked_ilog2pow64(&self) -> Option<u32> {
+        let mut i = N;
+        while i > 0 {
+            i -= 1;
+
+            if self.0[i] != 0 {
+                return Some(i as u32);
+            }
+        }
+
+        None
+    }
+
+    const fn ilog2pow64(&self) -> u32 {
+        self.checked_ilog2pow64()
+            .expect("argument of integer logarithm must be positive")
+    }
+
+    pub const fn checked_ilog2(&self) -> Option<u32> {
+        if let Some(i) = self.checked_ilog2pow64() {
+            Some(64 * i + self.0[i as usize].ilog2())
+        } else {
+            None
+        }
+    }
+
+    pub const fn ilog2(&self) -> u32 {
+        self.checked_ilog2()
+            .expect("argument of integer logarithm must be positive")
+    }
 }
 
 const impl<const N: usize> From<u128> for UInt<N> {
