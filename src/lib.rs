@@ -1,8 +1,10 @@
 #![feature(
     bigint_helper_methods,
+    const_array,
     const_cmp,
     const_convert,
     const_index,
+    const_result_trait_fn,
     const_trait_impl,
     const_try,
     const_ops,
