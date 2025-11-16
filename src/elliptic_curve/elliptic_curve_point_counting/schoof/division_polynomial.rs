@@ -83,11 +83,12 @@ pub fn nth_division_polynomial<F: Field>(
 mod tests {
     use super::nth_division_polynomial;
     use crate::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
+    use crate::field::prime_field::PrimeField;
     use crate::field::Field;
 
     #[test]
     fn test_prime_field_nth_division_polynomial() {
-        let field = crate::field::prime_field::PrimeField::<11>::new().unwrap();
+        let field = PrimeField::<11>::new().unwrap();
         let a = field.value(2);
         let b = field.value(5);
         let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
