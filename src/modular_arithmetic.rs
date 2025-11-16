@@ -172,9 +172,9 @@ mod u128_impl {
 macro_rules! auto_integer_size_call {
     ($func:ident, $max:expr, $($arg:expr),+) => {
         if $max <= u32::MAX as u128 {
-            u32_impl::$func::<$max>($($arg as u32),+) as u128
+            u32_impl::$func::<$max>($($arg as u32),+).into()
         } else if $max <= u64::MAX as u128 {
-            u64_impl::$func::<$max>($($arg as u64),+) as u128
+            u64_impl::$func::<$max>($($arg as u64),+).into()
         } else {
             u128_impl::$func::<$max>($($arg),+)
         }

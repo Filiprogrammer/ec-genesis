@@ -347,7 +347,7 @@ impl<const N: usize> UInt<N> {
 const impl<const N: usize> From<bool> for UInt<N> {
     fn from(value: bool) -> Self {
         let mut result = Self([0; N]);
-        result.0[0] = value as u64;
+        result.0[0] = value.into();
         result
     }
 }
