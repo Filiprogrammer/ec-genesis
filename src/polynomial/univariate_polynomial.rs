@@ -352,13 +352,13 @@ fn karatsuba_mul<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> 
     let (lhs_low, lhs_high) = if lhs.len() > m {
         lhs.split_at(m)
     } else {
-        (lhs, &[F::Value::additive_identity()] as &[F::Value])
+        (lhs, &[F::Value::additive_identity()] as &[_])
     };
 
     let (rhs_low, rhs_high) = if rhs.len() > m {
         rhs.split_at(m)
     } else {
-        (rhs, &[F::Value::additive_identity()] as &[F::Value])
+        (rhs, &[F::Value::additive_identity()] as &[_])
     };
 
     let z0 = mul_slice::<F>(lhs_low, rhs_low);
