@@ -170,13 +170,13 @@ mod u128_impl {
 }
 
 macro_rules! auto_integer_size_call {
-    ($func:ident, $max:expr, $($arg:expr),+) => {
+    ($func:ident, $max:expr, $([$($borrow:tt)?] $arg:expr),+) => {
         if $max <= u32::MAX as u128 {
-            u32_impl::$func::<$max>($($arg as u32),+).into()
+            u32_impl::$func::<$max>($($($borrow)? $arg as u32),+).into()
         } else if $max <= u64::MAX as u128 {
-            u64_impl::$func::<$max>($($arg as u64),+).into()
+            u64_impl::$func::<$max>($($($borrow)? $arg as u64),+).into()
         } else {
-            u128_impl::$func::<$max>($($arg),+)
+            u128_impl::$func::<$max>($($($borrow)? $arg),+)
         }
     };
 }
@@ -185,35 +185,35 @@ macro_rules! auto_integer_size_call {
 /// This function assumes that `a` and `b` are less than `modulus`, and `modulus` is not zero.
 #[inline(always)]
 pub const fn modular_add<const P: u128>(a: u128, b: u128) -> u128 {
-    auto_integer_size_call!(modadd, P, a, b)
+    auto_integer_size_call!(modadd, P, []a, []b)
 }
 
 /// Calculate `(a - b) % modulus` without an overflow or underflow.
 /// This function assumes that `a` and `b` are less than `modulus`, and `modulus` is not zero.
 #[inline(always)]
 pub const fn modular_subtract<const P: u128>(a: u128, b: u128) -> u128 {
-    auto_integer_size_call!(modsub, P, a, b)
+    auto_integer_size_call!(modsub, P, []a, []b)
 }
 
 /// Calculate `(a * b) % modulus`.
 /// This function assumes that `a` and `b` are less than `modulus`, and `modulus` is not zero.
 #[inline(always)]
 pub const fn modular_multiply<const P: u128>(a: u128, b: u128) -> u128 {
-    auto_integer_size_call!(modmul, P, a, b)
+    auto_integer_size_call!(modmul, P, []a, []b)
 }
 
 /// Calculate the multiplicative inverse of `value` under the modulus.
 /// This function assumes that `value` and `modulus` are coprime.
 #[inline(always)]
 pub const fn modular_multiplicative_inverse<const P: u128>(value: u128) -> u128 {
-    auto_integer_size_call!(modmulinv, P, value)
+    auto_integer_size_call!(modmulinv, P, []value)
 }
 
 /// Calculate `(base ^ exponent) % modulus`.
 /// This function assumes that `modulus` is not zero.
 #[inline(always)]
 pub const fn modular_exponentiate<const P: u128>(base: u128, exponent: u128) -> u128 {
-    auto_integer_size_call!(modexp, P, base, exponent)
+    auto_integer_size_call!(modexp, P, []base, []exponent)
 }
 
 /// Solve a system of congruences using the Chinese Remainder Theorem.
