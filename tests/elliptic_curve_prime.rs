@@ -1,4 +1,7 @@
-use elliptic_curve_rs::bigint::u256::{NonZeroU256WithInfinity, U256};
+#![feature(adt_const_params, const_convert, const_trait_impl)]
+
+use elliptic_curve_rs::bigint::u256::U256;
+use elliptic_curve_rs::bigint::u512::{NonZeroU512WithInfinity, U512};
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::projectivexz_elliptic_curve_point::ProjectiveXZEllipticCurvePoint;
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::EllipticCurvePointOps;
 use elliptic_curve_rs::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
@@ -11,12 +14,12 @@ use helper::elliptic_curve_point_prime::{
     assert_eq_affine_point, assert_eq_projectivexz_point, create_affine_point,
 };
 
-fn prime_field_ec_short_weierstrass_add<const MODULUS: u128>(
-    a: u128,
-    b: u128,
-    p: Option<(u128, u128)>,
-    q: Option<(u128, u128)>,
-    expected: Option<(u128, u128)>,
+fn prime_field_ec_short_weierstrass_add<const MODULUS: U256>(
+    a: impl Into<U256>,
+    b: impl Into<U256>,
+    p: Option<(impl Into<U256>, impl Into<U256>)>,
+    q: Option<(impl Into<U256>, impl Into<U256>)>,
+    expected: Option<(impl Into<U256>, impl Into<U256>)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = field.value(a);
@@ -32,45 +35,63 @@ fn prime_field_ec_short_weierstrass_add<const MODULUS: u128>(
 
 #[test]
 fn test_prime_field_ec_short_weierstrass_add() {
-    prime_field_ec_short_weierstrass_add::<11>(0, 1, Some((2, 3)), Some((2, 8)), None);
-    prime_field_ec_short_weierstrass_add::<11>(0, 1, Some((2, 3)), Some((5, 7)), Some((7, 5)));
-    prime_field_ec_short_weierstrass_add::<11>(0, 7, Some((3, 1)), Some((7, 3)), Some((4, 4)));
-    prime_field_ec_short_weierstrass_add::<11927>(
+    prime_field_ec_short_weierstrass_add::<{ 11.into() }>(
+        0,
+        1,
+        Some((2, 3)),
+        Some((2, 8)),
+        None::<(u128, u128)>,
+    );
+    prime_field_ec_short_weierstrass_add::<{ 11.into() }>(
+        0,
+        1,
+        Some((2, 3)),
+        Some((5, 7)),
+        Some((7, 5)),
+    );
+    prime_field_ec_short_weierstrass_add::<{ 11.into() }>(
+        0,
+        7,
+        Some((3, 1)),
+        Some((7, 3)),
+        Some((4, 4)),
+    );
+    prime_field_ec_short_weierstrass_add::<{ 11927.into() }>(
         2,
         3,
         Some((6385, 18)),
         Some((23, 17)),
         Some((5581, 5955)),
     );
-    prime_field_ec_short_weierstrass_add::<65539>(
+    prime_field_ec_short_weierstrass_add::<{ 65539.into() }>(
         2,
         3,
         Some((7334, 23266)),
         Some((36867, 59261)),
         Some((47427, 8611)),
     );
-    prime_field_ec_short_weierstrass_add::<65539>(
+    prime_field_ec_short_weierstrass_add::<{ 65539.into() }>(
         486662,
         1,
         Some((7148, 23365)),
         Some((36866, 59303)),
         Some((37671, 36711)),
     );
-    prime_field_ec_short_weierstrass_add::<15606866381837752733>(
+    prime_field_ec_short_weierstrass_add::<{ 15606866381837752733.into() }>(
         0,
         7,
         Some((81, 10610543030212357959)),
         Some((36, 10960468487018306914)),
         Some((1896791686473837064, 10335480667974400190)),
     );
-    prime_field_ec_short_weierstrass_add::<1000000000039>(
+    prime_field_ec_short_weierstrass_add::<{ 1000000000039.into() }>(
         0,
         7,
         Some((8719487, 594924942526)),
         Some((4367582, 657388833729)),
         Some((830316131434, 422574033067)),
     );
-    prime_field_ec_short_weierstrass_add::<18446744073709551557>(
+    prime_field_ec_short_weierstrass_add::<{ 18446744073709551557.into() }>(
         486662,
         1,
         Some((1926228752156711251, 1121826243109195033)),
@@ -79,7 +100,7 @@ fn test_prime_field_ec_short_weierstrass_add() {
     );
 
     // secp112r1
-    prime_field_ec_short_weierstrass_add::<0xDB7C2ABF62E35E668076BEAD208B>(
+    prime_field_ec_short_weierstrass_add::<{ 0xDB7C2ABF62E35E668076BEAD208B.into() }>(
         0xDB7C2ABF62E35E668076BEAD2088,
         0x659EF8BA043916EEDE8911702B22,
         Some((0x09487239995A5EE76B55F9C2F098, 0xA89CE5AF8724C0A23E0E0FF77500)),
@@ -88,12 +109,12 @@ fn test_prime_field_ec_short_weierstrass_add() {
     );
 }
 
-fn prime_field_ec_short_weierstrass_mul<const MODULUS: u128>(
-    a: u128,
-    b: u128,
-    factor: u128,
-    p: Option<(u128, u128)>,
-    expected: Option<(u128, u128)>,
+fn prime_field_ec_short_weierstrass_mul<const MODULUS: U256>(
+    a: impl Into<U256>,
+    b: impl Into<U256>,
+    factor: impl Into<U256>,
+    p: Option<(impl Into<U256>, impl Into<U256>)>,
+    expected: Option<(impl Into<U256>, impl Into<U256>)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = field.value(a);
@@ -101,41 +122,65 @@ fn prime_field_ec_short_weierstrass_mul<const MODULUS: u128>(
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let p = create_affine_point(&field, p);
 
-    let r = p.mul(factor, &ec);
+    let r = p.mul(&factor.into(), &ec);
 
     assert_eq_affine_point(&field, r, expected);
 }
 
 #[test]
 fn test_prime_field_ec_short_weierstrass_mul() {
-    prime_field_ec_short_weierstrass_mul::<11>(0, 7, 99, Some((3, 1)), None);
-    prime_field_ec_short_weierstrass_mul::<11>(0, 7, 99, Some((7, 8)), Some((2, 2)));
-    prime_field_ec_short_weierstrass_mul::<19>(3, 1, 104, Some((15, 18)), Some((11, 4)));
-    prime_field_ec_short_weierstrass_mul::<31>(2, 3, 7777777, Some((12, 22)), Some((12, 22)));
-    prime_field_ec_short_weierstrass_mul::<83>(2, 3, 1787461, Some((4, 18)), Some((71, 49)));
-    prime_field_ec_short_weierstrass_mul::<11927>(2, 3, 7675, Some((23, 17)), Some((99, 3578)));
-    prime_field_ec_short_weierstrass_mul::<65539>(
+    prime_field_ec_short_weierstrass_mul::<{ 11.into() }>(
+        0,
+        7,
+        99,
+        Some((3, 1)),
+        None::<(u128, u128)>,
+    );
+    prime_field_ec_short_weierstrass_mul::<{ 11.into() }>(0, 7, 99, Some((7, 8)), Some((2, 2)));
+    prime_field_ec_short_weierstrass_mul::<{ 19.into() }>(3, 1, 104, Some((15, 18)), Some((11, 4)));
+    prime_field_ec_short_weierstrass_mul::<{ 31.into() }>(
+        2,
+        3,
+        7777777,
+        Some((12, 22)),
+        Some((12, 22)),
+    );
+    prime_field_ec_short_weierstrass_mul::<{ 83.into() }>(
+        2,
+        3,
+        1787461,
+        Some((4, 18)),
+        Some((71, 49)),
+    );
+    prime_field_ec_short_weierstrass_mul::<{ 11927.into() }>(
+        2,
+        3,
+        7675,
+        Some((23, 17)),
+        Some((99, 3578)),
+    );
+    prime_field_ec_short_weierstrass_mul::<{ 65539.into() }>(
         2,
         3,
         15956,
         Some((37013, 161)),
         Some((46762, 36947)),
     );
-    prime_field_ec_short_weierstrass_mul::<4294967291>(
+    prime_field_ec_short_weierstrass_mul::<{ 4294967291.into() }>(
         0,
         7,
         3935292802,
         Some((2778988650, 3039179689)),
         Some((4111548049, 3863700411)),
     );
-    prime_field_ec_short_weierstrass_mul::<15606866381837752733>(
+    prime_field_ec_short_weierstrass_mul::<{ 15606866381837752733.into() }>(
         0,
         7,
         11179818173389321856,
         Some((10232412865062192859, 13196661785484551053)),
         Some((4132504093825990612, 6815072995315072537)),
     );
-    prime_field_ec_short_weierstrass_mul::<18446744073709551557>(
+    prime_field_ec_short_weierstrass_mul::<{ 18446744073709551557.into() }>(
         486662,
         1,
         9993764306551583099,
@@ -154,7 +199,7 @@ fn test_prime_field_ec_short_weierstrass_mul() {
     // `openssl ecparam -genkey -name secp112r1 | openssl ec -text -noout`
     // Private key:     47C627276B8CFF85245F0F306456
     // Public key:   04 61DFC5298E68DBCBA8BFC8D32F79 75D416860E82C4AB2B3E1C658F0A
-    prime_field_ec_short_weierstrass_mul::<0xDB7C2ABF62E35E668076BEAD208B>(
+    prime_field_ec_short_weierstrass_mul::<{ 0xDB7C2ABF62E35E668076BEAD208B.into() }>(
         0xDB7C2ABF62E35E668076BEAD2088,
         0x659EF8BA043916EEDE8911702B22,
         0x47C627276B8CFF85245F0F306456, // Private key
@@ -163,11 +208,11 @@ fn test_prime_field_ec_short_weierstrass_mul() {
     );
 }
 
-fn prime_field_ec_short_weierstrass_get_y<const MODULUS: u128>(
-    a: u128,
-    b: u128,
-    x: u128,
-    expected_y: Option<(u128, u128)>,
+fn prime_field_ec_short_weierstrass_get_y<const MODULUS: U256>(
+    a: impl Into<U256>,
+    b: impl Into<U256>,
+    x: impl Into<U256>,
+    expected_y: Option<(impl Into<U256>, impl Into<U256>)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = field.value(a);
@@ -188,13 +233,13 @@ fn prime_field_ec_short_weierstrass_get_y<const MODULUS: u128>(
 
 #[test]
 fn test_prime_field_ec_short_weierstrass_get_y() {
-    prime_field_ec_short_weierstrass_get_y::<18446744073709551427>(
+    prime_field_ec_short_weierstrass_get_y::<{ 18446744073709551427.into() }>(
         486662,
         1,
         10606477980131936931,
         Some((4713498379549080831, 13733245694160470596)),
     );
-    prime_field_ec_short_weierstrass_get_y::<0xDB7C2ABF62E35E668076BEAD208B>(
+    prime_field_ec_short_weierstrass_get_y::<{ 0xDB7C2ABF62E35E668076BEAD208B.into() }>(
         0xDB7C2ABF62E35E668076BEAD2088,
         0x659EF8BA043916EEDE8911702B22,
         0x09487239995A5EE76B55F9C2F098,
@@ -202,10 +247,10 @@ fn test_prime_field_ec_short_weierstrass_get_y() {
     );
 }
 
-fn prime_field_ec_short_weierstrass_order<const MODULUS: u128>(
-    a: u128,
-    b: u128,
-    expected_order: impl Into<U256>,
+fn prime_field_ec_short_weierstrass_order<const MODULUS: U256>(
+    a: impl Into<U256>,
+    b: impl Into<U256>,
+    expected_order: impl Into<U512>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = field.value(a);
@@ -215,29 +260,29 @@ fn prime_field_ec_short_weierstrass_order<const MODULUS: u128>(
     let order = ec.order();
 
     match order {
-        NonZeroU256WithInfinity::Infinity => {
+        NonZeroU512WithInfinity::Infinity => {
             panic!("Order of elliptic curve cannot be infinite on a finite field")
         }
-        NonZeroU256WithInfinity::Finite(order) => assert_eq!(order.get(), expected_order.into()),
+        NonZeroU512WithInfinity::Finite(order) => assert_eq!(order.get(), expected_order.into()),
     }
 }
 
 #[test]
 fn test_prime_field_ec_short_weierstrass_order() {
-    prime_field_ec_short_weierstrass_order::<43>(2, 3, 46);
-    prime_field_ec_short_weierstrass_order::<379>(9, 1, 348);
-    prime_field_ec_short_weierstrass_order::<1223>(2, 3, 1230);
-    prime_field_ec_short_weierstrass_order::<2399>(0, 7, 2400);
-    prime_field_ec_short_weierstrass_order::<32771>(2, 3, 32752);
-    prime_field_ec_short_weierstrass_order::<65539>(2, 3, 65168);
-    prime_field_ec_short_weierstrass_order::<1048583>(2, 3, 1048126);
-    prime_field_ec_short_weierstrass_order::<16777259>(1, 2, 16774632);
+    prime_field_ec_short_weierstrass_order::<{ 43.into() }>(2, 3, 46);
+    prime_field_ec_short_weierstrass_order::<{ 379.into() }>(9, 1, 348);
+    prime_field_ec_short_weierstrass_order::<{ 1223.into() }>(2, 3, 1230);
+    prime_field_ec_short_weierstrass_order::<{ 2399.into() }>(0, 7, 2400);
+    prime_field_ec_short_weierstrass_order::<{ 32771.into() }>(2, 3, 32752);
+    prime_field_ec_short_weierstrass_order::<{ 65539.into() }>(2, 3, 65168);
+    prime_field_ec_short_weierstrass_order::<{ 1048583.into() }>(2, 3, 1048126);
+    prime_field_ec_short_weierstrass_order::<{ 16777259.into() }>(1, 2, 16774632);
 }
 
-fn prime_field_ec_short_weierstrass_discriminant<const MODULUS: u128>(
-    a: u128,
-    b: u128,
-    expected: u128,
+fn prime_field_ec_short_weierstrass_discriminant<const MODULUS: U256>(
+    a: impl Into<U256>,
+    b: impl Into<U256>,
+    expected: impl Into<U256>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = field.value(a);
@@ -250,14 +295,18 @@ fn prime_field_ec_short_weierstrass_discriminant<const MODULUS: u128>(
 #[test]
 fn test_prime_field_ec_short_weierstrass_discriminant() {
     // secp112r1
-    prime_field_ec_short_weierstrass_discriminant::<0xDB7C2ABF62E35E668076BEAD208B>(
+    prime_field_ec_short_weierstrass_discriminant::<{ 0xDB7C2ABF62E35E668076BEAD208B.into() }>(
         0xDB7C2ABF62E35E668076BEAD2088,
         0x659EF8BA043916EEDE8911702B22,
         431641039663814096123514803737201,
     );
 }
 
-fn prime_field_ec_montgomery_discriminant<const MODULUS: u128>(a: u128, b: u128, expected: u128) {
+fn prime_field_ec_montgomery_discriminant<const MODULUS: U256>(
+    a: impl Into<U256>,
+    b: impl Into<U256>,
+    expected: impl Into<U256>,
+) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = field.value(a);
     let b = field.value(b);
@@ -268,21 +317,21 @@ fn prime_field_ec_montgomery_discriminant<const MODULUS: u128>(a: u128, b: u128,
 
 #[test]
 fn test_prime_field_ec_montgomery_discriminant() {
-    prime_field_ec_montgomery_discriminant::<419>(158, 1, 53);
-    prime_field_ec_montgomery_discriminant::<419>(413, 1, 93);
+    prime_field_ec_montgomery_discriminant::<{ 419.into() }>(158, 1, 53);
+    prime_field_ec_montgomery_discriminant::<{ 419.into() }>(413, 1, 93);
 
     // secp128r2
-    prime_field_ec_montgomery_discriminant::<0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFF>(
+    prime_field_ec_montgomery_discriminant::<{ 0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFF.into() }>(
         0xBE5BB569B67DB95875BB326ABC96194D,
         1,
         0xDF6B3306AE4CC03C1F29A2CC012F3597,
     );
 }
 
-fn prime_field_ec_short_weierstrass_j_invariant<const MODULUS: u128>(
-    a: u128,
-    b: u128,
-    expected: u128,
+fn prime_field_ec_short_weierstrass_j_invariant<const MODULUS: U256>(
+    a: impl Into<U256>,
+    b: impl Into<U256>,
+    expected: impl Into<U256>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = field.value(a);
@@ -295,14 +344,18 @@ fn prime_field_ec_short_weierstrass_j_invariant<const MODULUS: u128>(
 #[test]
 fn test_prime_field_ec_short_weierstrass_j_invariant() {
     // secp112r1
-    prime_field_ec_short_weierstrass_j_invariant::<0xDB7C2ABF62E35E668076BEAD208B>(
+    prime_field_ec_short_weierstrass_j_invariant::<{ 0xDB7C2ABF62E35E668076BEAD208B.into() }>(
         0xDB7C2ABF62E35E668076BEAD2088,
         0x659EF8BA043916EEDE8911702B22,
         3522606870331875081851146801233610,
     );
 }
 
-fn prime_field_ec_montgomery_j_invariant<const MODULUS: u128>(a: u128, b: u128, expected: u128) {
+fn prime_field_ec_montgomery_j_invariant<const MODULUS: U256>(
+    a: impl Into<U256>,
+    b: impl Into<U256>,
+    expected: impl Into<U256>,
+) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = field.value(a);
     let b = field.value(b);
@@ -313,20 +366,20 @@ fn prime_field_ec_montgomery_j_invariant<const MODULUS: u128>(a: u128, b: u128, 
 
 #[test]
 fn test_prime_field_ec_montgomery_j_invariant() {
-    prime_field_ec_montgomery_j_invariant::<419>(158, 1, 356);
-    prime_field_ec_montgomery_j_invariant::<419>(413, 1, 62);
+    prime_field_ec_montgomery_j_invariant::<{ 419.into() }>(158, 1, 356);
+    prime_field_ec_montgomery_j_invariant::<{ 419.into() }>(413, 1, 62);
 
     // secp128r2
-    prime_field_ec_montgomery_j_invariant::<0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFF>(
+    prime_field_ec_montgomery_j_invariant::<{ 0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFF.into() }>(
         0xBE5BB569B67DB95875BB326ABC96194D,
         1,
         0x92A06B59BE064918B6FDD808C5363C53,
     );
 }
 
-fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: u128>(
-    short_weierstrass_params: (u128, u128),
-    expected_montgomery_params: Vec<(u128, u128)>,
+fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: U256>(
+    short_weierstrass_params: (impl Into<U256>, impl Into<U256>),
+    expected_montgomery_params: Vec<(impl Into<U256>, impl Into<U256>)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = field.value(short_weierstrass_params.0);
@@ -363,32 +416,38 @@ fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: u128>(
 #[test]
 fn test_prime_field_ec_montgomery_from_short_weierstrass() {
     // TODO: Confirm whether this is actually correct
-    prime_field_ec_montgomery_from_short_weierstrass::<59>((58, 1), vec![]);
+    prime_field_ec_montgomery_from_short_weierstrass::<{ 59.into() }>(
+        (58, 1),
+        Vec::<(u128, u128)>::new(),
+    );
 
     // TODO: Confirm whether this is actually correct. So far I have only confirmed with ChatGPT.
-    prime_field_ec_montgomery_from_short_weierstrass::<19>((2, 16), vec![(13, 17), (6, 2)]);
+    prime_field_ec_montgomery_from_short_weierstrass::<{ 19.into() }>(
+        (2, 16),
+        vec![(13, 17), (6, 2)],
+    );
 
     // When multiple affine 2-torsion points exist, there can be multiple correct conversions,
     // but they are isomorphic and represent the same elliptic curve,
     // just written in different coordinates.
     // This conversion might need multiple attempts internally,
     // since not all roots satisfy the 3x^2 + a being a quadratic residue condition.
-    prime_field_ec_montgomery_from_short_weierstrass::<11>(
+    prime_field_ec_montgomery_from_short_weierstrass::<{ 11.into() }>(
         (1, 9),
         vec![(4, 5), (7, 6), (3, 3), (8, 8)],
     );
 
-    prime_field_ec_montgomery_from_short_weierstrass::<65519>(
+    prime_field_ec_montgomery_from_short_weierstrass::<{ 65519.into() }>(
         (2, 3),
         vec![(49264, 27258), (16255, 38261), (64745, 46233), (774, 19286)],
     );
 }
 
-fn prime_field_ec_montgomery_double<const MODULUS: u128>(
-    a: u128,
-    b: u128,
-    p: (u128, u128),
-    expected: (u128, u128),
+fn prime_field_ec_montgomery_double<const MODULUS: U256>(
+    a: impl Into<U256>,
+    b: impl Into<U256>,
+    p: (impl Into<U256>, impl Into<U256>),
+    expected: (impl Into<U256>, impl Into<U256>),
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let a = field.value(a);
@@ -403,10 +462,10 @@ fn prime_field_ec_montgomery_double<const MODULUS: u128>(
 #[test]
 fn test_prime_field_ec_montgomery_double() {
     // Doubling the point at infinity should result in the point at infinity
-    prime_field_ec_montgomery_double::<11>(4, 5, (1, 0), (1, 0));
+    prime_field_ec_montgomery_double::<{ 11.into() }>(4, 5, (1, 0), (1, 0));
 
     // Doubling the point at x = 0 should result in the point at infinity
-    prime_field_ec_montgomery_double::<11>(3, 1, (0, 1), (1, 0));
+    prime_field_ec_montgomery_double::<{ 11.into() }>(3, 1, (0, 1), (1, 0));
 
     // Short Weierstrass curve: y^2 = x^3 + 2x + 16
     // (13, 4) doubled gives (17, 17)
@@ -421,18 +480,18 @@ fn test_prime_field_ec_montgomery_double() {
     // Converting (17, 17) from Weierstrass to Montgomery:
     // X = B * (x - alpha) = 17 * (17 - 1) = 6
     // Y = B * y = 17 * 17 = 4
-    prime_field_ec_montgomery_double::<19>(13, 17, (14, 1), (6, 1));
+    prime_field_ec_montgomery_double::<{ 19.into() }>(13, 17, (14, 1), (6, 1));
 
     // Short Weierstrass curve: y^2 = x^3 + 2x + 3
     // (3, 6) doubled gives (55054, 3452)
     // Montgomery curve equivalent: 27258y^2 = x^3 + 49264x^2 + x
     // (43513, 32510, 1) doubled gives (42014, 9332, 1)
-    prime_field_ec_montgomery_double::<65519>(49264, 27258, (43513, 1), (42014, 1));
+    prime_field_ec_montgomery_double::<{ 65519.into() }>(49264, 27258, (43513, 1), (42014, 1));
 }
 
-fn prime_field_ec_short_weierstrass_and_montgomery_double_match<const MODULUS: u128>(
-    short_weierstrass_params: (u128, u128),
-    short_weierstrass_point: Option<(u128, u128)>,
+fn prime_field_ec_short_weierstrass_and_montgomery_double_match<const MODULUS: U256>(
+    short_weierstrass_params: (impl Into<U256>, impl Into<U256>),
+    short_weierstrass_point: Option<(impl Into<U256>, impl Into<U256>)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let sw_a = field.value(short_weierstrass_params.0);
@@ -455,14 +514,20 @@ fn prime_field_ec_short_weierstrass_and_montgomery_double_match<const MODULUS: u
 
 #[test]
 fn test_prime_field_ec_short_weierstrass_and_montgomery_double_match() {
-    prime_field_ec_short_weierstrass_and_montgomery_double_match::<19>((2, 16), Some((13, 4)));
-    prime_field_ec_short_weierstrass_and_montgomery_double_match::<65519>((2, 3), Some((3, 6)));
+    prime_field_ec_short_weierstrass_and_montgomery_double_match::<{ 19.into() }>(
+        (2, 16),
+        Some((13, 4)),
+    );
+    prime_field_ec_short_weierstrass_and_montgomery_double_match::<{ 65519.into() }>(
+        (2, 3),
+        Some((3, 6)),
+    );
 }
 
-fn prime_field_ec_short_weierstrass_and_montgomery_mul_match<const MODULUS: u128>(
-    short_weierstrass_params: (u128, u128),
-    factor: u128,
-    short_weierstrass_point: Option<(u128, u128)>,
+fn prime_field_ec_short_weierstrass_and_montgomery_mul_match<const MODULUS: U256>(
+    short_weierstrass_params: (impl Into<U256>, impl Into<U256>),
+    factor: impl Into<U256>,
+    short_weierstrass_point: Option<(impl Into<U256>, impl Into<U256>)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let sw_a = field.value(short_weierstrass_params.0);
@@ -474,8 +539,9 @@ fn prime_field_ec_short_weierstrass_and_montgomery_mul_match<const MODULUS: u128
     assert!(sw_curve.j_invariant() == mont_curve.j_invariant());
     let mont_point = ProjectiveXZEllipticCurvePoint::from((sw_point.clone(), &mont_curve));
 
-    let multiplied_sw_point = sw_point.mul(factor, &sw_curve);
-    let multiplied_mont_point = mont_point.mul(factor, &mont_curve);
+    let factor = factor.into();
+    let multiplied_sw_point = sw_point.mul(&factor, &sw_curve);
+    let multiplied_mont_point = mont_point.mul(&factor, &mont_curve);
 
     let multiplied_sw_point_converted_to_mont =
         ProjectiveXZEllipticCurvePoint::from((multiplied_sw_point, &mont_curve));
@@ -485,8 +551,16 @@ fn prime_field_ec_short_weierstrass_and_montgomery_mul_match<const MODULUS: u128
 
 #[test]
 fn test_prime_field_ec_short_weierstrass_and_montgomery_mul_match() {
-    prime_field_ec_short_weierstrass_and_montgomery_mul_match::<19>((2, 16), 5, None);
+    prime_field_ec_short_weierstrass_and_montgomery_mul_match::<{ 19.into() }>(
+        (2, 16),
+        5,
+        None::<(u128, u128)>,
+    );
     for i in 0..20 {
-        prime_field_ec_short_weierstrass_and_montgomery_mul_match::<19>((2, 16), i, Some((13, 4)));
+        prime_field_ec_short_weierstrass_and_montgomery_mul_match::<{ 19.into() }>(
+            (2, 16),
+            i,
+            Some((13, 4)),
+        );
     }
 }

@@ -1,3 +1,4 @@
+use crate::bigint::u256::U256;
 use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub, SubAssign};
 
 pub enum SqrtResult<F: Field> {
@@ -16,9 +17,9 @@ pub enum DepressedCubicRoots<F: Field> {
 pub trait Field: Sized + Copy {
     type Value: FieldValue<Self>;
 
-    fn value(&self, value: u128) -> Self::Value;
+    fn value(&self, value: impl Into<U256>) -> Self::Value;
     fn random_value(&self) -> Self::Value;
-    fn characteristic() -> u128;
+    fn characteristic() -> U256;
     fn solve_depressed_cubic(&self, a: &Self::Value, b: &Self::Value) -> DepressedCubicRoots<Self>;
 }
 

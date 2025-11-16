@@ -1,3 +1,4 @@
+use crate::bigint::u256::U256;
 use crate::field::{Field, FieldValue};
 use crate::impl_operator;
 use std::cmp::max;
@@ -220,7 +221,7 @@ impl<F: Field> UnivariatePolynomial<F> {
         g.normalize()
     }
 
-    pub fn pow(&self, exponent: u128) -> Self {
+    pub fn pow(&self, exponent: &U256) -> Self {
         let mut result = Self {
             coefficients: vec![F::Value::multiplicative_identity()],
         };
@@ -240,7 +241,7 @@ impl<F: Field> UnivariatePolynomial<F> {
         result
     }
 
-    pub fn powmod(&self, exponent: u128, modulus: &Self) -> Self {
+    pub fn powmod(&self, exponent: &U256, modulus: &Self) -> Self {
         let mut result = Self {
             coefficients: vec![F::Value::multiplicative_identity()],
         };

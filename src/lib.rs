@@ -1,10 +1,12 @@
 #![feature(
+    adt_const_params,
     bigint_helper_methods,
     const_array,
     const_cmp,
     const_convert,
     const_index,
     const_result_trait_fn,
+    const_result_unwrap_unchecked,
     const_trait_impl,
     const_try,
     const_ops,

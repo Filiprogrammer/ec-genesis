@@ -4,6 +4,7 @@ use super::affine_elliptic_curve_point::AffineEllipticCurvePoint;
 use super::jacobian_elliptic_curve_point::JacobianEllipticCurvePoint;
 use super::projective_elliptic_curve_point::ProjectiveEllipticCurvePoint;
 use super::{EllipticCurve, EllipticCurvePoint, EllipticCurvePointOps};
+use crate::bigint::u256::U256;
 use crate::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use crate::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use crate::elliptic_curve::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
@@ -345,8 +346,8 @@ impl<F: Field> EllipticCurvePointOps<F, MontgomeryEllipticCurve<F>>
         montgomery_double(self, curve)
     }
 
-    fn mul(&self, factor: u128, curve: &MontgomeryEllipticCurve<F>) -> Self {
-        if factor == 0 {
+    fn mul(&self, factor: &U256, curve: &MontgomeryEllipticCurve<F>) -> Self {
+        if factor.is_zero() {
             return Self::point_at_infinity();
         }
 

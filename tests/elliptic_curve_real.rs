@@ -1,3 +1,6 @@
+#![feature(adt_const_params)]
+
+use elliptic_curve_rs::bigint::u256::U256;
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::EllipticCurvePointOps;
 use elliptic_curve_rs::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
@@ -56,7 +59,7 @@ fn test_real_field_ec_short_weierstrass_add() {
 fn real_field_ec_short_weierstrass_mul(
     a: f64,
     b: f64,
-    factor: u128,
+    factor: impl Into<U256>,
     p: Option<(f64, f64)>,
     expected: Option<(f64, f64)>,
 ) {
@@ -66,7 +69,7 @@ fn real_field_ec_short_weierstrass_mul(
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let p = create_affine_point(&field, p);
 
-    let r = p.mul(factor, &ec);
+    let r = p.mul(&factor.into(), &ec);
 
     assert_eq_affine_point(&field, r, expected);
 }

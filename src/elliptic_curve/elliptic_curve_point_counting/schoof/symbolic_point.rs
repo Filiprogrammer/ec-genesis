@@ -182,7 +182,7 @@ mod tests {
 
     #[test]
     fn test_poly_ec_point_projective_double_mod() {
-        let field = PrimeField::<7>::new().unwrap();
+        let field = PrimeField::<{ 7.into() }>::new().unwrap();
         let a = field.value(2);
         let b = field.value(3);
         let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
@@ -253,7 +253,7 @@ mod tests {
 
     #[test]
     fn test_poly_ec_point_projective_add_mod() {
-        let field = PrimeField::<7>::new().unwrap();
+        let field = PrimeField::<{ 7.into() }>::new().unwrap();
         let a = field.value(2);
         let b = field.value(3);
         let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
@@ -332,7 +332,7 @@ mod tests {
 
     #[test]
     fn test_poly_ec_point_projective_mul_mod() {
-        let field = PrimeField::<7>::new().unwrap();
+        let field = PrimeField::<{ 7.into() }>::new().unwrap();
         let a = field.value(2);
         let b = field.value(3);
         let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();

@@ -1,4 +1,5 @@
 use super::univariate_polynomial::{UnivariatePolynomial, UnivariatePolynomialRing};
+use crate::bigint::u256::U256;
 use crate::field::Field;
 use crate::impl_operator;
 use std::fmt::Display;
@@ -141,7 +142,7 @@ impl<F: Field> UnivariatePolynomialResidue<F> {
         }
     }
 
-    pub fn pow(&self, exponent: u128) -> Self {
+    pub fn pow(&self, exponent: &U256) -> Self {
         Self {
             inner: self.inner.powmod(exponent, self.quotient_ring.modulus()),
             quotient_ring: self.quotient_ring.clone(),

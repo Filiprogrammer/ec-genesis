@@ -1,12 +1,13 @@
 use super::int::Int;
 use crate::impl_operator;
 use std::cmp::Ordering;
+use std::marker::ConstParamTy;
 use std::ops::{
     Add, AddAssign, BitAnd, BitAndAssign, Div, DivAssign, Mul, MulAssign, Not, Rem, RemAssign, Shl,
     ShlAssign, Shr, ShrAssign, Sub, SubAssign,
 };
 
-#[derive(Clone, Debug)]
+#[derive(Clone, ConstParamTy, Debug)]
 #[derive_const(Eq, PartialEq)]
 // N is expected to be at least 4
 pub struct UInt<const N: usize>(pub(super) [u64; N]);

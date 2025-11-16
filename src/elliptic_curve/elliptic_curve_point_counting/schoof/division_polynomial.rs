@@ -88,7 +88,7 @@ mod tests {
 
     #[test]
     fn test_prime_field_nth_division_polynomial() {
-        let field = PrimeField::<11>::new().unwrap();
+        let field = PrimeField::<{ 11.into() }>::new().unwrap();
         let a = field.value(2);
         let b = field.value(5);
         let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();

@@ -1,3 +1,5 @@
+#![feature(adt_const_params, const_convert, const_trait_impl)]
+
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::affine_elliptic_curve_point::AffineEllipticCurvePoint;
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::jacobian_elliptic_curve_point::JacobianEllipticCurvePoint;
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::projective_elliptic_curve_point::ProjectiveEllipticCurvePoint;
@@ -25,7 +27,7 @@ macro_rules! define_ec_point_conversion_test {
         #[test]
         fn $test_fn_name() {
             $({
-                type F = PrimeField<$modulus>;
+                type F = PrimeField<{ $modulus.into() }>;
                 type PointFrom = $InputPointType<F, $FromCurve<F>>;
                 type PointTo = $OutputPointType<F, $ToCurve<F>>;
                 let field = F::new().unwrap();
@@ -49,7 +51,7 @@ macro_rules! define_ec_point_convert_to_montgomery_test {
         #[test]
         fn $test_fn_name() {
             $({
-                type F = PrimeField<$modulus>;
+                type F = PrimeField<{ $modulus.into() }>;
                 type PointFrom = $InputPointType<F, $OtherCurve<F>>;
                 type PointTo = $OutputPointType<F, MontgomeryEllipticCurve<F>>;
                 let field = F::new().unwrap();
@@ -78,7 +80,7 @@ macro_rules! define_ec_point_convert_from_montgomery_test {
         #[test]
         fn $test_fn_name() {
             $({
-                type F = PrimeField<$modulus>;
+                type F = PrimeField<{ $modulus.into() }>;
                 type PointFrom = $InputPointType<F, MontgomeryEllipticCurve<F>>;
                 type PointTo = $OutputPointType<F, $OtherCurve<F>>;
                 let field = F::new().unwrap();
@@ -106,7 +108,7 @@ define_ec_point_conversion_test!(
     [
         (11, Some((0, 0)), Some((0, 0))),
         (19, Some((2, 3)), Some((2, 3))),
-        (23, None, None),
+        (23, None::<(u128, u128)>, None::<(u128, u128)>),
     ]
 );
 
@@ -119,7 +121,7 @@ define_ec_point_conversion_test!(
     [
         (11, Some((0, 0)), Some((0, 0))),
         (19, Some((2, 3)), Some((2, 3))),
-        (23, None, None),
+        (23, None::<(u128, u128)>, None::<(u128, u128)>),
     ]
 );
 
@@ -169,7 +171,7 @@ define_ec_point_conversion_test!(
     WeierstrassEllipticCurve,
     WeierstrassEllipticCurve,
     [
-        (11, None, (0, 1, 0)),
+        (11, None::<(u128, u128)>, (0, 1, 0)),
         (7, Some((0, 0)), (0, 0, 1)),
         (101, Some((25, 15)), (25, 15, 1)),
     ]
@@ -182,7 +184,7 @@ define_ec_point_conversion_test!(
     WeierstrassEllipticCurve,
     WeierstrassEllipticCurve,
     [
-        (11, (0, 1, 0), None),
+        (11, (0, 1, 0), None::<(u128, u128)>),
         (101, (75, 45, 3), Some((25, 15))),
         (1009, (850, 61, 100), Some((513, 717))),
     ]
@@ -195,7 +197,7 @@ define_ec_point_conversion_test!(
     WeierstrassEllipticCurve,
     ShortWeierstrassEllipticCurve,
     [
-        (7, None, (0, 1, 0)),
+        (7, None::<(u128, u128)>, (0, 1, 0)),
         (7, Some((0, 0)), (0, 0, 1)),
         (101, Some((25, 15)), (25, 15, 1)),
     ]
@@ -208,7 +210,7 @@ define_ec_point_conversion_test!(
     ShortWeierstrassEllipticCurve,
     WeierstrassEllipticCurve,
     [
-        (7, (0, 1, 0), None),
+        (7, (0, 1, 0), None::<(u128, u128)>),
         (101, (25, 15, 1), Some((25, 15))),
         (101, (75, 45, 3), Some((25, 15))),
     ]
@@ -221,7 +223,7 @@ define_ec_point_conversion_test!(
     WeierstrassEllipticCurve,
     WeierstrassEllipticCurve,
     [
-        (11, None, (0, 0)),
+        (11, None::<(u128, u128)>, (0, 0)),
         (7, Some((0, 0)), (0, 1)),
         (101, Some((25, 15)), (25, 1)),
     ]
@@ -234,7 +236,7 @@ define_ec_point_conversion_test!(
     WeierstrassEllipticCurve,
     WeierstrassEllipticCurve,
     [
-        (7, None, (1, 1, 0)),
+        (7, None::<(u128, u128)>, (1, 1, 0)),
         (7, Some((0, 0)), (0, 0, 1)),
         (11, Some((1, 2)), (1, 2, 1)),
     ]
@@ -247,7 +249,7 @@ define_ec_point_conversion_test!(
     WeierstrassEllipticCurve,
     WeierstrassEllipticCurve,
     [
-        (11, (1, 1, 0), None),
+        (11, (1, 1, 0), None::<(u128, u128)>),
         (101, (23, 1, 3), Some((25, 15))),
         (1009, (244, 564, 100), Some((513, 717))),
     ]
@@ -362,7 +364,7 @@ define_ec_point_convert_to_montgomery_test!(
     ShortWeierstrassEllipticCurve,
     [
         (19, Some((17, 17)), 13, 17, (6, 1)),
-        (19, None, 13, 17, (0, 0)),
+        (19, None::<(u128, u128)>, 13, 17, (0, 0)),
     ]
 );
 
@@ -409,7 +411,7 @@ define_ec_point_convert_from_montgomery_test!(
     AffineEllipticCurvePoint,
     ShortWeierstrassEllipticCurve,
     [
-        (19, (0, 1, 0), 13, 17, None),
+        (19, (0, 1, 0), 13, 17, None::<(u128, u128)>),
         (19, (14, 11, 1), 13, 17, Some((13, 4))),
         (19, (6, 4, 1), 13, 17, Some((17, 17))),
         (19, (18, 12, 3), 13, 17, Some((17, 17))),

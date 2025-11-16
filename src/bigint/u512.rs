@@ -82,6 +82,12 @@ impl U512 {
         }
     }
 
+    // Narrowing Barrett reduction/division with precalculated mu
+    pub const fn divrem_256_q256_const<const DIVISOR: U256>(&self) -> (U256, U256) {
+        let mu = const { U512DivisorU256::from(DIVISOR).mu };
+        divrem_256_q256!(self, &DIVISOR, mu)
+    }
+
     pub const fn divrem_256_q256(&self, divisor: &U512DivisorU256) -> (U256, U256) {
         let mu = &divisor.mu;
         let divisor = &divisor.divisor;

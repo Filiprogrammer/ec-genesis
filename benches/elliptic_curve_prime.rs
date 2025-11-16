@@ -1,4 +1,4 @@
-#![feature(test)]
+#![feature(const_convert, const_trait_impl, test)]
 extern crate test;
 
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::affine_elliptic_curve_point::{
@@ -16,7 +16,7 @@ use test::Bencher;
 
 #[bench]
 fn bench_prime_field_ec_short_weierstrass_mul_32bit(bench: &mut Bencher) {
-    let field = PrimeField::<4294967291>::new().unwrap();
+    let field = PrimeField::<{ 4294967291.into() }>::new().unwrap();
     let a = field.value(0);
     let b = field.value(7);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
@@ -25,12 +25,12 @@ fn bench_prime_field_ec_short_weierstrass_mul_32bit(bench: &mut Bencher) {
         PhantomData,
     );
 
-    bench.iter(|| p.mul(black_box(3935292802), &ec));
+    bench.iter(|| p.mul(black_box(&3935292802.into()), &ec));
 }
 
 #[bench]
 fn bench_prime_field_ec_short_weierstrass_mul_64bit(bench: &mut Bencher) {
-    let field = PrimeField::<15606866381837752733>::new().unwrap();
+    let field = PrimeField::<{ 15606866381837752733.into() }>::new().unwrap();
     let a = field.value(0);
     let b = field.value(7);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
@@ -39,12 +39,12 @@ fn bench_prime_field_ec_short_weierstrass_mul_64bit(bench: &mut Bencher) {
         PhantomData,
     );
 
-    bench.iter(|| p.mul(black_box(11179818173389321856), &ec));
+    bench.iter(|| p.mul(black_box(&11179818173389321856.into()), &ec));
 }
 
 #[bench]
 fn bench_prime_field_ec_short_weierstrass_mul_secp112r1(bench: &mut Bencher) {
-    let field = PrimeField::<0xDB7C2ABF62E35E668076BEAD208B>::new().unwrap();
+    let field = PrimeField::<{ 0xDB7C2ABF62E35E668076BEAD208B.into() }>::new().unwrap();
     let a = field.value(0xDB7C2ABF62E35E668076BEAD2088);
     let b = field.value(0x659EF8BA043916EEDE8911702B22);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
@@ -56,12 +56,12 @@ fn bench_prime_field_ec_short_weierstrass_mul_secp112r1(bench: &mut Bencher) {
         PhantomData,
     );
 
-    bench.iter(|| p.mul(black_box(0x47C627276B8CFF85245F0F306456), &ec));
+    bench.iter(|| p.mul(black_box(&0x47C627276B8CFF85245F0F306456.into()), &ec));
 }
 
 #[bench]
 fn bench_prime_field_ec_short_weierstrass_from_montgomery_mul_32bit(bench: &mut Bencher) {
-    let field = PrimeField::<4294967291>::new().unwrap();
+    let field = PrimeField::<{ 4294967291.into() }>::new().unwrap();
     let a = field.value(2);
     let b = field.value(3);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
@@ -70,23 +70,23 @@ fn bench_prime_field_ec_short_weierstrass_from_montgomery_mul_32bit(bench: &mut 
         PhantomData,
     );
 
-    bench.iter(|| p.mul(black_box(3935292802), &ec));
+    bench.iter(|| p.mul(black_box(&3935292802.into()), &ec));
 }
 
 #[bench]
 fn bench_prime_field_ec_montgomery_mul_32bit(bench: &mut Bencher) {
-    let field = PrimeField::<4294967291>::new().unwrap();
+    let field = PrimeField::<{ 4294967291.into() }>::new().unwrap();
     let a = field.value(2576941053);
     let b = field.value(3435986940);
     let ec = MontgomeryEllipticCurve::new(field, a, b).unwrap();
     let p = ProjectiveXZEllipticCurvePoint::new(field.value(1622457438), field.value(1));
 
-    bench.iter(|| p.mul(black_box(3935292802), &ec));
+    bench.iter(|| p.mul(black_box(&3935292802.into()), &ec));
 }
 
 #[bench]
 fn bench_prime_field_ec_short_weierstrass_from_montgomery_mul_64bit(bench: &mut Bencher) {
-    let field = PrimeField::<16666666666666666823>::new().unwrap();
+    let field = PrimeField::<{ 16666666666666666823.into() }>::new().unwrap();
     let a = field.value(0);
     let b = field.value(5);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
@@ -95,23 +95,23 @@ fn bench_prime_field_ec_short_weierstrass_from_montgomery_mul_64bit(bench: &mut 
         PhantomData,
     );
 
-    bench.iter(|| p.mul(black_box(11179818173389321856), &ec));
+    bench.iter(|| p.mul(black_box(&11179818173389321856.into()), &ec));
 }
 
 #[bench]
 fn bench_prime_field_ec_montgomery_mul_64bit(bench: &mut Bencher) {
-    let field = PrimeField::<16666666666666666823>::new().unwrap();
+    let field = PrimeField::<{ 16666666666666666823.into() }>::new().unwrap();
     let a = field.value(11187877113805030665);
     let b = field.value(837548602079183760);
     let ec = MontgomeryEllipticCurve::new(field, a, b).unwrap();
     let p = ProjectiveXZEllipticCurvePoint::new(field.value(9334878665331157626), field.value(1));
 
-    bench.iter(|| p.mul(black_box(11179818173389321856), &ec));
+    bench.iter(|| p.mul(black_box(&11179818173389321856.into()), &ec));
 }
 
 #[bench]
 fn bench_prime_field_ec_short_weierstrass_mul_secp128r2(bench: &mut Bencher) {
-    let field = PrimeField::<0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFF>::new().unwrap();
+    let field = PrimeField::<{ 0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFF.into() }>::new().unwrap();
     let a = field.value(0xD6031998D1B3BBFEBF59CC9BBFF9AEE1);
     let b = field.value(0x5EEEFCA380D02919DC2C6558BB6D8A5D);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
@@ -123,12 +123,12 @@ fn bench_prime_field_ec_short_weierstrass_mul_secp128r2(bench: &mut Bencher) {
         PhantomData,
     );
 
-    bench.iter(|| p.mul(black_box(0x128F826422EFD3BFB26F2E6EEA85BFEC), &ec));
+    bench.iter(|| p.mul(black_box(&0x128F826422EFD3BFB26F2E6EEA85BFEC.into()), &ec));
 }
 
 #[bench]
 fn bench_prime_field_ec_montgomery_mul_secp128r2(bench: &mut Bencher) {
-    let field = PrimeField::<0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFF>::new().unwrap();
+    let field = PrimeField::<{ 0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFF.into() }>::new().unwrap();
     let a = field.value(0xBE5BB569B67DB95875BB326ABC96194D);
     let b = field.value(1);
     let ec = MontgomeryEllipticCurve::new(field, a, b).unwrap();
@@ -137,5 +137,5 @@ fn bench_prime_field_ec_montgomery_mul_secp128r2(bench: &mut Bencher) {
         field.value(1),
     );
 
-    bench.iter(|| p.mul(black_box(0x128F826422EFD3BFB26F2E6EEA85BFEC), &ec));
+    bench.iter(|| p.mul(black_box(&0x128F826422EFD3BFB26F2E6EEA85BFEC.into()), &ec));
 }

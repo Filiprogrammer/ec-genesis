@@ -1,4 +1,4 @@
-use crate::bigint::u256::NonZeroU256WithInfinity;
+use crate::bigint::u512::NonZeroU512WithInfinity;
 use crate::field::{Field, SqrtResult};
 
 pub trait EllipticCurve<F: Field> {
@@ -8,7 +8,7 @@ pub trait EllipticCurve<F: Field> {
 
     // Find the total number of points on the curve.
     // On a finite field this number is within the interval [p+1-2*sqrt(p), p+1+2*sqrt(p)]
-    fn order(&self) -> NonZeroU256WithInfinity;
+    fn order(&self) -> NonZeroU512WithInfinity;
 }
 
 pub mod elliptic_curve_point;

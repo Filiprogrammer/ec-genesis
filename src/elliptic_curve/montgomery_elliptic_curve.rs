@@ -1,6 +1,6 @@
 use super::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use super::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
-use super::{EllipticCurve, NonZeroU256WithInfinity};
+use super::{EllipticCurve, NonZeroU512WithInfinity};
 use crate::field::{DepressedCubicRoots, Field, FieldValue, SqrtResult};
 use std::fmt::Display;
 
@@ -122,7 +122,7 @@ impl<F: Field> TryFrom<ShortWeierstrassEllipticCurve<F>> for MontgomeryEllipticC
     fn try_from(
         short_weierstrass_curve: ShortWeierstrassEllipticCurve<F>,
     ) -> Result<Self, Self::Error> {
-        if let NonZeroU256WithInfinity::Finite(order) = short_weierstrass_curve.order() {
+        if let NonZeroU512WithInfinity::Finite(order) = short_weierstrass_curve.order() {
             // order must be divisible by 4
             if order.get() & 3 != 0 {
                 return Err(Self::Error::OrderNotDivisibleBy4);
@@ -185,7 +185,7 @@ impl<F: Field> EllipticCurve<F> for MontgomeryEllipticCurve<F> {
         (t / (asquare - self.field.value(4))).expect("Curve must not be singular")
     }
 
-    fn order(&self) -> NonZeroU256WithInfinity {
+    fn order(&self) -> NonZeroU512WithInfinity {
         todo!();
     }
 }

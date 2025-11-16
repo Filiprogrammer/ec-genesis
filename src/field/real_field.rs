@@ -1,4 +1,5 @@
 use super::{DepressedCubicRoots, Field, FieldValue, SqrtResult};
+use crate::bigint::u256::U256;
 use crate::impl_operator;
 use crate::random;
 use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub, SubAssign};
@@ -30,9 +31,10 @@ impl Default for RealField {
 impl Field for RealField {
     type Value = RealFieldValue;
 
-    fn value(&self, number: u128) -> Self::Value {
+    fn value(&self, number: impl Into<U256>) -> Self::Value {
         Self::Value {
-            value: number as f64,
+            // TODO: This is not ideal
+            value: u128::try_from(number.into()).unwrap() as f64,
         }
     }
 
@@ -42,8 +44,8 @@ impl Field for RealField {
         }
     }
 
-    fn characteristic() -> u128 {
-        0
+    fn characteristic() -> U256 {
+        U256::MIN
     }
 
     // Find all values of x so that the following equation applies: 0 = x^3 + a*x + b

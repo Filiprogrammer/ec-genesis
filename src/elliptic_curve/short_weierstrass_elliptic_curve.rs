@@ -2,8 +2,8 @@ use super::elliptic_curve_point_counting::schoof;
 use super::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use super::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
 use super::EllipticCurve;
-use crate::bigint::i256::I256;
-use crate::bigint::u256::{NonZeroU256, NonZeroU256WithInfinity, U256};
+use crate::bigint::i512::I512;
+use crate::bigint::u512::{NonZeroU512, NonZeroU512WithInfinity, U512};
 use crate::field::{Field, FieldValue, SqrtResult};
 use std::fmt::Display;
 
@@ -45,7 +45,7 @@ impl<F: Field> ShortWeierstrassEllipticCurve<F> {
         a: F::Value,
         b: F::Value,
     ) -> Result<Self, ShortWeierstrassEllipticCurveConstructError> {
-        if matches!(F::characteristic(), 2 | 3) {
+        if F::characteristic() == 2 || F::characteristic() == 3 {
             // Transforming the General Weierstrass Form to the Short Weierstrass Form involves division by 2 and 3.
             // Thus the characteristic of the field must not be divisible by 2 or 3, since that would lead to division by zero.
             // Since the characteristic of a finite field is always prime, the only characteristics divisible by 2 or 3 are 2 or 3 themselves.
@@ -105,10 +105,10 @@ impl<F: Field> EllipticCurve<F> for ShortWeierstrassEllipticCurve<F> {
         (acube.mul_factor(1728 * 4) / reduced_disc).expect("Curve must not be singular")
     }
 
-    fn order(&self) -> NonZeroU256WithInfinity {
-        if F::characteristic() == 0 {
+    fn order(&self) -> NonZeroU512WithInfinity {
+        if F::characteristic().is_zero() {
             // The field is infinite, thus there is an infinite number of points on the curve, meaning the order is infinite.
-            return NonZeroU256WithInfinity::Infinity;
+            return NonZeroU512WithInfinity::Infinity;
         }
 
         let order = if F::characteristic() < SCHOOF_THRESHOLD {
@@ -117,10 +117,10 @@ impl<F: Field> EllipticCurve<F> for ShortWeierstrassEllipticCurve<F> {
         } else {
             // Use the Schoof algorithm on large order curves.
             let trace = schoof::frobenius_trace(self);
-            U256::from(F::characteristic() + 1) - I256::from(trace)
+            U512::from(F::characteristic() + 1u64) - I512::from(trace)
         };
 
-        NonZeroU256WithInfinity::Finite(NonZeroU256::new(order).expect("EC order must be positive"))
+        NonZeroU512WithInfinity::Finite(NonZeroU512::new(order).expect("EC order must be positive"))
     }
 }
 
@@ -140,7 +140,7 @@ fn evaluate_depressed_cubic<F: Field>(a: &F::Value, b: &F::Value, x: &F::Value) 
 // The return value is only 128 bits wide, since this is unsuited for large order curves anyway.
 fn count_points_naive<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> u128 {
     let mut order = 1; // Start at 1, since this includes the point at infinity
-    for x in 0..F::characteristic() {
+    for x in 0..u128::try_from(F::characteristic()).unwrap() {
         let ysquare = evaluate_depressed_cubic::<F>(&curve.a, &curve.b, &curve.field.value(x));
 
         if ysquare.is_additive_identity() {

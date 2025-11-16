@@ -1,14 +1,15 @@
+use crate::bigint::u256::U256;
 use crate::modular_arithmetic::modular_exponentiate;
 
-pub const fn fermat_primality_test<const P: u128>() -> bool {
+pub const fn fermat_primality_test<const P: U256>() -> bool {
     if P < 2 {
         return false;
     }
 
     let mut a = 2;
-    let max_a = if P > 9 { 9 } else { P };
+    let max_a = if P > 9 { 9 } else { P.try_into().ok().unwrap() };
     while a < max_a {
-        if modular_exponentiate::<P>(a, P - 1) != 1 {
+        if modular_exponentiate::<P>(a.into(), &(P - 1u64)) != 1 {
             return false;
         }
 

@@ -1,4 +1,5 @@
 use super::EllipticCurve;
+use crate::bigint::u256::U256;
 use crate::field::Field;
 
 pub trait EllipticCurvePoint {
@@ -7,7 +8,7 @@ pub trait EllipticCurvePoint {
 
 pub trait EllipticCurvePointOps<F: Field, C: EllipticCurve<F>> {
     fn add(&self, other: &Self, curve: &C) -> Self;
-    fn mul(&self, factor: u128, curve: &C) -> Self;
+    fn mul(&self, factor: &U256, curve: &C) -> Self;
     fn is_on_curve(&self, curve: &C) -> bool;
 }
 

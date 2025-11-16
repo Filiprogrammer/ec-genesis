@@ -74,9 +74,9 @@ impl U256 {
     }
 
     // Narrowing Barrett reduction/division with precalculated mu
-    pub const fn divrem_128_q128_const<const DIVISOR: u128>(&self) -> (u128, u128) {
-        let mu = const { U256DivisorU128::from(DIVISOR).mu };
-        divrem_128_q128!(self, DIVISOR, mu)
+    pub const fn divrem_128_q128_const<const DIVISOR: U256>(&self) -> (u128, u128) {
+        let mu = const { U256DivisorU128::from(<(_, _)>::from(DIVISOR).0).mu };
+        divrem_128_q128!(self, u128::try_from(DIVISOR).ok().unwrap(), mu)
     }
 
     pub const fn divrem_128_q128(&self, divisor: &U256DivisorU128) -> (u128, u128) {

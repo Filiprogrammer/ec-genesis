@@ -1,6 +1,7 @@
 use super::affine_elliptic_curve_point::AffineEllipticCurvePoint;
 use super::jacobian_elliptic_curve_point::JacobianEllipticCurvePoint;
 use super::{EllipticCurve, EllipticCurvePoint, EllipticCurvePointOps};
+use crate::bigint::u256::U256;
 use crate::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use crate::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use crate::elliptic_curve::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
@@ -185,7 +186,7 @@ impl<F: Field> EllipticCurvePointOps<F, ShortWeierstrassEllipticCurve<F>>
         todo!()
     }
 
-    fn mul(&self, factor: u128, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
+    fn mul(&self, factor: &U256, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
         todo!()
     }
 
@@ -201,7 +202,7 @@ impl<F: Field> EllipticCurvePointOps<F, WeierstrassEllipticCurve<F>>
         todo!()
     }
 
-    fn mul(&self, factor: u128, curve: &WeierstrassEllipticCurve<F>) -> Self {
+    fn mul(&self, factor: &U256, curve: &WeierstrassEllipticCurve<F>) -> Self {
         todo!()
     }
 

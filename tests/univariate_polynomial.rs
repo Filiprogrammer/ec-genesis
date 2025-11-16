@@ -1,3 +1,6 @@
+#![feature(adt_const_params, const_convert, const_trait_impl)]
+
+use elliptic_curve_rs::bigint::u256::U256;
 use elliptic_curve_rs::field::prime_field::PrimeField;
 use elliptic_curve_rs::field::real_field::RealField;
 use elliptic_curve_rs::field::Field;
@@ -21,10 +24,10 @@ fn test_real_field_univariate_polynomial_add() {
     real_field_unipoly_add(vec![1.0, 2.0, 3.0, 4.0], vec![4.0, 5.0, 6.0], vec![5.0, 7.0, 9.0, 4.0]);
 }
 
-fn prime_field_unipoly_add<const MODULUS: u128>(
-    acoeffs: Vec<u128>,
-    bcoeffs: Vec<u128>,
-    expected: Vec<u128>,
+fn prime_field_unipoly_add<const MODULUS: U256>(
+    acoeffs: Vec<impl Into<U256>>,
+    bcoeffs: Vec<impl Into<U256>>,
+    expected: Vec<impl Into<U256>>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let poly_ring = UnivariatePolynomialRing::new(field);
@@ -40,7 +43,7 @@ fn prime_field_unipoly_add<const MODULUS: u128>(
 #[test]
 fn test_prime_field_univariate_polynomial_add() {
     // (4x^3 + 3x^2 + 2x + 1) + (6x^2 + 5x + 4) = (4x^3 + 2x^2 + 0x + 5) (mod 7)
-    prime_field_unipoly_add::<7>(vec![1, 2, 3, 4], vec![4, 5, 6], vec![5, 0, 2, 4]);
+    prime_field_unipoly_add::<{ 7.into() }>(vec![1, 2, 3, 4], vec![4, 5, 6], vec![5, 0, 2, 4]);
 }
 
 fn real_field_unipoly_sub(acoeffs: Vec<f64>, bcoeffs: Vec<f64>, expected: Vec<f64>) {
@@ -65,10 +68,10 @@ fn test_real_field_univariate_polynomial_sub() {
     );
 }
 
-fn prime_field_unipoly_sub<const MODULUS: u128>(
-    acoeffs: Vec<u128>,
-    bcoeffs: Vec<u128>,
-    expected: Vec<u128>,
+fn prime_field_unipoly_sub<const MODULUS: U256>(
+    acoeffs: Vec<impl Into<U256>>,
+    bcoeffs: Vec<impl Into<U256>>,
+    expected: Vec<impl Into<U256>>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let poly_ring = UnivariatePolynomialRing::new(field);
@@ -84,7 +87,7 @@ fn prime_field_unipoly_sub<const MODULUS: u128>(
 #[test]
 fn test_prime_field_univariate_polynomial_sub() {
     // (2x^2 + 1x + 0) - (3x^3 + 4x^2 + 5x + 6) = (4x^3 + 5x^2 + 3x + 1) (mod 7)
-    prime_field_unipoly_sub::<7>(vec![0, 1, 2], vec![6, 5, 4, 3], vec![1, 3, 5, 4]);
+    prime_field_unipoly_sub::<{ 7.into() }>(vec![0, 1, 2], vec![6, 5, 4, 3], vec![1, 3, 5, 4]);
 }
 
 fn real_field_unipoly_mul(acoeffs: Vec<f64>, bcoeffs: Vec<f64>, expected: Vec<f64>) {
@@ -105,10 +108,10 @@ fn test_real_field_univariate_polynomial_mul() {
     real_field_unipoly_mul(vec![2.0, 3.0, 1.0], vec![5.0, 2.0], vec![10.0, 19.0, 11.0, 2.0]);
 }
 
-fn prime_field_unipoly_mul<const MODULUS: u128>(
-    acoeffs: Vec<u128>,
-    bcoeffs: Vec<u128>,
-    expected: Vec<u128>,
+fn prime_field_unipoly_mul<const MODULUS: U256>(
+    acoeffs: Vec<impl Into<U256>>,
+    bcoeffs: Vec<impl Into<U256>>,
+    expected: Vec<impl Into<U256>>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let poly_ring = UnivariatePolynomialRing::new(field);
@@ -124,7 +127,7 @@ fn prime_field_unipoly_mul<const MODULUS: u128>(
 #[test]
 fn test_prime_field_univariate_polynomial_mul() {
     // (x^2 + 3x + 2) * (2x + 5) = 2x^3 + 4x^2 + 5x + 3 (mod 7)
-    prime_field_unipoly_mul::<7>(vec![2, 3, 1], vec![5, 2], vec![3, 5, 4, 2]);
+    prime_field_unipoly_mul::<{ 7.into() }>(vec![2, 3, 1], vec![5, 2], vec![3, 5, 4, 2]);
 }
 
 fn real_field_unipoly_div(
@@ -173,10 +176,10 @@ fn test_real_field_univariate_polynomial_div() {
     );
 }
 
-fn prime_field_unipoly_div<const MODULUS: u128>(
-    acoeffs: Vec<u128>,
-    bcoeffs: Vec<u128>,
-    expected: Option<(Vec<u128>, Vec<u128>)>,
+fn prime_field_unipoly_div<const MODULUS: U256>(
+    acoeffs: Vec<impl Into<U256>>,
+    bcoeffs: Vec<impl Into<U256>>,
+    expected: Option<(Vec<impl Into<U256>>, Vec<impl Into<U256>>)>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let poly_ring = UnivariatePolynomialRing::new(field);
@@ -202,10 +205,14 @@ fn prime_field_unipoly_div<const MODULUS: u128>(
 #[test]
 fn test_prime_field_univariate_polynomial_div() {
     // (x^2 + 5x + 6) / (x + 2) = (x + 3) (mod 7)
-    prime_field_unipoly_div::<7>(vec![6, 5, 1], vec![2, 1], Some((vec![3, 1], vec![0])));
+    prime_field_unipoly_div::<{ 7.into() }>(vec![6, 5, 1], vec![2, 1], Some((vec![3, 1], vec![0])));
 
     // (2x^3 + x^2 + x + 2) / (x + 5) = (2x^2 + 5x + 4) | Remainder: 4 | (mod 7)
-    prime_field_unipoly_div::<7>(vec![10, 1, 1, 2], vec![5, 1], Some((vec![4, 5, 2], vec![4])));
+    prime_field_unipoly_div::<{ 7.into() }>(
+        vec![10, 1, 1, 2],
+        vec![5, 1],
+        Some((vec![4, 5, 2], vec![4])),
+    );
 }
 
 fn real_field_unipoly_gcd(acoeffs: Vec<f64>, bcoeffs: Vec<f64>, expected: Vec<f64>) {
@@ -245,10 +252,10 @@ fn test_real_field_univariate_polynomial_gcd() {
     real_field_unipoly_gcd(vec![0.0], vec![6.0, 2.0], vec![3.0, 1.0]);
 }
 
-fn prime_field_unipoly_gcd<const MODULUS: u128>(
-    acoeffs: Vec<u128>,
-    bcoeffs: Vec<u128>,
-    expected: Vec<u128>,
+fn prime_field_unipoly_gcd<const MODULUS: U256>(
+    acoeffs: Vec<impl Into<U256>>,
+    bcoeffs: Vec<impl Into<U256>>,
+    expected: Vec<impl Into<U256>>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let poly_ring = UnivariatePolynomialRing::new(field);
@@ -264,19 +271,19 @@ fn prime_field_unipoly_gcd<const MODULUS: u128>(
 #[test]
 fn test_prime_field_univariate_polynomial_gcd() {
     // gcd(3x^4 + 6x^3 + 3x^2 + 2x + 3, 2x^3 + 0x^2 + 5x + 1) = x + 4 (mod 7)
-    prime_field_unipoly_gcd::<7>(vec![3, 2, 3, 6, 3], vec![1, 5, 0, 2], vec![4, 1]);
+    prime_field_unipoly_gcd::<{ 7.into() }>(vec![3, 2, 3, 6, 3], vec![1, 5, 0, 2], vec![4, 1]);
 
     // gcd(2x + 6, 0) = x + 3 (mod 7)
-    prime_field_unipoly_gcd::<7>(vec![6, 2], vec![0], vec![3, 1]);
+    prime_field_unipoly_gcd::<{ 7.into() }>(vec![6, 2], vec![0], vec![3, 1]);
 }
 
-fn real_field_unipoly_pow(basecoeffs: Vec<f64>, exponent: u128, expected: Vec<f64>) {
+fn real_field_unipoly_pow(basecoeffs: Vec<f64>, exponent: impl Into<U256>, expected: Vec<f64>) {
     let field = RealField::new();
     let poly_ring = UnivariatePolynomialRing::new(field);
     let base = poly_ring.polynomial(basecoeffs.into_iter().map(|x| field.value(x)).collect());
     let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
 
-    let result = base.pow(exponent);
+    let result = base.pow(&exponent.into());
 
     assert!(result.coefficients() == &expected);
 }
@@ -291,17 +298,17 @@ fn test_real_field_univariate_polynomial_pow() {
     );
 }
 
-fn prime_field_unipoly_pow<const MODULUS: u128>(
-    basecoeffs: Vec<u128>,
-    exponent: u128,
-    expected: Vec<u128>,
+fn prime_field_unipoly_pow<const MODULUS: U256>(
+    basecoeffs: Vec<impl Into<U256>>,
+    exponent: impl Into<U256>,
+    expected: Vec<impl Into<U256>>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let poly_ring = UnivariatePolynomialRing::new(field);
     let base = poly_ring.polynomial(basecoeffs.into_iter().map(|x| field.value(x)).collect());
     let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
 
-    let result = base.pow(exponent);
+    let result = base.pow(&exponent.into());
 
     assert!(result.coefficients() == &expected);
 }
@@ -309,12 +316,12 @@ fn prime_field_unipoly_pow<const MODULUS: u128>(
 #[test]
 fn test_prime_field_univariate_polynomial_pow() {
     // (3x^2 + 2x + 1)^4 = (4x^8 + 6x^7 + 2x^6 + 4x^5 + 4x^4 + 6x^3 + x^2 + x + 1) (mod 7)
-    prime_field_unipoly_pow::<7>(vec![1, 2, 3], 4, vec![1, 1, 1, 6, 4, 4, 2, 6, 4]);
+    prime_field_unipoly_pow::<{ 7.into() }>(vec![1, 2, 3], 4, vec![1, 1, 1, 6, 4, 4, 2, 6, 4]);
 }
 
 fn real_field_unipoly_powmod(
     basecoeffs: Vec<f64>,
-    exponent: u128,
+    exponent: impl Into<U256>,
     modcoeffs: Vec<f64>,
     expected: Vec<f64>,
 ) {
@@ -325,7 +332,7 @@ fn real_field_unipoly_powmod(
     let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
 
     // More efficient alternative to `base.pow(exponent) % modulus`
-    let result = base.powmod(exponent, &modulus);
+    let result = base.powmod(&exponent.into(), &modulus);
 
     assert!(result.coefficients() == &expected);
 }
@@ -344,11 +351,11 @@ fn test_real_field_univariate_polynomial_powmod() {
     );
 }
 
-fn prime_field_unipoly_powmod<const MODULUS: u128>(
-    basecoeffs: Vec<u128>,
-    exponent: u128,
-    modcoeffs: Vec<u128>,
-    expected: Vec<u128>,
+fn prime_field_unipoly_powmod<const MODULUS: U256>(
+    basecoeffs: Vec<impl Into<U256>>,
+    exponent: impl Into<U256>,
+    modcoeffs: Vec<impl Into<U256>>,
+    expected: Vec<impl Into<U256>>,
 ) {
     let field = PrimeField::<MODULUS>::new().unwrap();
     let poly_ring = UnivariatePolynomialRing::new(field);
@@ -357,7 +364,7 @@ fn prime_field_unipoly_powmod<const MODULUS: u128>(
     let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
 
     // More efficient alternative to `base.pow(exponent) % modulus`
-    let result = base.powmod(exponent, &modulus);
+    let result = base.powmod(&exponent.into(), &modulus);
 
     assert!(result.coefficients() == &expected);
 }
@@ -365,8 +372,8 @@ fn prime_field_unipoly_powmod<const MODULUS: u128>(
 #[test]
 fn test_prime_field_univariate_polynomial_powmod() {
     // (3x^2 + 2x + 1)^4 mod (x^2 + 2) = (6x) (mod 7)
-    prime_field_unipoly_powmod::<7>(vec![1, 2, 3], 4, vec![2, 0, 1], vec![0, 6]);
+    prime_field_unipoly_powmod::<{ 7.into() }>(vec![1, 2, 3], 4, vec![2, 0, 1], vec![0, 6]);
 
     // (4x^3 + 3x^2 + 2x + 1)^5 mod (2x^2 + 4x + 6) = (4) (mod 7)
-    prime_field_unipoly_powmod::<7>(vec![1, 2, 3, 4], 5, vec![6, 4, 2], vec![4]);
+    prime_field_unipoly_powmod::<{ 7.into() }>(vec![1, 2, 3, 4], 5, vec![6, 4, 2], vec![4]);
 }

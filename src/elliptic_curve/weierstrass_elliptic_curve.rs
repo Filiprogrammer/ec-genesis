@@ -1,6 +1,6 @@
 use super::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use super::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
-use super::{EllipticCurve, NonZeroU256WithInfinity};
+use super::{EllipticCurve, NonZeroU512WithInfinity};
 use crate::field::{Field, SqrtResult};
 
 #[derive(Clone)]
@@ -76,7 +76,7 @@ impl<F: Field> EllipticCurve<F> for WeierstrassEllipticCurve<F> {
         todo!();
     }
 
-    fn order(&self) -> NonZeroU256WithInfinity {
+    fn order(&self) -> NonZeroU512WithInfinity {
         todo!();
     }
 }

@@ -1,3 +1,5 @@
+use crate::bigint::i256::I256;
+use crate::bigint::u256::U256;
 use crate::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use crate::field::{Field, FieldValue};
 use crate::modular_arithmetic::ChineseRemainderTheorem;
@@ -11,7 +13,7 @@ use division_polynomial::nth_division_polynomial;
 mod symbolic_point;
 use symbolic_point::ProjectiveSymbolicEllipticCurvePoint;
 
-pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> i128 {
+pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> I256 {
     let field = curve.field();
     let p = F::characteristic();
 
@@ -39,11 +41,12 @@ pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> i1
     //   Adding the point at infinity makes the total point count (and the Frobenius trace) even.
     //   Therefore: t \equiv 0 (mod 2)
     // Summary: If y^2 has root(s), t2 = 0. If not, t2 = 1.
-    let t2 = (y_squared.gcd(&(x.powmod(p, &y_squared) - &x)).degree() == 0).into();
+    let t2 = (y_squared.gcd(&(x.powmod(&p, &y_squared) - &x)).degree() == 0).into();
 
     // Overflow-free computation of 4 * sqrt(p) rounded down to the next integer
     let psqrt = p.isqrt();
-    let l_product_limit = 4 * psqrt + (2 * (p - psqrt * psqrt)) / psqrt;
+    let l_product_limit =
+        (U256::from(psqrt) << 2) + ((&p - U256::from(psqrt.widening_mul(psqrt))) << 1) / psqrt;
 
     let mut l = 2;
     let mut congruences = ChineseRemainderTheorem::new(t2, l);
@@ -55,7 +58,7 @@ pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> i1
         let div_poly = nth_division_polynomial(l, curve);
 
         // p_l = p mod l
-        let p_l = (p % l as u128) as u32;
+        let p_l = &p % l;
 
         // All following polynomials will be in the quotient ring F[x]/(\psi_l)
         let ring = UnivariatePolynomialRing::new(field);
@@ -63,17 +66,17 @@ pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> i1
             .expect("This division polynomial is guaranteed to be non-zero");
 
         let x = quotient_ring.residue(x.coefficients().clone());
-        let x_pow_p = x.pow(p);
-        let x_pow_p_squared = x_pow_p.pow(p);
+        let x_pow_p = x.pow(&p);
+        let x_pow_p_squared = x_pow_p.pow(&p);
 
         // Calculate y^p / y
         // y^p / y = y^(p - 1) = (y^2)^((p - 1) / 2) = (x^3 + ax + b)^((p - 1) / 2)
         // This gives us an x-only polynomial describing the factor of y.
         let y_squared = quotient_ring.residue(y_squared.coefficients().clone());
-        let y_pow_p_minus_1 = y_squared.pow(p / 2); // x-only part of y^p
+        let y_pow_p_minus_1 = y_squared.pow(&(&p >> 1)); // x-only part of y^p
 
         // y^(p^2) / y = (y^(p - 1))^(p + 1)
-        let y_pow_p_squared_minus_1 = y_pow_p_minus_1.pow(p + 1); // x-only part of y^(p^2)
+        let y_pow_p_squared_minus_1 = y_pow_p_minus_1.pow(&(&p + 1u32)); // x-only part of y^(p^2)
 
         // Frobenius image \pi(P) = (x^p, y^p)
         let pi_point = ProjectiveSymbolicEllipticCurvePoint::new(
@@ -116,12 +119,12 @@ pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> i1
         congruences.add_congruence(trace_remainder_candidate, l);
     }
 
-    let l_product = *congruences.mod_product();
+    let l_product = congruences.mod_product().clone();
     let trace_unsigned = congruences.solve();
 
     // Map the unsigned CRT-result into the interval [-2*sqrt(p), 2*sqrt(p)].
-    if trace_unsigned > (l_product / 2) {
-        trace_unsigned.cast_signed() - l_product.cast_signed()
+    if trace_unsigned > (&l_product >> 1) {
+        (trace_unsigned.wrapping_sub(&l_product)).cast_signed()
     } else {
         trace_unsigned.cast_signed()
     }
@@ -136,91 +139,91 @@ mod tests {
 
     #[test]
     fn test_frobenius_trace() {
-        let field = PrimeField::<7>::new().unwrap();
+        let field = PrimeField::<{ 7.into() }>::new().unwrap();
         let a = field.value(1);
         let b = field.value(0);
         let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
         let trace = frobenius_trace(&ec);
         assert_eq!(trace, 0);
 
-        let field = PrimeField::<7>::new().unwrap();
+        let field = PrimeField::<{ 7.into() }>::new().unwrap();
         let a = field.value(2);
         let b = field.value(3);
         let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
         let trace = frobenius_trace(&ec);
         assert_eq!(trace, 2);
 
-        let field = PrimeField::<43>::new().unwrap();
+        let field = PrimeField::<{ 43.into() }>::new().unwrap();
         let a = field.value(2);
         let b = field.value(3);
         let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
         let trace = frobenius_trace(&ec);
         assert_eq!(trace, -2);
 
-        let field = PrimeField::<47>::new().unwrap();
+        let field = PrimeField::<{ 47.into() }>::new().unwrap();
         let a = field.value(2);
         let b = field.value(3);
         let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
         let trace = frobenius_trace(&ec);
         assert_eq!(trace, 0);
 
-        let field = PrimeField::<83>::new().unwrap();
+        let field = PrimeField::<{ 83.into() }>::new().unwrap();
         let a = field.value(2);
         let b = field.value(5);
         let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
         let trace = frobenius_trace(&ec);
         assert_eq!(trace, -1);
 
-        let field = PrimeField::<103>::new().unwrap();
+        let field = PrimeField::<{ 103.into() }>::new().unwrap();
         let a = field.value(0);
         let b = field.value(7);
         let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
         let trace = frobenius_trace(&ec);
         assert_eq!(trace, -7);
 
-        let field = PrimeField::<2399>::new().unwrap();
+        let field = PrimeField::<{ 2399.into() }>::new().unwrap();
         let a = field.value(0);
         let b = field.value(7);
         let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
         let trace = frobenius_trace(&ec);
         assert_eq!(trace, 0);
 
-        let field = PrimeField::<32771>::new().unwrap();
+        let field = PrimeField::<{ 32771.into() }>::new().unwrap();
         let a = field.value(2);
         let b = field.value(3);
         let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
         let trace = frobenius_trace(&ec);
         assert_eq!(trace, 20);
 
-        let field = PrimeField::<65539>::new().unwrap();
+        let field = PrimeField::<{ 65539.into() }>::new().unwrap();
         let a = field.value(2);
         let b = field.value(3);
         let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
         let trace = frobenius_trace(&ec);
         assert_eq!(trace, 372);
 
-        let field = PrimeField::<1048583>::new().unwrap();
+        let field = PrimeField::<{ 1048583.into() }>::new().unwrap();
         let a = field.value(2);
         let b = field.value(3);
         let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
         let trace = frobenius_trace(&ec);
         assert_eq!(trace, 458);
 
-        let field = PrimeField::<16777259>::new().unwrap();
+        let field = PrimeField::<{ 16777259.into() }>::new().unwrap();
         let a = field.value(1);
         let b = field.value(2);
         let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
         let trace = frobenius_trace(&ec);
         assert_eq!(trace, 2628);
 
-        let field = PrimeField::<268435459>::new().unwrap();
+        let field = PrimeField::<{ 268435459.into() }>::new().unwrap();
         let a = field.value(1);
         let b = field.value(2);
         let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
         let trace = frobenius_trace(&ec);
         assert_eq!(trace, -20240);
 
-        let field = PrimeField::<4294967311>::new().unwrap();
+        let field = PrimeField::<{ 4294967311.into() }>::new().unwrap();
         let a = field.value(1);
         let b = field.value(2);
         let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();

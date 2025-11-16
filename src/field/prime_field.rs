@@ -1,4 +1,5 @@
 use super::{DepressedCubicRoots, Field, FieldValue, SqrtResult};
+use crate::bigint::u256::U256;
 use crate::impl_operator;
 use crate::modular_arithmetic::{
     modular_add, modular_exponentiate, modular_multiplicative_inverse, modular_multiply,
@@ -11,11 +12,11 @@ use std::fmt::Display;
 use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub, SubAssign};
 
 #[derive(Clone, Copy)]
-pub struct PrimeField<const P: u128>(());
+pub struct PrimeField<const P: U256>(());
 
 #[derive(Clone, PartialEq, Eq)]
-pub struct PrimeFieldValue<const P: u128> {
-    value: u128,
+pub struct PrimeFieldValue<const P: U256> {
+    value: U256,
 }
 
 #[derive(Debug)]
@@ -29,7 +30,7 @@ impl Display for NonPrimeModulusError {
 
 impl std::error::Error for NonPrimeModulusError {}
 
-impl<const P: u128> PrimeField<P> {
+impl<const P: U256> PrimeField<P> {
     pub const fn new() -> Result<Self, NonPrimeModulusError> {
         if !fermat_primality_test::<P>() {
             return Err(NonPrimeModulusError);
@@ -39,20 +40,22 @@ impl<const P: u128> PrimeField<P> {
     }
 }
 
-impl<const P: u128> Field for PrimeField<P> {
+impl<const P: U256> Field for PrimeField<P> {
     type Value = PrimeFieldValue<P>;
 
-    fn value(&self, number: u128) -> Self::Value {
-        Self::Value { value: number % P }
+    fn value(&self, number: impl Into<U256>) -> Self::Value {
+        Self::Value {
+            value: number.into() % P,
+        }
     }
 
     fn random_value(&self) -> Self::Value {
         Self::Value {
-            value: random::random_u128() % P,
+            value: random::random_u256() % P,
         }
     }
 
-    fn characteristic() -> u128 {
+    fn characteristic() -> U256 {
         P
     }
 
@@ -91,16 +94,16 @@ impl<const P: u128> Field for PrimeField<P> {
             // Determine the exponent
             let e_double = Self::Value {
                 value: modular_subtract::<P>(
-                    modular_exponentiate::<P>(P, rnd_poly.degree() as u128),
-                    1,
+                    &modular_exponentiate::<P>(P, &rnd_poly.degree().try_into().unwrap()),
+                    &U256::ONE,
                 ),
             };
-            let exponent = (e_double / Self::Value { value: 2 })
+            let exponent = (e_double / Self::Value { value: 2.into() })
                 .expect("div by 2 must succeed")
                 .value;
 
             // Compute the test polynomial
-            let h = rnd_poly.powmod(exponent, &f);
+            let h = rnd_poly.powmod(&exponent, &f);
 
             // Compute a nontrivial factor
             let g = (h - polynomial_ring.multiplicative_identity()).gcd(&f);
@@ -122,7 +125,7 @@ impl<const P: u128> Field for PrimeField<P> {
         };
 
         let reduced_quadratic_formula = |p: &Self::Value, q: &Self::Value| {
-            let p_half = (p / Self::Value { value: 2 }).expect("div by 2 must succeed");
+            let p_half = (p / Self::Value { value: 2.into() }).expect("div by 2 must succeed");
             let p_half_squared = &p_half * &p_half;
             match (p_half_squared - q).sqrt() {
                 SqrtResult::None => SqrtResult::<Self>::None,
@@ -158,17 +161,17 @@ impl<const P: u128> Field for PrimeField<P> {
     }
 }
 
-impl<const P: u128> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
+impl<const P: U256> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
     fn additive_identity() -> Self {
-        Self { value: 0 }
+        Self { value: U256::MIN }
     }
 
     fn multiplicative_identity() -> Self {
-        Self { value: 1 }
+        Self { value: U256::ONE }
     }
 
     fn is_additive_identity(&self) -> bool {
-        self.value == 0
+        self.value.is_zero()
     }
 
     fn is_multiplicative_identity(&self) -> bool {
@@ -177,35 +180,35 @@ impl<const P: u128> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
 
     fn add(&self, other: &Self) -> Self {
         Self {
-            value: modular_add::<P>(self.value, other.value),
+            value: modular_add::<P>(&self.value, &other.value),
         }
     }
 
     fn sub(&self, rhs: &Self) -> Self {
         Self {
-            value: modular_subtract::<P>(self.value, rhs.value),
+            value: modular_subtract::<P>(&self.value, &rhs.value),
         }
     }
 
     fn mul(&self, other: &Self) -> Self {
         Self {
-            value: modular_multiply::<P>(self.value, other.value),
+            value: modular_multiply::<P>(&self.value, &other.value),
         }
     }
 
     fn mul_factor(&self, factor: u32) -> Self {
         Self {
-            value: modular_multiply::<P>(factor as u128 % P, self.value),
+            value: modular_multiply::<P>(&(U256::new([factor.into(), 0, 0, 0]) % P), &self.value),
         }
     }
 
     fn multiplicative_inverse(&self) -> Option<Self> {
-        if self.value == 0 {
+        if self.value.is_zero() {
             return None;
         }
 
         Some(Self {
-            value: modular_multiplicative_inverse::<P>(self.value),
+            value: modular_multiplicative_inverse::<P>(self.value.clone()),
         })
     }
 
@@ -214,21 +217,16 @@ impl<const P: u128> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
     }
 
     fn sqrt(&self) -> SqrtResult<PrimeField<P>> {
-        match legendre::<P>(self.value) {
+        match legendre::<P>(self.value.clone()) {
             1 => {
                 if P & 3 != 3 {
                     todo!("Tonelli-Shanks algorithm not yet implemented");
                 } else {
-                    let positive_root = modular_exponentiate::<P>(self.value, (P + 1) / 4);
+                    let pos_root =
+                        modular_exponentiate::<P>(self.value.clone(), &((P + 1u64) >> 2));
+                    let neg_root = P - &pos_root;
 
-                    SqrtResult::Two(
-                        Self {
-                            value: positive_root,
-                        },
-                        Self {
-                            value: P - positive_root,
-                        },
-                    )
+                    SqrtResult::Two(Self { value: pos_root }, Self { value: neg_root })
                 }
             }
             0 => SqrtResult::One(Self::additive_identity()),
@@ -237,18 +235,18 @@ impl<const P: u128> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
     }
 
     fn is_square(&self) -> bool {
-        legendre::<P>(self.value) >= 0
+        legendre::<P>(self.value.clone()) >= 0
     }
 
     fn cbrt(&self) -> Self {
-        if self.value == 0 {
+        if self.value.is_zero() {
             todo!();
         }
 
         // https://www.sciencedirect.com/science/article/pii/S1877050921001022
-        let result = match P % 3 {
-            0 => modular_exponentiate::<P>(self.value, P / 3),
-            2 => modular_exponentiate::<P>(self.value, 2 * (P / 3) + 1),
+        let result = match P % 3u32 {
+            0 => modular_exponentiate::<P>(self.value.clone(), &(P / 3u32)),
+            2 => modular_exponentiate::<P>(self.value.clone(), &(((P / 3u32) << 1) + 1u32)),
             /*1*/ _ => todo!(),
         };
 
@@ -256,36 +254,36 @@ impl<const P: u128> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
     }
 }
 
-impl_operator!(Add, add, FieldValue::add, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: u128);
-impl_operator!(Sub, sub, FieldValue::sub, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: u128);
-impl_operator!(Mul, mul, FieldValue::mul, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: u128);
-impl_operator!(Div, div, FieldValue::div, PrimeFieldValue<P>, Option<PrimeFieldValue<P>>, const P: u128);
+impl_operator!(Add, add, FieldValue::add, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: U256);
+impl_operator!(Sub, sub, FieldValue::sub, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: U256);
+impl_operator!(Mul, mul, FieldValue::mul, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: U256);
+impl_operator!(Div, div, FieldValue::div, PrimeFieldValue<P>, Option<PrimeFieldValue<P>>, const P: U256);
 
-impl<const P: u128> AddAssign for PrimeFieldValue<P> {
+impl<const P: U256> AddAssign for PrimeFieldValue<P> {
     fn add_assign(&mut self, other: Self) {
-        self.value = modular_add::<P>(self.value, other.value);
+        self.value = modular_add::<P>(&self.value, &other.value);
     }
 }
 
-impl<const P: u128> AddAssign<&Self> for PrimeFieldValue<P> {
+impl<const P: U256> AddAssign<&Self> for PrimeFieldValue<P> {
     fn add_assign(&mut self, other: &Self) {
-        self.value = modular_add::<P>(self.value, other.value);
+        self.value = modular_add::<P>(&self.value, &other.value);
     }
 }
 
-impl<const P: u128> SubAssign for PrimeFieldValue<P> {
+impl<const P: U256> SubAssign for PrimeFieldValue<P> {
     fn sub_assign(&mut self, other: Self) {
-        self.value = modular_subtract::<P>(self.value, other.value);
+        self.value = modular_subtract::<P>(&self.value, &other.value);
     }
 }
 
-impl<const P: u128> SubAssign<&Self> for PrimeFieldValue<P> {
+impl<const P: U256> SubAssign<&Self> for PrimeFieldValue<P> {
     fn sub_assign(&mut self, other: &Self) {
-        self.value = modular_subtract::<P>(self.value, other.value);
+        self.value = modular_subtract::<P>(&self.value, &other.value);
     }
 }
 
-impl<const P: u128> Neg for PrimeFieldValue<P> {
+impl<const P: U256> Neg for PrimeFieldValue<P> {
     type Output = Self;
     fn neg(self) -> Self {
         Self::additive_identity() - self
@@ -293,10 +291,10 @@ impl<const P: u128> Neg for PrimeFieldValue<P> {
 }
 
 /// This function expects modulus to be at least 3.
-fn legendre<const P: u128>(a: u128) -> i8 {
-    match modular_exponentiate::<P>(a, (P - 1) / 2) {
-        1 => 1,
-        0 => 0,
+fn legendre<const P: U256>(a: U256) -> i8 {
+    match modular_exponentiate::<P>(a, &((P - 1u64) >> 1)) {
+        U256::ONE => 1,
+        U256::MIN => 0,
         _ => -1,
     }
 }

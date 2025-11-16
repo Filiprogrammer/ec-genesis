@@ -1,6 +1,7 @@
 use super::jacobian_elliptic_curve_point::JacobianEllipticCurvePoint;
 use super::projective_elliptic_curve_point::ProjectiveEllipticCurvePoint;
 use super::{EllipticCurve, EllipticCurvePoint, EllipticCurvePointOps};
+use crate::bigint::u256::U256;
 use crate::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
 use crate::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use crate::elliptic_curve::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
@@ -243,8 +244,8 @@ where
         }
     }
 
-    fn mul(&self, factor: u128, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
-        let mut r = if factor.is_multiple_of(2) {
+    fn mul(&self, factor: &U256, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
+        let mut r = if !factor.bit(0) {
             Self::PointAtInfinity(PhantomData)
         } else {
             self.clone()
@@ -291,7 +292,7 @@ impl<F: Field> EllipticCurvePointOps<F, WeierstrassEllipticCurve<F>>
         todo!()
     }
 
-    fn mul(&self, factor: u128, curve: &WeierstrassEllipticCurve<F>) -> Self {
+    fn mul(&self, factor: &U256, curve: &WeierstrassEllipticCurve<F>) -> Self {
         todo!()
     }
 
