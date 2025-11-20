@@ -495,25 +495,10 @@ impl_bigint_op!(UInt<N>, u64, Mul, mul, MulAssign, mul_assign, const N: usize);
 impl_bigint_op!(UInt<N>, u128, Mul, mul, MulAssign, mul_assign, const N: usize);
 
 // TODO: This could be moved to a macro
-const impl<const N: usize> BitAnd<u64> for UInt<N> {
-    type Output = u64;
-    fn bitand(self, other: u64) -> Self::Output {
-        &self & other
-    }
-}
-
-// TODO: This could be moved to a macro
 const impl<const N: usize> BitAnd<u128> for UInt<N> {
     type Output = u128;
     fn bitand(self, other: u128) -> Self::Output {
         &self & other
-    }
-}
-
-const impl<const N: usize> BitAnd<u64> for &UInt<N> {
-    type Output = u64;
-    fn bitand(self, other: u64) -> Self::Output {
-        self.0[0] & other
     }
 }
 
@@ -534,15 +519,6 @@ const impl<const N: usize> BitAnd<&UInt<N>> for &UInt<N> {
             i += 1;
         }
         result
-    }
-}
-
-const impl<const N: usize> BitAndAssign<u64> for UInt<N> {
-    fn bitand_assign(&mut self, other: u64) {
-        self.0[0] &= other;
-        self.0[1] = 0;
-        self.0[2] = 0;
-        self.0[3] = 0;
     }
 }
 

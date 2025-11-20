@@ -124,7 +124,7 @@ impl<F: Field> TryFrom<ShortWeierstrassEllipticCurve<F>> for MontgomeryEllipticC
     ) -> Result<Self, Self::Error> {
         if let NonZeroU256WithInfinity::Finite(order) = short_weierstrass_curve.order() {
             // order must be divisible by 4
-            if order.get() & 3u64 != 0 {
+            if order.get() & 3 != 0 {
                 return Err(Self::Error::OrderNotDivisibleBy4);
             }
         }
