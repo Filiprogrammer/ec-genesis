@@ -208,13 +208,13 @@ impl U256 {
     }
 }
 
-impl const From<u128> for U256 {
+const impl From<u128> for U256 {
     fn from(value: u128) -> Self {
         Self([value as u64, (value >> 64) as u64, 0, 0])
     }
 }
 
-impl const From<(u128, u128)> for U256 {
+const impl From<(u128, u128)> for U256 {
     fn from(x: (u128, u128)) -> Self {
         Self([
             x.0 as u64,
@@ -225,34 +225,34 @@ impl const From<(u128, u128)> for U256 {
     }
 }
 
-impl const TryFrom<usize> for U256 {
+const impl TryFrom<usize> for U256 {
     type Error = std::num::TryFromIntError;
     fn try_from(value: usize) -> Result<Self, Self::Error> {
         Ok(Self::from((value.try_into()?, 0)))
     }
 }
 
-impl const TryFrom<U256> for u64 {
+const impl TryFrom<U256> for u64 {
     type Error = ();
     fn try_from(value: U256) -> Result<Self, Self::Error> {
         (&value).try_into()
     }
 }
 
-impl const TryFrom<U256> for u128 {
+const impl TryFrom<U256> for u128 {
     type Error = ();
     fn try_from(value: U256) -> Result<Self, Self::Error> {
         (&value).try_into()
     }
 }
 
-impl const From<U256> for (u128, u128) {
+const impl From<U256> for (u128, u128) {
     fn from(value: U256) -> Self {
         (&value).into()
     }
 }
 
-impl const TryFrom<&U256> for u64 {
+const impl TryFrom<&U256> for u64 {
     type Error = ();
     fn try_from(value: &U256) -> Result<Self, Self::Error> {
         if value.0[1..] == [0; 3] {
@@ -263,7 +263,7 @@ impl const TryFrom<&U256> for u64 {
     }
 }
 
-impl const TryFrom<&U256> for u128 {
+const impl TryFrom<&U256> for u128 {
     type Error = ();
     fn try_from(value: &U256) -> Result<Self, Self::Error> {
         if value.0[2..] == [0; 2] {
@@ -274,7 +274,7 @@ impl const TryFrom<&U256> for u128 {
     }
 }
 
-impl const From<&U256> for (u128, u128) {
+const impl From<&U256> for (u128, u128) {
     fn from(value: &U256) -> Self {
         (
             value.0[0] as u128 | ((value.0[1] as u128) << 64),
@@ -283,13 +283,13 @@ impl const From<&U256> for (u128, u128) {
     }
 }
 
-impl const PartialEq<u64> for U256 {
+const impl PartialEq<u64> for U256 {
     fn eq(&self, other: &u64) -> bool {
         self.0[1..] == [0; 3] && (&self.0[0] == other)
     }
 }
 
-impl const PartialOrd<u64> for U256 {
+const impl PartialOrd<u64> for U256 {
     fn partial_cmp(&self, other: &u64) -> Option<Ordering> {
         let mut i = 4;
         while i > 1 {
@@ -304,13 +304,13 @@ impl const PartialOrd<u64> for U256 {
     }
 }
 
-impl const PartialEq<u128> for U256 {
+const impl PartialEq<u128> for U256 {
     fn eq(&self, other: &u128) -> bool {
         self.0[2..] == [0; 2] && &(self.0[0] as u128 | ((self.0[1] as u128) << 64)) == other
     }
 }
 
-impl const PartialOrd<u128> for U256 {
+const impl PartialOrd<u128> for U256 {
     fn partial_cmp(&self, other: &u128) -> Option<Ordering> {
         let mut i = 4;
         while i > 2 {
@@ -325,7 +325,7 @@ impl const PartialOrd<u128> for U256 {
     }
 }
 
-impl const PartialOrd for U256 {
+const impl PartialOrd for U256 {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         let mut i = 4;
         while i > 0 {
@@ -349,7 +349,7 @@ impl const PartialOrd for U256 {
 // - Assign<&$size> for U256
 macro_rules! impl_bigint_op {
     ($size:ident, $trait:ident, $fn:ident, $assign_trait:ident, $assign_fn:ident) => {
-        impl const $trait<$size> for U256 {
+        const impl $trait<$size> for U256 {
             type Output = U256;
             fn $fn(mut self, other: $size) -> Self::Output {
                 self.$assign_fn(&other); // Forwards to Assign<&$size> for U256
@@ -357,7 +357,7 @@ macro_rules! impl_bigint_op {
             }
         }
 
-        impl const $trait<&$size> for U256 {
+        const impl $trait<&$size> for U256 {
             type Output = U256;
             fn $fn(mut self, other: &$size) -> Self::Output {
                 self.$assign_fn(other); // Forwards to Assign<&$size> for U256
@@ -365,13 +365,13 @@ macro_rules! impl_bigint_op {
             }
         }
 
-        impl const $assign_trait<$size> for U256 {
+        const impl $assign_trait<$size> for U256 {
             fn $assign_fn(&mut self, other: $size) {
                 self.$assign_fn(&other); // Forwards to Assign<&$size> for U256
             }
         }
 
-        impl const $trait<$size> for &U256 {
+        const impl $trait<$size> for &U256 {
             type Output = U256;
             fn $fn(self, other: $size) -> Self::Output {
                 self.$fn(&other) // Forwards to <&$size> for &U256
@@ -380,7 +380,7 @@ macro_rules! impl_bigint_op {
     };
 }
 
-impl const Add<&u64> for &U256 {
+const impl Add<&u64> for &U256 {
     type Output = U256;
     fn add(self, other: &u64) -> Self::Output {
         let mut result = U256::MIN;
@@ -390,7 +390,7 @@ impl const Add<&u64> for &U256 {
     }
 }
 
-impl const Add<&u128> for &U256 {
+const impl Add<&u128> for &U256 {
     type Output = U256;
     fn add(self, other: &u128) -> Self::Output {
         let mut result = U256::MIN;
@@ -400,42 +400,42 @@ impl const Add<&u128> for &U256 {
     }
 }
 
-impl const Add<&U256> for &U256 {
+const impl Add<&U256> for &U256 {
     type Output = U256;
     fn add(self, other: &U256) -> Self::Output {
         self.checked_add(other).expect("addition must not overflow")
     }
 }
 
-impl const Add<&I256> for &U256 {
+const impl Add<&I256> for &U256 {
     type Output = U256;
     fn add(self, other: &I256) -> Self::Output {
         self.checked_add_signed(other).expect("addition must not overflow")
     }
 }
 
-impl const AddAssign<&u64> for U256 {
+const impl AddAssign<&u64> for U256 {
     fn add_assign(&mut self, other: &u64) {
         let carry = additive_op!(u64, carrying_add, self, *other).1;
         assert!(!carry, "addition must not overflow");
     }
 }
 
-impl const AddAssign<&u128> for U256 {
+const impl AddAssign<&u128> for U256 {
     fn add_assign(&mut self, other: &u128) {
         let carry = additive_op!(u128, carrying_add, self, *other).1;
         assert!(!carry, "addition must not overflow");
     }
 }
 
-impl const AddAssign<&Self> for U256 {
+const impl AddAssign<&Self> for U256 {
     fn add_assign(&mut self, other: &Self) {
         let carry = additive_op!(U256, carrying_add, self, other, self).1;
         assert!(!carry, "addition must not overflow");
     }
 }
 
-impl const AddAssign<&I256> for U256 {
+const impl AddAssign<&I256> for U256 {
     fn add_assign(&mut self, other: &I256) {
         // TODO: Implement this efficiently without allocating a new U256
         *self = self.checked_add_signed(other).expect("addition must not overflow");
@@ -447,7 +447,7 @@ impl_bigint_op!(u128, Add, add, AddAssign, add_assign);
 impl_bigint_op!(U256, Add, add, AddAssign, add_assign);
 impl_bigint_op!(I256, Add, add, AddAssign, add_assign);
 
-impl const Sub<&u64> for &U256 {
+const impl Sub<&u64> for &U256 {
     type Output = U256;
     fn sub(self, other: &u64) -> Self::Output {
         let mut result = U256::MIN;
@@ -457,7 +457,7 @@ impl const Sub<&u64> for &U256 {
     }
 }
 
-impl const Sub<&u128> for &U256 {
+const impl Sub<&u128> for &U256 {
     type Output = U256;
     fn sub(self, other: &u128) -> Self::Output {
         let mut result = U256::MIN;
@@ -467,42 +467,42 @@ impl const Sub<&u128> for &U256 {
     }
 }
 
-impl const Sub<&U256> for &U256 {
+const impl Sub<&U256> for &U256 {
     type Output = U256;
     fn sub(self, other: &U256) -> Self::Output {
         self.checked_sub(other).expect("subtraction must not overflow")
     }
 }
 
-impl const Sub<&I256> for &U256 {
+const impl Sub<&I256> for &U256 {
     type Output = U256;
     fn sub(self, other: &I256) -> Self::Output {
         self.checked_sub_signed(other).expect("subtraction must not overflow")
     }
 }
 
-impl const SubAssign<&u64> for U256 {
+const impl SubAssign<&u64> for U256 {
     fn sub_assign(&mut self, other: &u64) {
         let borrow = additive_op!(u64, borrowing_sub, self, *other).1;
         assert!(!borrow, "subtraction must not overflow");
     }
 }
 
-impl const SubAssign<&u128> for U256 {
+const impl SubAssign<&u128> for U256 {
     fn sub_assign(&mut self, other: &u128) {
         let borrow = additive_op!(u128, borrowing_sub, self, *other).1;
         assert!(!borrow, "subtraction must not overflow");
     }
 }
 
-impl const SubAssign<&Self> for U256 {
+const impl SubAssign<&Self> for U256 {
     fn sub_assign(&mut self, other: &Self) {
         let borrow = additive_op!(U256, borrowing_sub, self, other, self).1;
         assert!(!borrow, "subtraction must not overflow");
     }
 }
 
-impl const SubAssign<&I256> for U256 {
+const impl SubAssign<&I256> for U256 {
     fn sub_assign(&mut self, other: &I256) {
         if other.is_negative() {
             *self += U256::new(other.0).wrapping_neg();
@@ -517,7 +517,7 @@ impl_bigint_op!(u128, Sub, sub, SubAssign, sub_assign);
 impl_bigint_op!(U256, Sub, sub, SubAssign, sub_assign);
 impl_bigint_op!(I256, Sub, sub, SubAssign, sub_assign);
 
-impl const Mul<&u64> for &U256 {
+const impl Mul<&u64> for &U256 {
     type Output = U256;
     fn mul(self, other: &u64) -> Self::Output {
         let mut result = U256::MIN;
@@ -536,7 +536,7 @@ impl const Mul<&u64> for &U256 {
     }
 }
 
-impl const Mul<&u128> for &U256 {
+const impl Mul<&u128> for &U256 {
     type Output = U256;
     fn mul(self, other: &u128) -> Self::Output {
         let mut result = [0; 6];
@@ -559,14 +559,14 @@ impl const Mul<&u128> for &U256 {
     }
 }
 
-impl const Mul<&U256> for &U256 {
+const impl Mul<&U256> for &U256 {
     type Output = U256;
     fn mul(self, other: &U256) -> Self::Output {
         self.checked_mul(other).expect("multiplication must not overflow")
     }
 }
 
-impl const MulAssign<&u64> for U256 {
+const impl MulAssign<&u64> for U256 {
     fn mul_assign(&mut self, other: &u64) {
         let mut carry = 0u64;
         let mut i = 0;
@@ -582,14 +582,14 @@ impl const MulAssign<&u64> for U256 {
     }
 }
 
-impl const MulAssign<&u128> for U256 {
+const impl MulAssign<&u128> for U256 {
     fn mul_assign(&mut self, other: &u128) {
         // TODO: Implement this efficiently without allocating a new U256
         *self = &*self * other;
     }
 }
 
-impl const MulAssign<&Self> for U256 {
+const impl MulAssign<&Self> for U256 {
     fn mul_assign(&mut self, other: &Self) {
         // TODO: Implement this efficiently without allocating a new U256
         *self = self.checked_mul(other).expect("multiplication must not overflow");
@@ -601,7 +601,7 @@ impl_bigint_op!(u128, Mul, mul, MulAssign, mul_assign);
 impl_bigint_op!(U256, Mul, mul, MulAssign, mul_assign);
 
 // TODO: This could be moved to a macro
-impl const BitAnd<u64> for U256 {
+const impl BitAnd<u64> for U256 {
     type Output = u64;
     fn bitand(self, other: u64) -> Self::Output {
         &self & other
@@ -609,28 +609,28 @@ impl const BitAnd<u64> for U256 {
 }
 
 // TODO: This could be moved to a macro
-impl const BitAnd<u128> for U256 {
+const impl BitAnd<u128> for U256 {
     type Output = u128;
     fn bitand(self, other: u128) -> Self::Output {
         &self & other
     }
 }
 
-impl const BitAnd<u64> for &U256 {
+const impl BitAnd<u64> for &U256 {
     type Output = u64;
     fn bitand(self, other: u64) -> Self::Output {
         self.0[0] & other
     }
 }
 
-impl const BitAnd<u128> for &U256 {
+const impl BitAnd<u128> for &U256 {
     type Output = u128;
     fn bitand(self, other: u128) -> Self::Output {
         (self.0[0] as u128 | ((self.0[1] as u128) << 64)) & other
     }
 }
 
-impl const BitAnd<&U256> for &U256 {
+const impl BitAnd<&U256> for &U256 {
     type Output = U256;
     fn bitand(self, other: &U256) -> Self::Output {
         let mut result = U256::MIN;
@@ -643,7 +643,7 @@ impl const BitAnd<&U256> for &U256 {
     }
 }
 
-impl const BitAndAssign<u64> for U256 {
+const impl BitAndAssign<u64> for U256 {
     fn bitand_assign(&mut self, other: u64) {
         self.0[0] &= other;
         self.0[1] = 0;
@@ -652,7 +652,7 @@ impl const BitAndAssign<u64> for U256 {
     }
 }
 
-impl const BitAndAssign<u128> for U256 {
+const impl BitAndAssign<u128> for U256 {
     fn bitand_assign(&mut self, other: u128) {
         self.0[0] &= other as u64;
         self.0[1] &= (other >> 64) as u64;
@@ -661,7 +661,7 @@ impl const BitAndAssign<u128> for U256 {
     }
 }
 
-impl const BitAndAssign<&Self> for U256 {
+const impl BitAndAssign<&Self> for U256 {
     fn bitand_assign(&mut self, other: &Self) {
         let mut i = 0;
         while i < 4 {
@@ -673,7 +673,7 @@ impl const BitAndAssign<&Self> for U256 {
 
 impl_bigint_op!(U256, BitAnd, bitand, BitAndAssign, bitand_assign);
 
-impl const Not for U256 {
+const impl Not for U256 {
     type Output = U256;
     fn not(mut self) -> Self::Output {
         self.0[0] = !self.0[0];
@@ -684,7 +684,7 @@ impl const Not for U256 {
     }
 }
 
-impl const Not for &U256 {
+const impl Not for &U256 {
     type Output = U256;
     fn not(self) -> Self::Output {
         U256([!self.0[0], !self.0[1], !self.0[2], !self.0[3]])
@@ -696,7 +696,7 @@ pub struct U256DivisorU128 {
     mu: U256,
 }
 
-impl const From<u128> for U256DivisorU128 {
+const impl From<u128> for U256DivisorU128 {
     fn from(divisor: u128) -> Self {
         Self {
             divisor,

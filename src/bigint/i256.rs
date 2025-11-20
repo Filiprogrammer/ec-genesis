@@ -26,7 +26,7 @@ impl I256 {
     }
 }
 
-impl const From<i128> for I256 {
+const impl From<i128> for I256 {
     fn from(value: i128) -> Self {
         let extension = if value.is_negative() { u64::MAX } else { 0 };
         Self([value as u64, (value >> 64) as u64, extension, extension])
