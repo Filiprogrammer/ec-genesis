@@ -60,6 +60,24 @@ fn bench_prime_field_ec_short_weierstrass_mul_secp112r1(bench: &mut Bencher) {
 }
 
 #[bench]
+fn bench_prime_field_ec_short_weierstrass_mul_secp160r1(bench: &mut Bencher) {
+    let field =
+        PrimeField::<{ (0xFFFFFFFFFFFFFFFFFFFFFFFF7FFFFFFF, 0xFFFFFFFF).into() }>::new().unwrap();
+    let a = field.value((0xFFFFFFFFFFFFFFFFFFFFFFFF7FFFFFFC, 0xFFFFFFFF));
+    let b = field.value((0x54BD7A8B65ACF89F81D4D4ADC565FA45, 0x1C97BEFC));
+    let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
+    let p = AffineEllipticCurvePoint::Finite(
+        CoordinatesXY::new(
+            field.value((0x8EF573284664698968C38BB913CBFC82, 0x4A96B568)),
+            field.value((0x3168947D59DCC912042351377AC5FB32, 0x23A62855)),
+        ),
+        PhantomData,
+    );
+
+    bench.iter(|| p.mul(black_box(&(0xD0EE68361B411D651C44B483FC6D86B7, 0xE8F94238).into()), &ec));
+}
+
+#[bench]
 fn bench_prime_field_ec_short_weierstrass_from_montgomery_mul_32bit(bench: &mut Bencher) {
     let field = PrimeField::<{ 4294967291.into() }>::new().unwrap();
     let a = field.value(2);
@@ -138,4 +156,40 @@ fn bench_prime_field_ec_montgomery_mul_secp128r2(bench: &mut Bencher) {
     );
 
     bench.iter(|| p.mul(black_box(&0x128F826422EFD3BFB26F2E6EEA85BFEC.into()), &ec));
+}
+
+#[bench]
+fn bench_prime_field_ec_short_weierstrass_mul_curve25519(bench: &mut Bencher) {
+    let field = PrimeField::<
+        { (0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFED, 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF).into() },
+    >::new()
+    .unwrap();
+    let a = field.value((0xAAAAAAAAAAAAAAAAAAAAAA984914A144, 0x2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA));
+    let b = field.value((0xED097B425ED097B4260B5E9C7710C864, 0x7B425ED097B425ED097B425ED097B425));
+    let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
+    let p = AffineEllipticCurvePoint::Finite(
+        CoordinatesXY::new(
+            field.value((0xAAAAAAAAAAAAAAAAAAAAAAAAAAAD245A, 0x2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA)),
+            field.value((0x923D4D7E6D7C61B229E9C5A27ECED3D9, 0x20AE19A1B8A086B4E01EDD2C7748D14C)),
+        ),
+        PhantomData,
+    );
+
+    let factor = (0xF51EE547FB59880AB86F6590FDC731E8, 0x5091B5AC3E5646822AA7A6D8F11BDA29).into();
+    bench.iter(|| p.mul(black_box(&factor), &ec));
+}
+
+#[bench]
+fn bench_prime_field_ec_montgomery_mul_curve25519(bench: &mut Bencher) {
+    let field = PrimeField::<
+        { (0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFED, 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF).into() },
+    >::new()
+    .unwrap();
+    let a = field.value(486662);
+    let b = field.value(1);
+    let ec = MontgomeryEllipticCurve::new(field, a, b).unwrap();
+    let p = ProjectiveXZEllipticCurvePoint::new(field.value(9), field.value(1));
+
+    let factor = (0xF51EE547FB59880AB86F6590FDC731E8, 0x5091B5AC3E5646822AA7A6D8F11BDA29).into();
+    bench.iter(|| p.mul(black_box(&factor), &ec));
 }
