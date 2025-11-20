@@ -60,23 +60,27 @@ macro_rules! modmulinv {
 
 macro_rules! modexp {
     ($base:expr, $exponent:expr, $modmul_fn:tt) => {{
-        let (mut base, mut exponent) = ($base, $exponent);
+        let (mut base, exponent) = ($base, $exponent);
         let mut result = 1;
 
-        while exponent > 1 {
-            if exponent & 1 == 1 {
-                // Multiply
-                result = $modmul_fn!(result, base);
+        if let Some(exponent_msb) = exponent.checked_ilog2() {
+            let mut i = 0;
+            while i < exponent_msb {
+                if exponent.bit(i) {
+                    // Multiply
+                    result = $modmul_fn!(result, base);
+                }
+
+                // Square
+                base = $modmul_fn!(base, base);
+
+                i += 1;
             }
 
-            // Square
-            base = $modmul_fn!(base, base);
-            exponent >>= 1;
-        }
-
-        if exponent == 1 {
-            // Last multiply
-            result = $modmul_fn!(result, base);
+            if exponent.bit(exponent_msb) {
+                // Last multiply
+                result = $modmul_fn!(result, base);
+            }
         }
 
         result
