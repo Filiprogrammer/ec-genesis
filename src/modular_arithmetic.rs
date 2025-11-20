@@ -59,7 +59,7 @@ macro_rules! modmulinv {
 }
 
 macro_rules! modexp {
-    ($T:ty, $base:expr, $exponent:expr, $modmul_fn:tt) => {{
+    ($base:expr, $exponent:expr, $modmul_fn:tt) => {{
         let (mut base, mut exponent) = ($base, $exponent);
         let mut result = 1;
 
@@ -123,7 +123,7 @@ macro_rules! impl_modexp {
     ($(#[$attr:meta],)* $T:ty) => {
         $(#[$attr])*
         pub(super) const fn modexp<const P: u128>(base: $T, exponent: $T) -> $T {
-            modexp!($T, base, exponent, call_modmul)
+            modexp!(base, exponent, call_modmul)
         }
     };
 }
