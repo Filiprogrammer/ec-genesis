@@ -72,8 +72,9 @@ pub fn assert_eq_projective_point<const MODULUS: u128, C: EllipticCurve<PrimeFie
     point: ProjectiveEllipticCurvePoint<PrimeField<MODULUS>, C>,
     expected: (u128, u128, u128),
 ) {
-    assert!(point.x() / point.z() == field.value(expected.0) / field.value(expected.2));
-    assert!(point.y() / point.z() == field.value(expected.1) / field.value(expected.2));
+    let expected_z = field.value(expected.2);
+    assert!(point.x() / point.z() == field.value(expected.0) / &expected_z);
+    assert!(point.y() / point.z() == field.value(expected.1) / expected_z);
 }
 
 pub fn assert_eq_projectivexz_point<const MODULUS: u128, C: EllipticCurve<PrimeField<MODULUS>>>(
@@ -89,14 +90,12 @@ pub fn assert_eq_jacobian_point<const MODULUS: u128, C: EllipticCurve<PrimeField
     point: JacobianEllipticCurvePoint<PrimeField<MODULUS>, C>,
     expected: (u128, u128, u128),
 ) {
-    assert!(
-        point.x() / (point.z() * point.z())
-            == field.value(expected.0) / (field.value(expected.2) * field.value(expected.2))
-    );
+    let expected_z = field.value(expected.2);
+    let expected_z_squared = &expected_z * &expected_z;
+    assert!(point.x() / (point.z() * point.z()) == field.value(expected.0) / &expected_z_squared);
     assert!(
         point.y() / (point.z() * point.z() * point.z())
-            == field.value(expected.1)
-                / (field.value(expected.2) * field.value(expected.2) * field.value(expected.2))
+            == field.value(expected.1) / (expected_z_squared * expected_z)
     );
 }
 
