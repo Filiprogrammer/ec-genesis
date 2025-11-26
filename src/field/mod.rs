@@ -41,8 +41,9 @@ pub trait FieldValue<F: Field>:
     + Div<Self, Output = Option<Self>>
     + for<'a> Div<&'a Self, Output = Option<Self>>
 {
-    fn additive_identity() -> Self;
-    fn multiplicative_identity() -> Self;
+    const ADDITIVE_IDENTITY: Self;
+    const MULTIPLICATIVE_IDENTITY: Self;
+
     fn is_additive_identity(&self) -> bool;
     fn is_multiplicative_identity(&self) -> bool;
     fn add(&self, other: &Self) -> Self;

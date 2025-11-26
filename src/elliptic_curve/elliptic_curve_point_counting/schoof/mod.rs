@@ -25,8 +25,8 @@ pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> I2
     let y_squared = poly_ring.polynomial(vec![
         curve.b().clone(),
         curve.a().clone(),
-        F::Value::additive_identity(),
-        F::Value::multiplicative_identity(),
+        F::Value::ADDITIVE_IDENTITY,
+        F::Value::MULTIPLICATIVE_IDENTITY,
     ]);
     let x = poly_ring.polynomial(vec![field.value(0), field.value(1)]);
 

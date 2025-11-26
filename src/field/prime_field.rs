@@ -81,8 +81,8 @@ impl<const P: U256> Field for PrimeField<P> {
         let f = polynomial_ring.polynomial(vec![
             b.clone(),
             a.clone(),
-            Self::Value::additive_identity(),
-            Self::Value::multiplicative_identity(),
+            Self::Value::ADDITIVE_IDENTITY,
+            Self::Value::MULTIPLICATIVE_IDENTITY,
         ]);
 
         let mut iteration_count = 0;
@@ -136,7 +136,7 @@ impl<const P: U256> Field for PrimeField<P> {
 
         let (x1, quadratic) = match g.degree() {
             1 => {
-                let x1 = Self::Value::additive_identity() - &g.coefficients()[0];
+                let x1 = Self::Value::ADDITIVE_IDENTITY - &g.coefficients()[0];
                 let q = f / &g;
 
                 (x1, q)
@@ -144,7 +144,7 @@ impl<const P: U256> Field for PrimeField<P> {
             2 => {
                 let h = f / &g;
                 assert_eq!(h.degree(), 1);
-                let x1 = Self::Value::additive_identity() - &h.coefficients()[0];
+                let x1 = Self::Value::ADDITIVE_IDENTITY - &h.coefficients()[0];
 
                 (x1, g)
             }
@@ -162,13 +162,8 @@ impl<const P: U256> Field for PrimeField<P> {
 }
 
 impl<const P: U256> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
-    fn additive_identity() -> Self {
-        Self { value: U256::MIN }
-    }
-
-    fn multiplicative_identity() -> Self {
-        Self { value: U256::ONE }
-    }
+    const ADDITIVE_IDENTITY: Self = Self { value: U256::MIN };
+    const MULTIPLICATIVE_IDENTITY: Self = Self { value: U256::ONE };
 
     fn is_additive_identity(&self) -> bool {
         self.value.is_zero()
@@ -229,7 +224,7 @@ impl<const P: U256> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
                     SqrtResult::Two(Self { value: pos_root }, Self { value: neg_root })
                 }
             }
-            0 => SqrtResult::One(Self::additive_identity()),
+            0 => SqrtResult::One(Self::ADDITIVE_IDENTITY),
             _ => SqrtResult::None,
         }
     }
@@ -286,7 +281,7 @@ impl<const P: U256> SubAssign<&Self> for PrimeFieldValue<P> {
 impl<const P: U256> Neg for PrimeFieldValue<P> {
     type Output = Self;
     fn neg(self) -> Self {
-        Self::additive_identity() - self
+        Self::ADDITIVE_IDENTITY - self
     }
 }
 

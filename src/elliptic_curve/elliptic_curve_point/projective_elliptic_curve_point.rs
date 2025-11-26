@@ -28,9 +28,9 @@ impl<F: Field, C: EllipticCurve<F>> ProjectiveEllipticCurvePoint<F, C> {
 
     pub fn point_at_infinity() -> Self {
         Self {
-            x: F::Value::additive_identity(),
-            y: F::Value::multiplicative_identity(),
-            z: F::Value::additive_identity(),
+            x: F::Value::ADDITIVE_IDENTITY,
+            y: F::Value::MULTIPLICATIVE_IDENTITY,
+            z: F::Value::ADDITIVE_IDENTITY,
             _curve_marker: PhantomData,
         }
     }
@@ -73,7 +73,7 @@ impl<F: Field, C: EllipticCurve<F>> From<AffineEllipticCurvePoint<F, C>>
             AffineEllipticCurvePoint::Finite(affine_coords, _) => Self {
                 x: affine_coords.x().clone(),
                 y: affine_coords.y().clone(),
-                z: F::Value::multiplicative_identity(),
+                z: F::Value::MULTIPLICATIVE_IDENTITY,
                 _curve_marker: PhantomData,
             },
         }

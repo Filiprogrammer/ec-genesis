@@ -35,13 +35,13 @@ impl<F: Field> UnivariatePolynomialRing<F> {
 
     pub fn additive_identity(&self) -> UnivariatePolynomial<F> {
         UnivariatePolynomial {
-            coefficients: vec![F::Value::additive_identity()],
+            coefficients: vec![F::Value::ADDITIVE_IDENTITY],
         }
     }
 
     pub fn multiplicative_identity(&self) -> UnivariatePolynomial<F> {
         UnivariatePolynomial {
-            coefficients: vec![F::Value::multiplicative_identity()],
+            coefficients: vec![F::Value::MULTIPLICATIVE_IDENTITY],
         }
     }
 
@@ -136,7 +136,7 @@ impl<F: Field> UnivariatePolynomial<F> {
         if dividend_coeffs.len() < divisor_coeffs.len() {
             return Some((
                 Self {
-                    coefficients: vec![F::Value::additive_identity()],
+                    coefficients: vec![F::Value::ADDITIVE_IDENTITY],
                 },
                 self.clone(),
             ));
@@ -145,7 +145,7 @@ impl<F: Field> UnivariatePolynomial<F> {
         let quotient_degree = self.degree() - divisor.degree();
         let quotient_len = quotient_degree + 1;
         let mut quotient = Vec::with_capacity(quotient_len);
-        quotient.resize(quotient_len, F::Value::additive_identity());
+        quotient.resize(quotient_len, F::Value::ADDITIVE_IDENTITY);
 
         let mut remainder = self.clone();
 
@@ -223,7 +223,7 @@ impl<F: Field> UnivariatePolynomial<F> {
 
     pub fn pow(&self, exponent: &U256) -> Self {
         let mut result = Self {
-            coefficients: vec![F::Value::multiplicative_identity()],
+            coefficients: vec![F::Value::MULTIPLICATIVE_IDENTITY],
         };
 
         if let Some(exponent_msb) = exponent.checked_ilog2() {
@@ -243,7 +243,7 @@ impl<F: Field> UnivariatePolynomial<F> {
 
     pub fn powmod(&self, exponent: &U256, modulus: &Self) -> Self {
         let mut result = Self {
-            coefficients: vec![F::Value::multiplicative_identity()],
+            coefficients: vec![F::Value::MULTIPLICATIVE_IDENTITY],
         };
         let base = self % modulus;
 
@@ -315,7 +315,7 @@ fn sub_slice<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
 
     if lhs.len() < rhs.len() {
         for r in &rhs[lhs.len()..] {
-            result.push(F::Value::additive_identity() - r);
+            result.push(F::Value::ADDITIVE_IDENTITY - r);
         }
     } else {
         result.extend_from_slice(&lhs[rhs.len()..]);
@@ -329,7 +329,7 @@ fn sub_slice<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
 fn naive_mul<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
     let result_len = lhs.len() + rhs.len() - 1;
     let mut result = Vec::with_capacity(result_len);
-    result.resize(result_len, F::Value::additive_identity());
+    result.resize(result_len, F::Value::ADDITIVE_IDENTITY);
 
     for (a_exp, a) in lhs.iter().enumerate() {
         for (b_exp, b) in rhs.iter().enumerate() {
@@ -353,13 +353,13 @@ fn karatsuba_mul<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> 
     let (lhs_low, lhs_high) = if lhs.len() > m {
         lhs.split_at(m)
     } else {
-        (lhs, &[F::Value::additive_identity()] as &[_])
+        (lhs, &[F::Value::ADDITIVE_IDENTITY] as &[_])
     };
 
     let (rhs_low, rhs_high) = if rhs.len() > m {
         rhs.split_at(m)
     } else {
-        (rhs, &[F::Value::additive_identity()] as &[_])
+        (rhs, &[F::Value::ADDITIVE_IDENTITY] as &[_])
     };
 
     let z0 = mul_slice::<F>(lhs_low, rhs_low);
@@ -371,7 +371,7 @@ fn karatsuba_mul<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> 
     let m_plus_z2_len = m + z2.len();
     let mut result = Vec::with_capacity(m + max(m_plus_z2_len, z1.len()));
     result.extend_from_slice(&z0);
-    result.resize(2 * m, F::Value::additive_identity());
+    result.resize(2 * m, F::Value::ADDITIVE_IDENTITY);
     result.extend_from_slice(&z2);
 
     for (z1_exp, z1_coeff) in z1.iter().enumerate().take(m_plus_z2_len) {
@@ -391,7 +391,7 @@ fn mul_slice<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
     if (lhs.len() == 1 && lhs[0].is_additive_identity())
         || (rhs.len() == 1 && rhs[0].is_additive_identity())
     {
-        return vec![F::Value::additive_identity()];
+        return vec![F::Value::ADDITIVE_IDENTITY];
     }
 
     if lhs.len() < KARATSUBA_THRESHOLD || rhs.len() < KARATSUBA_THRESHOLD {

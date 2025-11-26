@@ -100,13 +100,8 @@ impl Field for RealField {
 }
 
 impl FieldValue<RealField> for RealFieldValue {
-    fn additive_identity() -> Self {
-        Self { value: 0.0 }
-    }
-
-    fn multiplicative_identity() -> Self {
-        Self { value: 1.0 }
-    }
+    const ADDITIVE_IDENTITY: Self = Self { value: 0.0 };
+    const MULTIPLICATIVE_IDENTITY: Self = Self { value: 1.0 };
 
     fn is_additive_identity(&self) -> bool {
         self.value == 0.0
@@ -224,6 +219,6 @@ impl SubAssign<&Self> for RealFieldValue {
 impl Neg for RealFieldValue {
     type Output = Self;
     fn neg(self) -> Self {
-        Self::additive_identity() - self
+        Self::ADDITIVE_IDENTITY - self
     }
 }

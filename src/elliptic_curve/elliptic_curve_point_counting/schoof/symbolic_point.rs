@@ -23,7 +23,7 @@ impl<F: Field> ProjectiveSymbolicEllipticCurvePoint<F> {
     pub fn point_at_infinity(quotient_ring: &UnivariatePolynomialQuotientRing<F>) -> Self {
         Self {
             x: quotient_ring.additive_identity(),
-            y_x_only: quotient_ring.residue(vec![F::Value::multiplicative_identity()]),
+            y_x_only: quotient_ring.residue(vec![F::Value::MULTIPLICATIVE_IDENTITY]),
             z: quotient_ring.additive_identity(),
         }
     }
@@ -55,8 +55,8 @@ impl<F: Field> ProjectiveSymbolicEllipticCurvePoint<F> {
         let y_squared = quotient_ring.residue(vec![
             curve.b().clone(),
             curve.a().clone(),
-            F::Value::additive_identity(),
-            F::Value::multiplicative_identity(),
+            F::Value::ADDITIVE_IDENTITY,
+            F::Value::MULTIPLICATIVE_IDENTITY,
         ]);
         let y_pow_4 = &y_squared * &y_squared;
 
@@ -118,8 +118,8 @@ impl<F: Field> ProjectiveSymbolicEllipticCurvePoint<F> {
         let y_squared = quotient_ring.residue(vec![
             curve.b().clone(),
             curve.a().clone(),
-            F::Value::additive_identity(),
-            F::Value::multiplicative_identity(),
+            F::Value::ADDITIVE_IDENTITY,
+            F::Value::MULTIPLICATIVE_IDENTITY,
         ]);
 
         let u_x_only_squared = &u_x_only * &u_x_only;

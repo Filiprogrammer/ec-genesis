@@ -29,8 +29,8 @@ impl<F: Field, C: EllipticCurve<F>> ProjectiveXZEllipticCurvePoint<F, C> {
 
     pub fn point_at_infinity() -> Self {
         Self {
-            x: F::Value::additive_identity(),
-            z: F::Value::additive_identity(),
+            x: F::Value::ADDITIVE_IDENTITY,
+            z: F::Value::ADDITIVE_IDENTITY,
             _curve_marker: PhantomData,
         }
     }
@@ -141,7 +141,7 @@ impl<F: Field>
 
             Self {
                 x: projectivexz_montgomery_point_x,
-                z: F::Value::multiplicative_identity(),
+                z: F::Value::MULTIPLICATIVE_IDENTITY,
                 _curve_marker: PhantomData,
             }
         } else {
@@ -308,7 +308,7 @@ impl<F: Field>
 
             Self {
                 x: weierstrass_point_x,
-                z: F::Value::multiplicative_identity(),
+                z: F::Value::MULTIPLICATIVE_IDENTITY,
                 _curve_marker: PhantomData,
             }
         } else {
