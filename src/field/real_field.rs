@@ -2,6 +2,7 @@ use super::{DepressedCubicRoots, Field, FieldValue, SqrtResult};
 use crate::bigint::u256::U256;
 use crate::impl_operator;
 use crate::random;
+use std::cmp::Ordering;
 use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub, SubAssign};
 
 #[derive(Clone, Copy)]
@@ -220,5 +221,11 @@ impl Neg for RealFieldValue {
     type Output = Self;
     fn neg(self) -> Self {
         Self::ADDITIVE_IDENTITY - self
+    }
+}
+
+impl PartialOrd for RealFieldValue {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        self.value.partial_cmp(&other.value)
     }
 }
