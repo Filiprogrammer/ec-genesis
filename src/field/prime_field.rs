@@ -91,19 +91,8 @@ impl<const P: U256> Field for PrimeField<P> {
             // Choose a random polynomial with degree less than 3
             let rnd_poly = polynomial_ring.random_polynomial(1, 2);
 
-            // Determine the exponent
-            let e_double = Self::Value {
-                value: modular_subtract::<P>(
-                    &modular_exponentiate::<P>(P, &rnd_poly.degree().try_into().unwrap()),
-                    &U256::ONE,
-                ),
-            };
-            let exponent = (e_double / Self::Value { value: 2.into() })
-                .expect("div by 2 must succeed")
-                .value;
-
             // Compute the test polynomial
-            let h = rnd_poly.powmod(&exponent, &f);
+            let h = rnd_poly.powmod(&((P - 1u32) / 2u32), &f);
 
             // Compute a nontrivial factor
             let g = (h - polynomial_ring.multiplicative_identity()).gcd(&f);
