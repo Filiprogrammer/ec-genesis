@@ -224,6 +224,32 @@ impl Neg for RealFieldValue {
     }
 }
 
+impl RealFieldValue {
+    pub fn sin(&self) -> Self {
+        Self {
+            value: self.value.sin(),
+        }
+    }
+
+    pub fn asin(&self) -> Self {
+        Self {
+            value: self.value.asin(),
+        }
+    }
+
+    pub fn cos(&self) -> Self {
+        Self {
+            value: self.value.cos(),
+        }
+    }
+
+    pub fn acos(&self) -> Self {
+        Self {
+            value: self.value.acos(),
+        }
+    }
+}
+
 impl PartialOrd for RealFieldValue {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         self.value.partial_cmp(&other.value)
