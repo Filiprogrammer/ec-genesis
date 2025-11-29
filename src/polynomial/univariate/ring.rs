@@ -261,6 +261,20 @@ impl<F: Field> UnivariatePolynomial<F> {
 
         result
     }
+
+    pub fn derivative(&self) -> Self {
+        let mut result = Vec::with_capacity(self.coefficients.len() - 1);
+
+        for (i, coeff) in self.coefficients.iter().enumerate().skip(1) {
+            result.push(coeff.mul_factor(i as u32));
+        }
+
+        prune_highest_zero_coefficients::<F>(&mut result);
+
+        Self {
+            coefficients: result,
+        }
+    }
 }
 
 use UnivariatePolynomial as UniPoly;
