@@ -137,8 +137,7 @@ impl<F: Field> TryFrom<ShortWeierstrassEllipticCurve<F>> for MontgomeryEllipticC
             let quadratic_residue = F::Value::mul(x, x).mul_factor(3) + short_weierstrass_a;
             match quadratic_residue.multiplicative_inverse() {
                 Some(v) => match v.sqrt() {
-                    SqrtResult::Two(s1, _) => Some(s1), // Choose one result arbitrarily
-                    SqrtResult::One(s) => Some(s),
+                    SqrtResult::Two(s, _) | SqrtResult::One(s) => Some(s),
                     SqrtResult::None => None,
                 },
                 None => None,
