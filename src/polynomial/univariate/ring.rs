@@ -275,6 +275,18 @@ impl<F: Field> UnivariatePolynomial<F> {
             coefficients: result,
         }
     }
+
+    pub fn evaluate(&self, x: &F::Value) -> F::Value {
+        let mut result = F::Value::ADDITIVE_IDENTITY;
+        let mut xpower = F::Value::MULTIPLICATIVE_IDENTITY;
+
+        for coeff in &self.coefficients {
+            result += FieldValue::mul(coeff, &xpower);
+            xpower = xpower * x;
+        }
+
+        result
+    }
 }
 
 use UnivariatePolynomial as UniPoly;
