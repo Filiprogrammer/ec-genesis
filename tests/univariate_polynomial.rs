@@ -397,6 +397,12 @@ fn prime_field_unipoly_find_roots<const MODULUS: U256>(
 
 #[test]
 fn test_prime_field_univariate_polynomial_find_roots() {
+    // 0 = 7x + 3 (mod 11) | x = 9
+    prime_field_unipoly_find_roots::<{ 11.into() }>(vec![3, 7], vec![9]);
+
+    // 0 = x^2 + 3 (mod 7) | x = 2, 5
+    prime_field_unipoly_find_roots::<{ 7.into() }>(vec![3, 0, 1], vec![2, 5]);
+
     // 0 = x^3 + x + 2 (mod 3) | x = 2
     prime_field_unipoly_find_roots::<{ 3.into() }>(vec![2, 1, 0, 1], vec![2]);
 
@@ -408,4 +414,21 @@ fn test_prime_field_univariate_polynomial_find_roots() {
 
     // 0 = x^3 + 9x + 1 (mod 11) | x = 1, 3, 7
     prime_field_unipoly_find_roots::<{ 11.into() }>(vec![1, 9, 0, 1], vec![1, 3, 7]);
+
+    // 0 = x^5 + 2x^4 + 13x^2 + 2x + 16 (mod 17) | x = 1, 2, 3, 4, 5
+    prime_field_unipoly_find_roots::<{ 17.into() }>(vec![16, 2, 13, 0, 2, 1], vec![1, 2, 3, 4, 5]);
+
+    // 0 = 2x^2 + 11 (mod 19) | x = 2, 17
+    prime_field_unipoly_find_roots::<{ 19.into() }>(vec![11, 0, 2], vec![2, 17]);
+
+    // 0 = 2x^3 + 3x^2 + 8x + 9 (mod 11) | x = 1, 5, 9
+    prime_field_unipoly_find_roots::<{ 11.into() }>(vec![9, 8, 3, 2], vec![1, 5, 9]);
+
+    // Polynomial with repeated factors
+    // 0 = x^3 + x^2 + 3 (mod 5) | x = 1, 2
+    prime_field_unipoly_find_roots::<{ 5.into() }>(vec![3, 0, 1, 1], vec![1, 2]);
+
+    // Polynomial with a zero derivative
+    // 0 = x^6 + 2x^3 + 1 (mod 3) | x = 2
+    prime_field_unipoly_find_roots::<{ 3.into() }>(vec![1, 0, 0, 2, 0, 0, 1], vec![2]);
 }
