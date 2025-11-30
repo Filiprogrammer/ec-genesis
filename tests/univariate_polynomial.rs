@@ -4,7 +4,7 @@ use elliptic_curve_rs::bigint::u256::U256;
 use elliptic_curve_rs::field::prime_field::PrimeField;
 use elliptic_curve_rs::field::real_field::RealField;
 use elliptic_curve_rs::field::Field;
-use elliptic_curve_rs::polynomial::univariate::UnivariatePolynomialRing;
+use elliptic_curve_rs::polynomial::univariate::{FindRoots, UnivariatePolynomialRing};
 
 fn real_field_unipoly_add(acoeffs: Vec<f64>, bcoeffs: Vec<f64>, expected: Vec<f64>) {
     let field = RealField::new();
@@ -376,4 +376,36 @@ fn test_prime_field_univariate_polynomial_powmod() {
 
     // (4x^3 + 3x^2 + 2x + 1)^5 mod (2x^2 + 4x + 6) = (4) (mod 7)
     prime_field_unipoly_powmod::<{ 7.into() }>(vec![1, 2, 3, 4], 5, vec![6, 4, 2], vec![4]);
+}
+
+fn prime_field_unipoly_find_roots<const MODULUS: U256>(
+    coeffs: Vec<impl Into<U256>>,
+    expected_roots: Vec<impl Into<U256>>,
+) {
+    let field = PrimeField::<MODULUS>::new().unwrap();
+    let poly_ring = UnivariatePolynomialRing::new(field);
+    let poly = poly_ring.polynomial(coeffs.into_iter().map(|x| field.value(x)).collect());
+    let expected_roots: Vec<_> = expected_roots.into_iter().map(|x| field.value(x)).collect();
+
+    let roots = poly.roots();
+
+    assert!(roots.len() == expected_roots.len());
+    for e in expected_roots {
+        assert_eq!(roots.iter().filter(|&x| x == &e).count(), 1);
+    }
+}
+
+#[test]
+fn test_prime_field_univariate_polynomial_find_roots() {
+    // 0 = x^3 + x + 2 (mod 3) | x = 2
+    prime_field_unipoly_find_roots::<{ 3.into() }>(vec![2, 1, 0, 1], vec![2]);
+
+    // 0 = x^3 + 4x + 3 (mod 5) | x = no solution
+    prime_field_unipoly_find_roots::<{ 5.into() }>(vec![3, 4, 0, 1], Vec::<u128>::new());
+
+    // 0 = x^3 + 2x + 3 (mod 7) | x = 6
+    prime_field_unipoly_find_roots::<{ 7.into() }>(vec![3, 2, 0, 1], vec![6]);
+
+    // 0 = x^3 + 9x + 1 (mod 11) | x = 1, 3, 7
+    prime_field_unipoly_find_roots::<{ 11.into() }>(vec![1, 9, 0, 1], vec![1, 3, 7]);
 }

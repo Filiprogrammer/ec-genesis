@@ -1,11 +1,10 @@
-use super::{DepressedCubicRoots, Field, FieldValue, SqrtResult};
+use super::{Field, FieldValue, SqrtResult};
 use crate::bigint::u256::U256;
 use crate::impl_operator;
 use crate::modular_arithmetic::{
     modular_add, modular_exponentiate, modular_multiplicative_inverse, modular_multiply,
     modular_subtract,
 };
-use crate::polynomial::univariate::UnivariatePolynomialRing;
 use crate::primes::fermat_primality_test;
 use crate::random;
 use std::fmt::Display;
@@ -57,96 +56,6 @@ impl<const P: U256> Field for PrimeField<P> {
 
     fn characteristic() -> U256 {
         P
-    }
-
-    fn solve_depressed_cubic(&self, a: &Self::Value, b: &Self::Value) -> DepressedCubicRoots<Self> {
-        if Self::characteristic() == 2 {
-            todo!("Cantor-Zassenhaus algorithm on field with characteristic 2 not yet implemented");
-        }
-
-        // Check whether the depressed cubic is square-free,
-        // if it is not, remove its repeated factors, to make it square-free.
-        let acube = a * a * a;
-        let bsquare = b * b;
-        if (acube.mul_factor(4) + bsquare.mul_factor(27)).is_additive_identity() {
-            // The depressed cubic is non-square-free
-            // Make it square-free, so it can be used by the Cantor-Zassenhaus algorithm.
-            // TODO: Make it square-free
-            todo!();
-        }
-
-        // The Cantor-Zassenhaus algorithm can now be used on the square-free cubic.
-        let polynomial_ring = UnivariatePolynomialRing::new(*self);
-        // f(x) = x^3 + ax + b
-        let f = polynomial_ring.polynomial(vec![
-            b.clone(),
-            a.clone(),
-            Self::Value::ADDITIVE_IDENTITY,
-            Self::Value::MULTIPLICATIVE_IDENTITY,
-        ]);
-
-        let mut iteration_count = 0;
-
-        let g = loop {
-            // Choose a random polynomial with degree less than 3
-            let rnd_poly = polynomial_ring.random_polynomial(1, 2);
-
-            // Compute the test polynomial
-            let h = rnd_poly.powmod(&((P - 1u32) / 2u32), &f);
-
-            // Compute a nontrivial factor
-            let g = (h - polynomial_ring.multiplicative_identity()).gcd(&f);
-
-            // Check whether g is a nontrivial factor. If not, try again.
-            if g.degree() >= 1 && g.degree() < f.degree() {
-                // Found a nontrivial factor
-                break g;
-            }
-
-            // TODO: This is not the most elegant solution, since it is not deterministic.
-            if iteration_count >= 50 {
-                // Still did not find a nontrivial factor after 50 iterations.
-                // Assuming that there is none.
-                return DepressedCubicRoots::None;
-            }
-
-            iteration_count += 1;
-        };
-
-        let reduced_quadratic_formula = |p: &Self::Value, q: &Self::Value| {
-            let p_half = (p / Self::Value { value: 2.into() }).expect("div by 2 must succeed");
-            let p_half_squared = &p_half * &p_half;
-            match (p_half_squared - q).sqrt() {
-                SqrtResult::None => SqrtResult::<Self>::None,
-                SqrtResult::One(v) => SqrtResult::One(v - &p_half),
-                SqrtResult::Two(v1, v2) => SqrtResult::Two(v1 - &p_half, v2 - &p_half),
-            }
-        };
-
-        let (x1, quadratic) = match g.degree() {
-            1 => {
-                let x1 = Self::Value::ADDITIVE_IDENTITY - &g.coefficients()[0];
-                let q = f / &g;
-
-                (x1, q)
-            }
-            2 => {
-                let h = f / &g;
-                assert_eq!(h.degree(), 1);
-                let x1 = Self::Value::ADDITIVE_IDENTITY - &h.coefficients()[0];
-
-                (x1, g)
-            }
-            _ => panic!("Unexpected degree of g"),
-        };
-
-        // Find the other roots
-        match reduced_quadratic_formula(&quadratic.coefficients()[1], &quadratic.coefficients()[0])
-        {
-            SqrtResult::None => DepressedCubicRoots::One(x1),
-            SqrtResult::One(x2) => DepressedCubicRoots::Two(x1, x2),
-            SqrtResult::Two(x2, x3) => DepressedCubicRoots::Three(x1, x2, x3),
-        }
     }
 }
 

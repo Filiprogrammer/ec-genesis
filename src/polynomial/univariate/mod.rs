@@ -6,3 +6,6 @@ pub use quotient_ring::{
     UnivariatePolynomialQuotientRing, UnivariatePolynomialQuotientRingConstructError,
     UnivariatePolynomialResidue,
 };
+
+mod root_finding;
+pub use root_finding::FindRoots;

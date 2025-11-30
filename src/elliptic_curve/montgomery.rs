@@ -1,7 +1,8 @@
 use super::EllipticCurve;
 use super::{ShortWeierstrassEllipticCurve, WeierstrassEllipticCurve};
 use crate::bigint::u512::NonZeroU512WithInfinity;
-use crate::field::{DepressedCubicRoots, Field, FieldValue, SqrtResult};
+use crate::field::{Field, FieldValue, SqrtResult};
+use crate::polynomial::univariate::{FindRoots, UnivariatePolynomial, UnivariatePolynomialRing};
 use std::fmt::Display;
 
 #[derive(Clone)]
@@ -116,7 +117,10 @@ impl<F: Field> TryFrom<WeierstrassEllipticCurve<F>> for MontgomeryEllipticCurve<
     }
 }
 
-impl<F: Field> TryFrom<ShortWeierstrassEllipticCurve<F>> for MontgomeryEllipticCurve<F> {
+impl<F: Field> TryFrom<ShortWeierstrassEllipticCurve<F>> for MontgomeryEllipticCurve<F>
+where
+    UnivariatePolynomial<F>: FindRoots<F>,
+{
     type Error = MontgomeryEllipticCurveFromWeierstrassError;
 
     fn try_from(
@@ -129,12 +133,8 @@ impl<F: Field> TryFrom<ShortWeierstrassEllipticCurve<F>> for MontgomeryEllipticC
             }
         }
 
-        let field = short_weierstrass_curve.field();
-        let short_weierstrass_a = short_weierstrass_curve.a();
-        let short_weierstrass_b = short_weierstrass_curve.b();
-
         let calculate_s = |x: &F::Value| {
-            let quadratic_residue = F::Value::mul(x, x).mul_factor(3) + short_weierstrass_a;
+            let quadratic_residue = F::Value::mul(x, x).mul_factor(3) + short_weierstrass_curve.a();
             match quadratic_residue.multiplicative_inverse() {
                 Some(v) => match v.sqrt() {
                     SqrtResult::Two(s, _) | SqrtResult::One(s) => Some(s),
@@ -144,26 +144,34 @@ impl<F: Field> TryFrom<ShortWeierstrassEllipticCurve<F>> for MontgomeryEllipticC
             }
         };
 
-        let (x, s) = match field.solve_depressed_cubic(short_weierstrass_a, short_weierstrass_b) {
-            DepressedCubicRoots::None => {
+        let field = short_weierstrass_curve.field();
+        let poly_ring = UnivariatePolynomialRing::new(field);
+        let y_squared = poly_ring.polynomial(vec![
+            short_weierstrass_curve.b().clone(),
+            short_weierstrass_curve.a().clone(),
+            field.value(0),
+            field.value(1),
+        ]);
+        let roots = y_squared.roots();
+
+        let (x, s) = match &roots[..] {
+            [] => {
                 panic!("An elliptic curve with even order must have at least one nontrivial 2-torsion point on a field with odd characteristic.")
                 // A 2-torsion point on an elliptic curve is any point that, when added to itself, results in the point at infinity.
                 // In the case of the short Weierstrass form, a nontrivial 2-torsion point has y = 0.
                 // The trivial 2-torsion point is just the point at infinity.
             }
-            DepressedCubicRoots::One(x) => calculate_s(&x)
+            [x] => calculate_s(x)
                 .map(|s| (x, s))
                 .ok_or(Self::Error::NoValidAffine2TorsionPoint)?,
-            DepressedCubicRoots::Two(_, _) => {
-                panic!("Depressed cubic must not have exactly two roots when discriminant != 0")
-            }
-            DepressedCubicRoots::Three(x1, x2, x3) => [x1, x2, x3]
+            [x1, x2, x3] => [x1, x2, x3]
                 .into_iter()
-                .find_map(|x| calculate_s(&x).map(|s| (x, s)))
+                .find_map(|x| calculate_s(x).map(|s| (x, s)))
                 .ok_or(Self::Error::NoValidAffine2TorsionPoint)?,
+            _ => panic!("Depressed cubic must not have exactly two roots when discriminant != 0"),
         };
 
-        Ok(Self::new_unchecked(field, (x * &s).mul_factor(3), s))
+        Ok(Self::new_unchecked(field, F::Value::mul(x, &s).mul_factor(3), s))
     }
 }
 

@@ -7,20 +7,12 @@ pub enum SqrtResult<F: Field> {
     Two(F::Value, F::Value),
 }
 
-pub enum DepressedCubicRoots<F: Field> {
-    None,
-    One(F::Value),
-    Two(F::Value, F::Value),
-    Three(F::Value, F::Value, F::Value),
-}
-
 pub trait Field: Sized + Copy {
     type Value: FieldValue<Self>;
 
     fn value(&self, value: impl Into<U256>) -> Self::Value;
     fn random_value(&self) -> Self::Value;
     fn characteristic() -> U256;
-    fn solve_depressed_cubic(&self, a: &Self::Value, b: &Self::Value) -> DepressedCubicRoots<Self>;
 }
 
 pub trait FieldValue<F: Field>:
