@@ -378,6 +378,41 @@ fn test_prime_field_univariate_polynomial_powmod() {
     prime_field_unipoly_powmod::<{ 7.into() }>(vec![1, 2, 3, 4], 5, vec![6, 4, 2], vec![4]);
 }
 
+fn real_field_unipoly_find_roots(coeffs: Vec<f64>, expected_roots: Vec<f64>) {
+    let field = RealField::new();
+    let poly_ring = UnivariatePolynomialRing::new(field);
+    let poly = poly_ring.polynomial(coeffs.into_iter().map(|x| field.value(x)).collect());
+    let expected_roots: Vec<_> = expected_roots.into_iter().map(|x| field.value(x)).collect();
+
+    let roots = poly.roots();
+
+    assert!(roots.len() == expected_roots.len());
+    for e in expected_roots {
+        assert_eq!(roots.iter().filter(|&x| x == &e).count(), 1);
+    }
+}
+
+#[test]
+fn test_real_field_univariate_polynomial_find_roots() {
+    // 0 = 7x + 14 | x = -2
+    real_field_unipoly_find_roots(vec![14.0, 7.0], vec![-2.0]);
+
+    // 0 = 4x^2 - 3x - 10 | x = -1.25, 2
+    real_field_unipoly_find_roots(vec![-10.0, -3.0, 4.0], vec![-1.25, 2.0]);
+
+    // 0 = 2x^2 - 4x + 2 | x = 1
+    real_field_unipoly_find_roots(vec![2.0, -4.0, 2.0], vec![1.0]);
+
+    // 0 = -x^2 - x - 1 | x = no solution
+    real_field_unipoly_find_roots(vec![-1.0, -1.0, -1.0], vec![]);
+
+    // 0 = x^3 - 6x - 9 | x = 3
+    real_field_unipoly_find_roots(vec![-9.0, -6.0, 0.0, 1.0], vec![3.0]);
+
+    // 0 = 2x^3 + 2x | x = 0
+    real_field_unipoly_find_roots(vec![0.0, 2.0, 0.0, 2.0], vec![0.0]);
+}
+
 fn prime_field_unipoly_find_roots<const MODULUS: U256>(
     coeffs: Vec<impl Into<U256>>,
     expected_roots: Vec<impl Into<U256>>,
