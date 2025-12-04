@@ -1,7 +1,6 @@
 use super::elliptic_curve_point_counting::schoof;
-use super::montgomery_elliptic_curve::MontgomeryEllipticCurve;
-use super::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
 use super::EllipticCurve;
+use super::{MontgomeryEllipticCurve, WeierstrassEllipticCurve};
 use crate::bigint::i512::I512;
 use crate::bigint::u512::{NonZeroU512, NonZeroU512WithInfinity, U512};
 use crate::field::{Field, FieldValue, SqrtResult};

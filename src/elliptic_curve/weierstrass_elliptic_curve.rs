@@ -1,6 +1,6 @@
-use super::montgomery_elliptic_curve::MontgomeryEllipticCurve;
-use super::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
-use super::{EllipticCurve, NonZeroU512WithInfinity};
+use super::EllipticCurve;
+use super::{MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve};
+use crate::bigint::u512::NonZeroU512WithInfinity;
 use crate::field::{Field, SqrtResult};
 
 #[derive(Clone)]

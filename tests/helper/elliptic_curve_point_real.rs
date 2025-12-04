@@ -1,9 +1,7 @@
-use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::affine_elliptic_curve_point::{
-    AffineCoordinates, AffineEllipticCurvePoint,
+use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::{
+    AffineCoordinates, AffineEllipticCurvePoint, JacobianEllipticCurvePoint,
+    ProjectiveEllipticCurvePoint, ProjectiveXZEllipticCurvePoint,
 };
-use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::jacobian_elliptic_curve_point::JacobianEllipticCurvePoint;
-use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::projective_elliptic_curve_point::ProjectiveEllipticCurvePoint;
-use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::projectivexz_elliptic_curve_point::ProjectiveXZEllipticCurvePoint;
 use elliptic_curve_rs::elliptic_curve::EllipticCurve;
 use elliptic_curve_rs::field::real_field::RealField;
 use std::marker::PhantomData;

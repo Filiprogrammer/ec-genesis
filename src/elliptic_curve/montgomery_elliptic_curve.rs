@@ -1,6 +1,6 @@
-use super::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
-use super::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
-use super::{EllipticCurve, NonZeroU512WithInfinity};
+use super::EllipticCurve;
+use super::{ShortWeierstrassEllipticCurve, WeierstrassEllipticCurve};
+use crate::bigint::u512::NonZeroU512WithInfinity;
 use crate::field::{DepressedCubicRoots, Field, FieldValue, SqrtResult};
 use std::fmt::Display;
 

@@ -1,4 +1,4 @@
-use crate::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
+use crate::elliptic_curve::ShortWeierstrassEllipticCurve;
 use crate::field::{Field, FieldValue};
 use crate::polynomial::univariate_polynomial::{UnivariatePolynomial, UnivariatePolynomialRing};
 
@@ -81,8 +81,7 @@ pub fn nth_division_polynomial<F: Field>(
 
 #[cfg(test)]
 mod tests {
-    use super::nth_division_polynomial;
-    use crate::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
+    use super::{nth_division_polynomial, ShortWeierstrassEllipticCurve};
     use crate::field::prime_field::PrimeField;
     use crate::field::Field;
 

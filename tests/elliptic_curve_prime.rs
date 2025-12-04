@@ -2,11 +2,11 @@
 
 use elliptic_curve_rs::bigint::u256::U256;
 use elliptic_curve_rs::bigint::u512::{NonZeroU512WithInfinity, U512};
-use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::projectivexz_elliptic_curve_point::ProjectiveXZEllipticCurvePoint;
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::EllipticCurvePointOps;
-use elliptic_curve_rs::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
-use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
-use elliptic_curve_rs::elliptic_curve::EllipticCurve;
+use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::ProjectiveXZEllipticCurvePoint;
+use elliptic_curve_rs::elliptic_curve::{
+    EllipticCurve, MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve,
+};
 use elliptic_curve_rs::field::prime_field::PrimeField;
 use elliptic_curve_rs::field::{Field, SqrtResult};
 mod helper;

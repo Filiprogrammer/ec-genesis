@@ -1,6 +1,6 @@
+use super::super::ShortWeierstrassEllipticCurve;
 use crate::bigint::i256::I256;
 use crate::bigint::u256::U256;
-use crate::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
 use crate::field::{Field, FieldValue};
 use crate::modular_arithmetic::ChineseRemainderTheorem;
 use crate::polynomial::univariate_polynomial::UnivariatePolynomialRing;
@@ -132,8 +132,7 @@ pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> I2
 
 #[cfg(test)]
 mod tests {
-    use super::frobenius_trace;
-    use crate::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
+    use super::{frobenius_trace, ShortWeierstrassEllipticCurve};
     use crate::field::prime_field::PrimeField;
     use crate::field::Field;
 

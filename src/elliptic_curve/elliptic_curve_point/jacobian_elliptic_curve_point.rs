@@ -1,10 +1,9 @@
-use super::affine_elliptic_curve_point::AffineEllipticCurvePoint;
-use super::projective_elliptic_curve_point::ProjectiveEllipticCurvePoint;
+use super::super::{
+    MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve, WeierstrassEllipticCurve,
+};
+use super::{AffineEllipticCurvePoint, ProjectiveEllipticCurvePoint};
 use super::{EllipticCurve, EllipticCurvePoint, EllipticCurvePointOps};
 use crate::bigint::u256::U256;
-use crate::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
-use crate::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
-use crate::elliptic_curve::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
 use crate::field::{Field, FieldValue};
 use std::fmt::Display;
 use std::marker::PhantomData;

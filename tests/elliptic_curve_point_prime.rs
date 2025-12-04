@@ -1,12 +1,12 @@
 #![feature(adt_const_params, const_convert, const_trait_impl)]
 
-use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::affine_elliptic_curve_point::AffineEllipticCurvePoint;
-use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::jacobian_elliptic_curve_point::JacobianEllipticCurvePoint;
-use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::projective_elliptic_curve_point::ProjectiveEllipticCurvePoint;
-use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::projectivexz_elliptic_curve_point::ProjectiveXZEllipticCurvePoint;
-use elliptic_curve_rs::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
-use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
-use elliptic_curve_rs::elliptic_curve::weierstrass_elliptic_curve::WeierstrassEllipticCurve;
+use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::{
+    AffineEllipticCurvePoint, JacobianEllipticCurvePoint, ProjectiveEllipticCurvePoint,
+    ProjectiveXZEllipticCurvePoint,
+};
+use elliptic_curve_rs::elliptic_curve::{
+    MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve, WeierstrassEllipticCurve,
+};
 use elliptic_curve_rs::field::prime_field::PrimeField;
 use elliptic_curve_rs::field::Field;
 mod helper;

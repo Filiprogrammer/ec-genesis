@@ -2,9 +2,9 @@
 
 use elliptic_curve_rs::bigint::u256::U256;
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::EllipticCurvePointOps;
-use elliptic_curve_rs::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
-use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
-use elliptic_curve_rs::elliptic_curve::EllipticCurve;
+use elliptic_curve_rs::elliptic_curve::{
+    EllipticCurve, MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve,
+};
 use elliptic_curve_rs::field::real_field::RealField;
 use elliptic_curve_rs::field::SqrtResult;
 use std::f64::consts::{FRAC_1_SQRT_2, SQRT_2};

@@ -1,4 +1,4 @@
-use crate::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
+use crate::elliptic_curve::ShortWeierstrassEllipticCurve;
 use crate::field::{Field, FieldValue};
 use crate::polynomial::univariate_polynomial_quotient_ring::{
     UnivariatePolynomialQuotientRing, UnivariatePolynomialResidue,
@@ -173,8 +173,7 @@ impl<F: Field> Eq for ProjectiveSymbolicEllipticCurvePoint<F> {}
 
 #[cfg(test)]
 mod tests {
-    use super::ProjectiveSymbolicEllipticCurvePoint;
-    use crate::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
+    use super::{ProjectiveSymbolicEllipticCurvePoint, ShortWeierstrassEllipticCurve};
     use crate::field::prime_field::PrimeField;
     use crate::field::Field;
     use crate::polynomial::univariate_polynomial::UnivariatePolynomialRing;

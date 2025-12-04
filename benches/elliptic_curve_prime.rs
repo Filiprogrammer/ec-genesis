@@ -1,13 +1,11 @@
 #![feature(const_convert, const_trait_impl, test)]
 extern crate test;
 
-use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::affine_elliptic_curve_point::{
-    AffineCoordinates, AffineEllipticCurvePoint,
-};
-use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::projectivexz_elliptic_curve_point::ProjectiveXZEllipticCurvePoint;
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::EllipticCurvePointOps;
-use elliptic_curve_rs::elliptic_curve::montgomery_elliptic_curve::MontgomeryEllipticCurve;
-use elliptic_curve_rs::elliptic_curve::short_weierstrass_elliptic_curve::ShortWeierstrassEllipticCurve;
+use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::{
+    AffineCoordinates, AffineEllipticCurvePoint, ProjectiveXZEllipticCurvePoint,
+};
+use elliptic_curve_rs::elliptic_curve::{MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve};
 use elliptic_curve_rs::field::prime_field::PrimeField;
 use elliptic_curve_rs::field::Field;
 use std::hint::black_box;

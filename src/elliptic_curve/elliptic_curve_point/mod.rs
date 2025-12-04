@@ -12,7 +12,16 @@ pub trait EllipticCurvePointOps<F: Field, C: EllipticCurve<F>> {
     fn is_on_curve(&self, curve: &C) -> bool;
 }
 
-pub mod affine_elliptic_curve_point;
-pub mod jacobian_elliptic_curve_point;
-pub mod projective_elliptic_curve_point;
-pub mod projectivexz_elliptic_curve_point;
+mod affine_elliptic_curve_point;
+pub use affine_elliptic_curve_point::{AffineCoordinates, AffineEllipticCurvePoint};
+
+mod jacobian_elliptic_curve_point;
+pub use jacobian_elliptic_curve_point::{
+    JacobianEllipticCurvePoint, JacobianEllipticCurvePointConstructError,
+};
+
+mod projective_elliptic_curve_point;
+pub use projective_elliptic_curve_point::ProjectiveEllipticCurvePoint;
+
+mod projectivexz_elliptic_curve_point;
+pub use projectivexz_elliptic_curve_point::ProjectiveXZEllipticCurvePoint;
