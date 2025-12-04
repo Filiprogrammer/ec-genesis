@@ -5,7 +5,7 @@ use crate::modular_arithmetic::{
     modular_add, modular_exponentiate, modular_multiplicative_inverse, modular_multiply,
     modular_subtract,
 };
-use crate::polynomial::univariate_polynomial::UnivariatePolynomialRing;
+use crate::polynomial::univariate::UnivariatePolynomialRing;
 use crate::primes::fermat_primality_test;
 use crate::random;
 use std::fmt::Display;

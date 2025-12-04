@@ -3,8 +3,7 @@ use crate::bigint::i256::I256;
 use crate::bigint::u256::U256;
 use crate::field::{Field, FieldValue};
 use crate::modular_arithmetic::ChineseRemainderTheorem;
-use crate::polynomial::univariate_polynomial::UnivariatePolynomialRing;
-use crate::polynomial::univariate_polynomial_quotient_ring::UnivariatePolynomialQuotientRing;
+use crate::polynomial::univariate::{UnivariatePolynomialQuotientRing, UnivariatePolynomialRing};
 use crate::primes::next_prime;
 
 mod division_polynomial;

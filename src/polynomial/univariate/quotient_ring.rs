@@ -1,4 +1,4 @@
-use super::univariate_polynomial::{UnivariatePolynomial, UnivariatePolynomialRing};
+use super::{UnivariatePolynomial, UnivariatePolynomialRing};
 use crate::bigint::u256::U256;
 use crate::field::Field;
 use crate::impl_operator;

@@ -1,6 +1,6 @@
 use crate::elliptic_curve::ShortWeierstrassEllipticCurve;
 use crate::field::{Field, FieldValue};
-use crate::polynomial::univariate_polynomial_quotient_ring::{
+use crate::polynomial::univariate::{
     UnivariatePolynomialQuotientRing, UnivariatePolynomialResidue,
 };
 
@@ -176,8 +176,9 @@ mod tests {
     use super::{ProjectiveSymbolicEllipticCurvePoint, ShortWeierstrassEllipticCurve};
     use crate::field::prime_field::PrimeField;
     use crate::field::Field;
-    use crate::polynomial::univariate_polynomial::UnivariatePolynomialRing;
-    use crate::polynomial::univariate_polynomial_quotient_ring::UnivariatePolynomialQuotientRing;
+    use crate::polynomial::univariate::{
+        UnivariatePolynomialQuotientRing, UnivariatePolynomialRing,
+    };
 
     #[test]
     fn test_poly_ec_point_projective_double_mod() {

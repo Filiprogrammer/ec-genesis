@@ -1,6 +1,6 @@
 use crate::elliptic_curve::ShortWeierstrassEllipticCurve;
 use crate::field::{Field, FieldValue};
-use crate::polynomial::univariate_polynomial::{UnivariatePolynomial, UnivariatePolynomialRing};
+use crate::polynomial::univariate::{UnivariatePolynomial, UnivariatePolynomialRing};
 
 // Calculate the nth division polynomial of the provided elliptic curve.
 // When n is even, the 2y-factor is omitted.

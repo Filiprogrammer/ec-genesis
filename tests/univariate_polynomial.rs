@@ -4,7 +4,7 @@ use elliptic_curve_rs::bigint::u256::U256;
 use elliptic_curve_rs::field::prime_field::PrimeField;
 use elliptic_curve_rs::field::real_field::RealField;
 use elliptic_curve_rs::field::Field;
-use elliptic_curve_rs::polynomial::univariate_polynomial::UnivariatePolynomialRing;
+use elliptic_curve_rs::polynomial::univariate::UnivariatePolynomialRing;
 
 fn real_field_unipoly_add(acoeffs: Vec<f64>, bcoeffs: Vec<f64>, expected: Vec<f64>) {
     let field = RealField::new();
