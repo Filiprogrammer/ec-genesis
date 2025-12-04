@@ -1,7 +1,7 @@
 #![feature(adt_const_params)]
 
 use elliptic_curve_rs::bigint::u256::U256;
-use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::EllipticCurvePointOps;
+use elliptic_curve_rs::elliptic_curve::point::EllipticCurvePointOps;
 use elliptic_curve_rs::elliptic_curve::{
     EllipticCurve, MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve,
 };

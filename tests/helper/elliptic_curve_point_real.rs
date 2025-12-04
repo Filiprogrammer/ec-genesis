@@ -1,4 +1,4 @@
-use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::{
+use elliptic_curve_rs::elliptic_curve::point::{
     AffineCoordinates, AffineEllipticCurvePoint, JacobianEllipticCurvePoint,
     ProjectiveEllipticCurvePoint, ProjectiveXZEllipticCurvePoint,
 };

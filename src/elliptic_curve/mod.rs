@@ -11,20 +11,20 @@ pub trait EllipticCurve<F: Field> {
     fn order(&self) -> NonZeroU512WithInfinity;
 }
 
-mod montgomery_elliptic_curve;
-pub use montgomery_elliptic_curve::{
+mod montgomery;
+pub use montgomery::{
     MontgomeryEllipticCurve, MontgomeryEllipticCurveConstructError,
     MontgomeryEllipticCurveFromWeierstrassError,
 };
 
-mod short_weierstrass_elliptic_curve;
-pub use short_weierstrass_elliptic_curve::{
+mod short_weierstrass;
+pub use short_weierstrass::{
     ShortWeierstrassEllipticCurve, ShortWeierstrassEllipticCurveConstructError,
 };
 
-mod weierstrass_elliptic_curve;
-pub use weierstrass_elliptic_curve::WeierstrassEllipticCurve;
+mod weierstrass;
+pub use weierstrass::WeierstrassEllipticCurve;
 
-pub mod elliptic_curve_point;
+pub mod point;
 
-mod elliptic_curve_point_counting;
+mod point_counting;

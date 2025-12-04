@@ -1,4 +1,4 @@
-use super::elliptic_curve_point_counting::schoof;
+use super::point_counting::schoof;
 use super::EllipticCurve;
 use super::{MontgomeryEllipticCurve, WeierstrassEllipticCurve};
 use crate::bigint::i512::I512;

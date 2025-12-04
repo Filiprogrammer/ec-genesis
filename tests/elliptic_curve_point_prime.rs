@@ -1,6 +1,6 @@
 #![feature(adt_const_params, const_convert, const_trait_impl)]
 
-use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::{
+use elliptic_curve_rs::elliptic_curve::point::{
     AffineEllipticCurvePoint, JacobianEllipticCurvePoint, ProjectiveEllipticCurvePoint,
     ProjectiveXZEllipticCurvePoint,
 };

@@ -1,8 +1,8 @@
 #![feature(const_convert, const_trait_impl, test)]
 extern crate test;
 
-use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::EllipticCurvePointOps;
-use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::{
+use elliptic_curve_rs::elliptic_curve::point::EllipticCurvePointOps;
+use elliptic_curve_rs::elliptic_curve::point::{
     AffineCoordinates, AffineEllipticCurvePoint, ProjectiveXZEllipticCurvePoint,
 };
 use elliptic_curve_rs::elliptic_curve::{MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve};
