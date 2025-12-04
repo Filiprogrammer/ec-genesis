@@ -9,12 +9,12 @@ use crate::field::{Field, FieldValue};
 use std::marker::PhantomData;
 
 #[derive(Clone)]
-pub struct CoordinatesXY<F: Field> {
+pub struct AffineCoordinates<F: Field> {
     x: F::Value,
     y: F::Value,
 }
 
-impl<F: Field> CoordinatesXY<F> {
+impl<F: Field> AffineCoordinates<F> {
     pub fn new(x: F::Value, y: F::Value) -> Self {
         Self { x, y }
     }
@@ -28,18 +28,18 @@ impl<F: Field> CoordinatesXY<F> {
     }
 }
 
-impl<F: Field> PartialEq for CoordinatesXY<F> {
+impl<F: Field> PartialEq for AffineCoordinates<F> {
     fn eq(&self, other: &Self) -> bool {
         self.x == other.x && self.y == other.y
     }
 }
 
-impl<F: Field> Eq for CoordinatesXY<F> {}
+impl<F: Field> Eq for AffineCoordinates<F> {}
 
 #[derive(Clone)]
 pub enum AffineEllipticCurvePoint<F: Field, C: EllipticCurve<F>> {
     PointAtInfinity(PhantomData<C>),
-    Finite(CoordinatesXY<F>, PhantomData<C>),
+    Finite(AffineCoordinates<F>, PhantomData<C>),
 }
 
 impl<F: Field, C: EllipticCurve<F>> EllipticCurvePoint for AffineEllipticCurvePoint<F, C> {
@@ -68,7 +68,7 @@ impl<F: Field, C: EllipticCurve<F>> From<ProjectiveEllipticCurvePoint<F, C>>
             Self::PointAtInfinity(PhantomData)
         } else {
             Self::Finite(
-                CoordinatesXY {
+                AffineCoordinates {
                     x: FieldValue::div(projective_point.x(), projective_point.z())
                         .expect("division by non-zero value must yield a result"),
                     y: FieldValue::div(projective_point.y(), projective_point.z())
@@ -92,7 +92,7 @@ impl<F: Field, C: EllipticCurve<F>> From<JacobianEllipticCurvePoint<F, C>>
                 FieldValue::mul(&jacobian_point_z_squared, jacobian_point.z());
 
             Self::Finite(
-                CoordinatesXY {
+                AffineCoordinates {
                     x: FieldValue::div(jacobian_point.x(), &jacobian_point_z_squared)
                         .expect("division by non-zero value must yield a result"),
                     y: FieldValue::div(jacobian_point.y(), &jacobian_point_z_cubed)
@@ -111,7 +111,7 @@ impl<F: Field> From<AffineEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>>
         // Both are Weierstrass, so nothing changes
         match weierstrass_point {
             AffineEllipticCurvePoint::Finite(coords, _) => {
-                Self::Finite(CoordinatesXY::new(coords.x, coords.y), PhantomData)
+                Self::Finite(AffineCoordinates::new(coords.x, coords.y), PhantomData)
             }
             AffineEllipticCurvePoint::PointAtInfinity(_) => Self::PointAtInfinity(PhantomData),
         }
@@ -127,7 +127,7 @@ impl<F: Field> From<AffineEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>
         // Both are Weierstrass, so nothing changes
         match short_weierstrass_point {
             AffineEllipticCurvePoint::Finite(coords, _) => {
-                Self::Finite(CoordinatesXY::new(coords.x, coords.y), PhantomData)
+                Self::Finite(AffineCoordinates::new(coords.x, coords.y), PhantomData)
             }
             AffineEllipticCurvePoint::PointAtInfinity(_) => Self::PointAtInfinity(PhantomData),
         }
@@ -187,7 +187,7 @@ impl<F: Field>
             let weierstrass_point_y = (y / montgomery_curve.b()).expect("B must not be zero");
 
             Self::Finite(
-                CoordinatesXY {
+                AffineCoordinates {
                     x: weierstrass_point_x,
                     y: weierstrass_point_y,
                 },
@@ -236,7 +236,7 @@ where
                         let x = F::Value::mul(&s, &s) - pc.x() - qc.x();
                         let y = F::Value::sub(pc.x(), &x) * s - pc.y();
 
-                        Self::Finite(CoordinatesXY::new(x, y), PhantomData)
+                        Self::Finite(AffineCoordinates::new(x, y), PhantomData)
                     }
                     None => Self::PointAtInfinity(PhantomData),
                 }

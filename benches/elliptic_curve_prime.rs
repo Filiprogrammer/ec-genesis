@@ -2,7 +2,7 @@
 extern crate test;
 
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::affine_elliptic_curve_point::{
-    AffineEllipticCurvePoint, CoordinatesXY,
+    AffineCoordinates, AffineEllipticCurvePoint,
 };
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::projectivexz_elliptic_curve_point::ProjectiveXZEllipticCurvePoint;
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::EllipticCurvePointOps;
@@ -21,7 +21,7 @@ fn bench_prime_field_ec_short_weierstrass_mul_32bit(bench: &mut Bencher) {
     let b = field.value(7);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let p = AffineEllipticCurvePoint::Finite(
-        CoordinatesXY::new(field.value(2778988650), field.value(3039179689)),
+        AffineCoordinates::new(field.value(2778988650), field.value(3039179689)),
         PhantomData,
     );
 
@@ -35,7 +35,10 @@ fn bench_prime_field_ec_short_weierstrass_mul_64bit(bench: &mut Bencher) {
     let b = field.value(7);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let p = AffineEllipticCurvePoint::Finite(
-        CoordinatesXY::new(field.value(10232412865062192859), field.value(13196661785484551053)),
+        AffineCoordinates::new(
+            field.value(10232412865062192859),
+            field.value(13196661785484551053),
+        ),
         PhantomData,
     );
 
@@ -49,7 +52,7 @@ fn bench_prime_field_ec_short_weierstrass_mul_secp112r1(bench: &mut Bencher) {
     let b = field.value(0x659EF8BA043916EEDE8911702B22);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let p = AffineEllipticCurvePoint::Finite(
-        CoordinatesXY::new(
+        AffineCoordinates::new(
             field.value(0x09487239995A5EE76B55F9C2F098),
             field.value(0xA89CE5AF8724C0A23E0E0FF77500),
         ),
@@ -67,7 +70,7 @@ fn bench_prime_field_ec_short_weierstrass_mul_secp160r1(bench: &mut Bencher) {
     let b = field.value((0x54BD7A8B65ACF89F81D4D4ADC565FA45, 0x1C97BEFC));
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let p = AffineEllipticCurvePoint::Finite(
-        CoordinatesXY::new(
+        AffineCoordinates::new(
             field.value((0x8EF573284664698968C38BB913CBFC82, 0x4A96B568)),
             field.value((0x3168947D59DCC912042351377AC5FB32, 0x23A62855)),
         ),
@@ -84,7 +87,7 @@ fn bench_prime_field_ec_short_weierstrass_from_montgomery_mul_32bit(bench: &mut 
     let b = field.value(3);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let p = AffineEllipticCurvePoint::Finite(
-        CoordinatesXY::new(field.value(3160400771), field.value(1531429664)),
+        AffineCoordinates::new(field.value(3160400771), field.value(1531429664)),
         PhantomData,
     );
 
@@ -109,7 +112,7 @@ fn bench_prime_field_ec_short_weierstrass_from_montgomery_mul_64bit(bench: &mut 
     let b = field.value(5);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let p = AffineEllipticCurvePoint::Finite(
-        CoordinatesXY::new(field.value(13592698433317153376), field.value(6070397830874983479)),
+        AffineCoordinates::new(field.value(13592698433317153376), field.value(6070397830874983479)),
         PhantomData,
     );
 
@@ -134,7 +137,7 @@ fn bench_prime_field_ec_short_weierstrass_mul_secp128r2(bench: &mut Bencher) {
     let b = field.value(0x5EEEFCA380D02919DC2C6558BB6D8A5D);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let p = AffineEllipticCurvePoint::Finite(
-        CoordinatesXY::new(
+        AffineCoordinates::new(
             field.value(0x7B6AA5D85E572983E6FB32A7CDEBC140),
             field.value(0x27B6916A894D3AEE7106FE805FC34B44),
         ),
@@ -168,7 +171,7 @@ fn bench_prime_field_ec_short_weierstrass_mul_curve25519(bench: &mut Bencher) {
     let b = field.value((0xED097B425ED097B4260B5E9C7710C864, 0x7B425ED097B425ED097B425ED097B425));
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let p = AffineEllipticCurvePoint::Finite(
-        CoordinatesXY::new(
+        AffineCoordinates::new(
             field.value((0xAAAAAAAAAAAAAAAAAAAAAAAAAAAD245A, 0x2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA)),
             field.value((0x923D4D7E6D7C61B229E9C5A27ECED3D9, 0x20AE19A1B8A086B4E01EDD2C7748D14C)),
         ),

@@ -1,6 +1,6 @@
 use elliptic_curve_rs::bigint::u256::U256;
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::affine_elliptic_curve_point::{
-    AffineEllipticCurvePoint, CoordinatesXY,
+    AffineCoordinates, AffineEllipticCurvePoint,
 };
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::jacobian_elliptic_curve_point::JacobianEllipticCurvePoint;
 use elliptic_curve_rs::elliptic_curve::elliptic_curve_point::projective_elliptic_curve_point::ProjectiveEllipticCurvePoint;
@@ -16,7 +16,7 @@ pub fn create_affine_point<const MODULUS: U256, C: EllipticCurve<PrimeField<MODU
 ) -> AffineEllipticCurvePoint<PrimeField<MODULUS>, C> {
     match raw {
         Some((x, y)) => AffineEllipticCurvePoint::Finite(
-            CoordinatesXY::new(field.value(x), field.value(y)),
+            AffineCoordinates::new(field.value(x), field.value(y)),
             PhantomData::<C>,
         ),
         None => AffineEllipticCurvePoint::PointAtInfinity(PhantomData),
