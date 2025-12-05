@@ -69,7 +69,7 @@ macro_rules! additive_op {
             ($result.0[i], carry) = $lhs.0[i].$fn($rhs.0[i], carry);
             i += 1;
         }
-        while (!$assign || carry) && i < (<$size>::BITS / 64) as usize {
+        while (!$assign || carry) && i < $lhs.0.len() {
             ($result.0[i], carry) = $lhs.0[i].$fn(0, carry);
             i += 1;
         }
