@@ -1,4 +1,5 @@
 use super::uint::UInt;
+use std::ops::Neg;
 
 #[derive(Clone, Debug)]
 #[derive_const(Eq, PartialEq)]
@@ -43,5 +44,13 @@ impl<const N: usize> const PartialEq<i128> for Int<N> {
         let extension = if self.is_negative() { u64::MAX } else { 0 };
         &(self.0[0] as i128 | ((self.0[1] as i128) << 64)) == other
             && self.0[2..] == [extension; N][2..]
+    }
+}
+
+impl<const N: usize> const Neg for Int<N> {
+    type Output = Self;
+
+    fn neg(self) -> Self::Output {
+        (!self.cast_unsigned() + 1u64).cast_signed()
     }
 }
