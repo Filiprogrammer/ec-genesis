@@ -252,6 +252,38 @@ pub const fn legendre<const P: U256>(a: U256) -> i8 {
     }
 }
 
+/// Calculate the modular square root of `n` modulo `P`.
+/// This function expects `P` to be an odd prime.
+pub const fn modular_sqrt<const P: U256>(n: U256) -> Option<U256> {
+    // TODO: Simplify to `n.clone()` once array has [const] Clone
+    match legendre::<P>(<(u128, u128)>::from(&n).into()) {
+        1 => {
+            if P & 3 != 3 {
+                todo!() // Tonelli-Shanks algorithm not yet implemented
+            } else {
+                Some(modular_exponentiate::<P>(n, &((P + 1u64) >> 2)))
+            }
+        }
+        0 => Some(U256::MIN),
+        _ => None,
+    }
+}
+
+/// Calculate the modular cube root of `n` modulo `P`.
+/// This function expects `P` to be a prime.
+pub const fn modular_cbrt<const P: U256>(n: U256) -> U256 {
+    if n.is_zero() {
+        return U256::MIN;
+    }
+
+    // https://www.sciencedirect.com/science/article/pii/S1877050921001022
+    match P % 3u32 {
+        0 => modular_exponentiate::<P>(n, &(P / 3u32)),
+        2 => modular_exponentiate::<P>(n, &(((P / 3u32) << 1) + 1u32)),
+        /*1*/ _ => todo!(),
+    }
+}
+
 /// Solve a system of congruences using the Chinese Remainder Theorem.
 /// This assumes that all moduli are coprime and that their product fits in 256 bits.
 pub struct ChineseRemainderTheorem {

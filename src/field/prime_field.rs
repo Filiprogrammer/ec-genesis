@@ -2,8 +2,8 @@ use super::{Field, FieldValue, SqrtResult};
 use crate::bigint::u256::U256;
 use crate::impl_operator;
 use crate::modular_arithmetic::{
-    legendre, modular_add, modular_exponentiate, modular_multiplicative_inverse, modular_multiply,
-    modular_subtract,
+    legendre, modular_add, modular_cbrt, modular_multiplicative_inverse, modular_multiply,
+    modular_sqrt, modular_subtract,
 };
 use crate::primes::fermat_primality_test;
 use crate::random;
@@ -110,20 +110,15 @@ impl<const P: U256> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
     }
 
     fn sqrt(&self) -> SqrtResult<PrimeField<P>> {
-        match legendre::<P>(self.value.clone()) {
-            1 => {
-                if P & 3 != 3 {
-                    todo!("Tonelli-Shanks algorithm not yet implemented");
-                } else {
-                    let pos_root =
-                        modular_exponentiate::<P>(self.value.clone(), &((P + 1u64) >> 2));
-                    let neg_root = P - &pos_root;
-
-                    SqrtResult::Two(Self { value: pos_root }, Self { value: neg_root })
-                }
+        if let Some(pos_root) = modular_sqrt::<P>(self.value.clone()) {
+            if pos_root.is_zero() {
+                SqrtResult::One(Self::ADDITIVE_IDENTITY)
+            } else {
+                let neg_root = P - &pos_root;
+                SqrtResult::Two(Self { value: pos_root }, Self { value: neg_root })
             }
-            0 => SqrtResult::One(Self::ADDITIVE_IDENTITY),
-            _ => SqrtResult::None,
+        } else {
+            SqrtResult::None
         }
     }
 
@@ -132,18 +127,9 @@ impl<const P: U256> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
     }
 
     fn cbrt(&self) -> Self {
-        if self.value.is_zero() {
-            todo!();
+        Self {
+            value: modular_cbrt::<P>(self.value.clone()),
         }
-
-        // https://www.sciencedirect.com/science/article/pii/S1877050921001022
-        let result = match P % 3u32 {
-            0 => modular_exponentiate::<P>(self.value.clone(), &(P / 3u32)),
-            2 => modular_exponentiate::<P>(self.value.clone(), &(((P / 3u32) << 1) + 1u32)),
-            /*1*/ _ => todo!(),
-        };
-
-        Self { value: result }
     }
 }
 
