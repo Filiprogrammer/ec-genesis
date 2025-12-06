@@ -337,6 +337,11 @@ fn test_prime_field_ec_short_weierstrass_order() {
     prime_field_ec_short_weierstrass_order::<{ 65539.into() }>(2, 3, 65168);
     prime_field_ec_short_weierstrass_order::<{ 1048583.into() }>(2, 3, 1048126);
     prime_field_ec_short_weierstrass_order::<{ 16777259.into() }>(1, 2, 16774632);
+
+    // secp256k1
+    prime_field_ec_short_weierstrass_order::<
+        { (0xfffffffffffffffffffffffefffffc2f, 0xffffffffffffffffffffffffffffffff).into() },
+    >(0, 7, (0xbaaedce6af48a03bbfd25e8cd0364141, 0xfffffffffffffffffffffffffffffffe));
 }
 
 fn prime_field_ec_short_weierstrass_discriminant<const MODULUS: U256>(
