@@ -5,7 +5,7 @@ use elliptic_curve_rs::bigint::u512::{NonZeroU512WithInfinity, U512};
 use elliptic_curve_rs::elliptic_curve::point::EllipticCurvePointOps;
 use elliptic_curve_rs::elliptic_curve::point::ProjectiveXZEllipticCurvePoint;
 use elliptic_curve_rs::elliptic_curve::{
-    EllipticCurve, MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve,
+    EllipticCurve, EllipticCurveOrder, MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve,
 };
 use elliptic_curve_rs::field::prime_field::PrimeField;
 use elliptic_curve_rs::field::{Field, SqrtResult};

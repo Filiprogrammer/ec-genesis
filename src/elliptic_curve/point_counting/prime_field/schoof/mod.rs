@@ -1,6 +1,7 @@
-use super::super::ShortWeierstrassEllipticCurve;
 use crate::bigint::i256::I256;
 use crate::bigint::u256::U256;
+use crate::elliptic_curve::ShortWeierstrassEllipticCurve;
+use crate::field::prime_field::{PrimeField, PrimeFieldValue};
 use crate::field::{Field, FieldValue};
 use crate::modular_arithmetic::ChineseRemainderTheorem;
 use crate::polynomial::univariate::{UnivariatePolynomialQuotientRing, UnivariatePolynomialRing};
@@ -12,11 +13,12 @@ use division_polynomial::nth_division_polynomial;
 mod symbolic_point;
 use symbolic_point::ProjectiveSymbolicEllipticCurvePoint;
 
-pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> I256 {
+pub fn frobenius_trace<const P: U256>(
+    curve: &ShortWeierstrassEllipticCurve<PrimeField<P>>,
+) -> I256 {
     let field = curve.field();
-    let p = F::characteristic();
 
-    if p <= 3 {
+    if P <= 3 {
         unimplemented!("This Schoof's algorithm implementation expects field characteristic > 3");
     }
 
@@ -24,8 +26,8 @@ pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> I2
     let y_squared = poly_ring.polynomial(vec![
         curve.b().clone(),
         curve.a().clone(),
-        F::Value::ADDITIVE_IDENTITY,
-        F::Value::MULTIPLICATIVE_IDENTITY,
+        PrimeFieldValue::<P>::ADDITIVE_IDENTITY,
+        PrimeFieldValue::<P>::MULTIPLICATIVE_IDENTITY,
     ]);
     let x = poly_ring.polynomial(vec![field.value(0), field.value(1)]);
 
@@ -40,12 +42,12 @@ pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> I2
     //   Adding the point at infinity makes the total point count (and the Frobenius trace) even.
     //   Therefore: t \equiv 0 (mod 2)
     // Summary: If y^2 has root(s), t2 = 0. If not, t2 = 1.
-    let t2 = (y_squared.gcd(&(x.powmod(&p, &y_squared) - &x)).degree() == 0).into();
+    let t2 = (y_squared.gcd(&(x.powmod(&P, &y_squared) - &x)).degree() == 0).into();
 
     // Overflow-free computation of 4 * sqrt(p) rounded down to the next integer
-    let psqrt = p.isqrt();
+    let psqrt = P.isqrt();
     let l_product_limit =
-        (U256::from(psqrt) << 2) + ((&p - U256::from(psqrt.widening_mul(psqrt))) << 1) / psqrt;
+        (U256::from(psqrt) << 2) + ((P - U256::from(psqrt.widening_mul(psqrt))) << 1) / psqrt;
 
     let mut l = 2;
     let mut congruences = ChineseRemainderTheorem::new(t2, l);
@@ -57,7 +59,7 @@ pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> I2
         let div_poly = nth_division_polynomial(l, curve);
 
         // p_l = p mod l
-        let p_l = &p % l;
+        let p_l = P % l;
 
         // All following polynomials will be in the quotient ring F[x]/(\psi_l)
         let ring = UnivariatePolynomialRing::new(field);
@@ -65,17 +67,17 @@ pub fn frobenius_trace<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> I2
             .expect("This division polynomial is guaranteed to be non-zero");
 
         let x = quotient_ring.residue(x.coefficients().clone());
-        let x_pow_p = x.pow(&p);
-        let x_pow_p_squared = x_pow_p.pow(&p);
+        let x_pow_p = x.pow(&P);
+        let x_pow_p_squared = x_pow_p.pow(&P);
 
         // Calculate y^p / y
         // y^p / y = y^(p - 1) = (y^2)^((p - 1) / 2) = (x^3 + ax + b)^((p - 1) / 2)
         // This gives us an x-only polynomial describing the factor of y.
         let y_squared = quotient_ring.residue(y_squared.coefficients().clone());
-        let y_pow_p_minus_1 = y_squared.pow(&(&p >> 1)); // x-only part of y^p
+        let y_pow_p_minus_1 = y_squared.pow(&(P >> 1)); // x-only part of y^p
 
         // y^(p^2) / y = (y^(p - 1))^(p + 1)
-        let y_pow_p_squared_minus_1 = y_pow_p_minus_1.pow(&(&p + 1u32)); // x-only part of y^(p^2)
+        let y_pow_p_squared_minus_1 = y_pow_p_minus_1.pow(&(P + 1u32)); // x-only part of y^(p^2)
 
         // Frobenius image \pi(P) = (x^p, y^p)
         let pi_point = ProjectiveSymbolicEllipticCurvePoint::new(

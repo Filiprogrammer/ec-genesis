@@ -1,6 +1,5 @@
 use super::EllipticCurve;
 use super::{MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve};
-use crate::bigint::u512::NonZeroU512WithInfinity;
 use crate::field::{Field, SqrtResult};
 
 #[derive(Clone)]
@@ -73,10 +72,6 @@ impl<F: Field> EllipticCurve<F> for WeierstrassEllipticCurve<F> {
     }
 
     fn j_invariant(&self) -> F::Value {
-        todo!();
-    }
-
-    fn order(&self) -> NonZeroU512WithInfinity {
         todo!();
     }
 }

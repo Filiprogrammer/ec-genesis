@@ -1,13 +1,7 @@
-use super::point_counting::schoof;
 use super::EllipticCurve;
 use super::{MontgomeryEllipticCurve, WeierstrassEllipticCurve};
-use crate::bigint::i512::I512;
-use crate::bigint::u512::{NonZeroU512, NonZeroU512WithInfinity, U512};
 use crate::field::{Field, FieldValue, SqrtResult};
 use std::fmt::Display;
-
-/// Minimum field characteristic at which the Schoof algorithm starts being used for point counting
-const SCHOOF_THRESHOLD: u128 = 170000;
 
 #[derive(Clone)]
 pub struct ShortWeierstrassEllipticCurve<F: Field> {
@@ -103,24 +97,6 @@ impl<F: Field> EllipticCurve<F> for ShortWeierstrassEllipticCurve<F> {
         let reduced_disc = depressed_cubic_reduced_discriminant::<F>(&self.a, &self.b);
         (acube.mul_factor(1728 * 4) / reduced_disc).expect("Curve must not be singular")
     }
-
-    fn order(&self) -> NonZeroU512WithInfinity {
-        if F::characteristic().is_zero() {
-            // The field is infinite, thus there is an infinite number of points on the curve, meaning the order is infinite.
-            return NonZeroU512WithInfinity::Infinity;
-        }
-
-        let order = if F::characteristic() < SCHOOF_THRESHOLD {
-            // Use the naive approach on small order curves.
-            count_points_naive(self).into()
-        } else {
-            // Use the Schoof algorithm on large order curves.
-            let trace = schoof::frobenius_trace(self);
-            U512::from(F::characteristic() + 1u64) - I512::from(trace)
-        };
-
-        NonZeroU512WithInfinity::Finite(NonZeroU512::new(order).expect("EC order must be positive"))
-    }
 }
 
 /// 4*a^3 + 27*b^2
@@ -133,21 +109,4 @@ fn depressed_cubic_reduced_discriminant<F: Field>(a: &F::Value, b: &F::Value) ->
 /// x^3 + ax + b
 fn evaluate_depressed_cubic<F: Field>(a: &F::Value, b: &F::Value, x: &F::Value) -> F::Value {
     F::Value::mul(x, x) * x + F::Value::mul(a, x) + b
-}
-
-// Naive point counting approach
-// The return value is only 128 bits wide, since this is unsuited for large order curves anyway.
-fn count_points_naive<F: Field>(curve: &ShortWeierstrassEllipticCurve<F>) -> u128 {
-    let mut order = 1; // Start at 1, since this includes the point at infinity
-    for x in 0..u128::try_from(F::characteristic()).unwrap() {
-        let ysquare = evaluate_depressed_cubic::<F>(&curve.a, &curve.b, &curve.field.value(x));
-
-        if ysquare.is_additive_identity() {
-            order += 1;
-        } else if ysquare.is_square() {
-            order += 2;
-        }
-    }
-
-    order
 }

@@ -1,4 +1,4 @@
-use super::EllipticCurve;
+use super::{EllipticCurve, EllipticCurveOrder};
 use super::{ShortWeierstrassEllipticCurve, WeierstrassEllipticCurve};
 use crate::bigint::u512::NonZeroU512WithInfinity;
 use crate::field::{Field, FieldValue, SqrtResult};
@@ -120,6 +120,7 @@ impl<F: Field> TryFrom<WeierstrassEllipticCurve<F>> for MontgomeryEllipticCurve<
 impl<F: Field> TryFrom<ShortWeierstrassEllipticCurve<F>> for MontgomeryEllipticCurve<F>
 where
     UnivariatePolynomial<F>: FindRoots<F>,
+    ShortWeierstrassEllipticCurve<F>: EllipticCurveOrder,
 {
     type Error = MontgomeryEllipticCurveFromWeierstrassError;
 
@@ -190,9 +191,5 @@ impl<F: Field> EllipticCurve<F> for MontgomeryEllipticCurve<F> {
         let asq_minus_3 = F::Value::sub(&asquare, &self.field.value(3));
         let t = (F::Value::mul(&asq_minus_3, &asq_minus_3) * asq_minus_3).mul_factor(256);
         (t / (asquare - self.field.value(4))).expect("Curve must not be singular")
-    }
-
-    fn order(&self) -> NonZeroU512WithInfinity {
-        todo!();
     }
 }
