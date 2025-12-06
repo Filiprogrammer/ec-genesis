@@ -8,6 +8,7 @@ use super::{EllipticCurve, EllipticCurvePoint, EllipticCurvePointOps};
 use crate::bigint::u256::U256;
 use crate::field::{Field, FieldValue};
 use std::marker::PhantomData;
+use std::ops::Neg;
 
 #[derive(Clone)]
 pub struct ProjectiveXZEllipticCurvePoint<F: Field, C: EllipticCurve<F>> {
@@ -328,6 +329,14 @@ impl<F: Field>
         ),
     ) -> Self {
         Self::from(ProjectiveXZEllipticCurvePoint::<F, WeierstrassEllipticCurve<F>>::from(args))
+    }
+}
+
+impl<F: Field, C: EllipticCurve<F>> Neg for ProjectiveXZEllipticCurvePoint<F, C> {
+    type Output = Self;
+
+    fn neg(self) -> Self::Output {
+        self
     }
 }
 
