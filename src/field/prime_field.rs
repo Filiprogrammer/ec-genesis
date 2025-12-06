@@ -2,7 +2,7 @@ use super::{Field, FieldValue, SqrtResult};
 use crate::bigint::u256::U256;
 use crate::impl_operator;
 use crate::modular_arithmetic::{
-    modular_add, modular_exponentiate, modular_multiplicative_inverse, modular_multiply,
+    legendre, modular_add, modular_exponentiate, modular_multiplicative_inverse, modular_multiply,
     modular_subtract,
 };
 use crate::primes::fermat_primality_test;
@@ -180,14 +180,5 @@ impl<const P: U256> Neg for PrimeFieldValue<P> {
     type Output = Self;
     fn neg(self) -> Self {
         Self::ADDITIVE_IDENTITY - self
-    }
-}
-
-/// This function expects modulus to be at least 3.
-fn legendre<const P: U256>(a: U256) -> i8 {
-    match modular_exponentiate::<P>(a, &((P - 1u64) >> 1)) {
-        U256::ONE => 1,
-        U256::MIN => 0,
-        _ => -1,
     }
 }

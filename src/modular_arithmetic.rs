@@ -242,6 +242,16 @@ pub const fn modular_exponentiate<const P: U256>(base: U256, exponent: &U256) ->
     auto_integer_size_call!(modexp, P, []base, [&]exponent)
 }
 
+/// Legendre symbol
+/// This function expects `modulus` to be an odd prime.
+pub const fn legendre<const P: U256>(a: U256) -> i8 {
+    match modular_exponentiate::<P>(a, &((P - 1u64) >> 1)) {
+        U256::ONE => 1,
+        U256::MIN => 0,
+        _ => -1,
+    }
+}
+
 /// Solve a system of congruences using the Chinese Remainder Theorem.
 /// This assumes that all moduli are coprime and that their product fits in 256 bits.
 pub struct ChineseRemainderTheorem {
