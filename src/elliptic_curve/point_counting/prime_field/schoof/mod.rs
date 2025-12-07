@@ -62,8 +62,7 @@ pub fn frobenius_trace<const P: U256>(
         let p_l = P % l;
 
         // All following polynomials will be in the quotient ring F[x]/(\psi_l)
-        let ring = UnivariatePolynomialRing::new(field);
-        let quotient_ring = UnivariatePolynomialQuotientRing::new(ring, div_poly)
+        let quotient_ring = UnivariatePolynomialQuotientRing::new(poly_ring, div_poly)
             .expect("This division polynomial is guaranteed to be non-zero");
 
         let x = quotient_ring.residue(x.coefficients().clone());
