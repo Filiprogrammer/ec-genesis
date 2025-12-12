@@ -263,13 +263,17 @@ impl<F: Field> UnivariatePolynomial<F> {
     }
 
     pub fn derivative(&self) -> Self {
-        let mut result = Vec::with_capacity(self.coefficients.len() - 1);
+        let mut result = Vec::with_capacity(max(self.coefficients.len() - 1, 1));
 
         for (i, coeff) in self.coefficients.iter().enumerate().skip(1) {
             result.push(coeff.mul_factor(i as u32));
         }
 
-        prune_highest_zero_coefficients::<F>(&mut result);
+        if result.is_empty() {
+            result.push(F::Value::ADDITIVE_IDENTITY);
+        } else {
+            prune_highest_zero_coefficients::<F>(&mut result);
+        }
 
         Self {
             coefficients: result,
