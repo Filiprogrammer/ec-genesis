@@ -230,7 +230,7 @@ impl<F: Field> UnivariatePolynomial<F> {
 
                 if exponent.bit(i) {
                     // Multiply
-                    result = &result * self;
+                    result = result * self;
                 }
             }
         }
@@ -252,7 +252,7 @@ impl<F: Field> UnivariatePolynomial<F> {
 
                 if exponent.bit(i) {
                     // Multiply
-                    result = (&result * &base) % modulus;
+                    result = (result * &base) % modulus;
                 }
             }
         }
