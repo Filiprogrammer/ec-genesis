@@ -245,9 +245,10 @@ impl<F: Field> UnivariatePolynomial<F> {
         let mut result = Self {
             coefficients: vec![F::Value::MULTIPLICATIVE_IDENTITY],
         };
-        let base = self % modulus;
 
         if let Some(exponent_msb) = exponent.checked_ilog2() {
+            let base = self % modulus;
+
             for i in (0..=exponent_msb).rev() {
                 // Square
                 result = (&result * &result) % modulus;
