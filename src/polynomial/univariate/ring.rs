@@ -5,7 +5,7 @@ use std::cmp::max;
 use std::ops::{Add, Div, Mul, Rem, Sub};
 
 /// Coefficient count at which Karatsuba algorithm starts being faster for multiplication
-const KARATSUBA_THRESHOLD: usize = 18;
+const KARATSUBA_THRESHOLD: usize = 64;
 
 #[derive(Clone, Copy)]
 pub struct UnivariatePolynomialRing<F: Field> {
@@ -425,7 +425,9 @@ fn mul_slice<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
         return vec![F::Value::ADDITIVE_IDENTITY];
     }
 
-    if lhs.len() < KARATSUBA_THRESHOLD || rhs.len() < KARATSUBA_THRESHOLD {
+    if lhs.len().max(rhs.len()) > 2 * lhs.len().min(rhs.len())
+        || lhs.len() * rhs.len() < KARATSUBA_THRESHOLD
+    {
         // Use naive multiplication for small degree polynomials.
         naive_mul::<F>(lhs, rhs)
     } else {
