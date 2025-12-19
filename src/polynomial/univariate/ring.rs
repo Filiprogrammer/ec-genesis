@@ -22,12 +22,11 @@ impl<F: Field> UnivariatePolynomialRing<F> {
     }
 
     // Coefficients are ordered by ascending exponents (x^0, x^1, x^2, x^3, ...)
-    pub fn polynomial(&self, coefficients: Vec<F::Value>) -> UnivariatePolynomial<F> {
+    pub fn polynomial(&self, mut coefficients: Vec<F::Value>) -> UnivariatePolynomial<F> {
         if coefficients.is_empty() {
             return self.additive_identity();
         }
 
-        let mut coefficients = coefficients;
         prune_highest_zero_coefficients::<F>(&mut coefficients);
 
         UnivariatePolynomial { coefficients }
@@ -316,20 +315,18 @@ fn prune_highest_zero_coefficients<F: Field>(coeffs: &mut Vec<F::Value>) {
 }
 
 fn add_slice<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
-    let result_len = max(lhs.len(), rhs.len());
-    let mut result = Vec::with_capacity(result_len);
-
-    let (acoeffs, bcoeffs) = if lhs.len() < rhs.len() {
+    let (shorter, longer) = if lhs.len() < rhs.len() {
         (lhs, rhs)
     } else {
         (rhs, lhs)
     };
+    let mut result = Vec::with_capacity(longer.len());
 
-    for (a, b) in acoeffs.iter().zip(bcoeffs.iter()) {
+    for (a, b) in shorter.iter().zip(longer.iter()) {
         result.push(a.add(b));
     }
 
-    result.extend_from_slice(&bcoeffs[acoeffs.len()..]);
+    result.extend_from_slice(&longer[shorter.len()..]);
 
     prune_highest_zero_coefficients::<F>(&mut result);
 
@@ -384,13 +381,13 @@ fn karatsuba_mul<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> 
     let (lhs_low, lhs_high) = if lhs.len() > m {
         lhs.split_at(m)
     } else {
-        (lhs, &[F::Value::ADDITIVE_IDENTITY] as &[_])
+        (lhs, &[F::Value::ADDITIVE_IDENTITY][..])
     };
 
     let (rhs_low, rhs_high) = if rhs.len() > m {
         rhs.split_at(m)
     } else {
-        (rhs, &[F::Value::ADDITIVE_IDENTITY] as &[_])
+        (rhs, &[F::Value::ADDITIVE_IDENTITY][..])
     };
 
     let z0 = mul_slice::<F>(lhs_low, rhs_low);
