@@ -51,11 +51,9 @@ impl<F: Field> UnivariatePolynomialRing<F> {
     ) -> UnivariatePolynomial<F> {
         let coefficients_len = max_degree + 1;
         let coefficients = loop {
-            let mut coefficients = Vec::with_capacity(coefficients_len);
-
-            for _ in 0..coefficients_len {
-                coefficients.push(self.field.random_value());
-            }
+            let mut coefficients = std::iter::repeat_with(|| self.field.random_value())
+                .take(coefficients_len)
+                .collect();
 
             prune_highest_zero_coefficients::<F>(&mut coefficients);
 
@@ -189,11 +187,11 @@ impl<F: Field> UnivariatePolynomial<F> {
             Some(inverse) => inverse,
             None => return self.clone(),
         };
-        let mut result = Vec::with_capacity(self.coefficients.len());
-
-        for coeff in &self.coefficients {
-            result.push(FieldValue::mul(coeff, &normalization_factor));
-        }
+        let result = self
+            .coefficients
+            .iter()
+            .map(|c| FieldValue::mul(c, &normalization_factor))
+            .collect();
 
         Self {
             coefficients: result,
@@ -301,15 +299,10 @@ impl_operator!(Div, div, UniPoly::div, UniPoly<F>, UniPoly<F>, F: Field);
 impl_operator!(Rem, rem, UniPoly::rem, UniPoly<F>, UniPoly<F>, F: Field);
 
 fn prune_highest_zero_coefficients<F: Field>(coeffs: &mut Vec<F::Value>) {
-    let mut new_length = coeffs.len();
-
-    for a in coeffs[1..].iter().rev() {
-        if a.is_additive_identity() {
-            new_length -= 1;
-        } else {
-            break;
-        }
-    }
+    let new_length = coeffs[1..]
+        .iter()
+        .rposition(|c| !c.is_additive_identity())
+        .map_or(1, |pos| pos + 2);
 
     coeffs.truncate(new_length);
 }
@@ -321,13 +314,8 @@ fn add_slice<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
         (rhs, lhs)
     };
     let mut result = Vec::with_capacity(longer.len());
-
-    for (a, b) in shorter.iter().zip(longer.iter()) {
-        result.push(a.add(b));
-    }
-
+    result.extend(shorter.iter().zip(longer).map(|(a, b)| a.add(b)));
     result.extend_from_slice(&longer[shorter.len()..]);
-
     prune_highest_zero_coefficients::<F>(&mut result);
 
     result
@@ -337,14 +325,10 @@ fn sub_slice<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
     let result_len = max(lhs.len(), rhs.len());
     let mut result = Vec::with_capacity(result_len);
 
-    for (l, r) in lhs.iter().zip(rhs.iter()) {
-        result.push(FieldValue::sub(l, r));
-    }
+    result.extend(lhs.iter().zip(rhs).map(|(l, r)| FieldValue::sub(l, r)));
 
     if lhs.len() < rhs.len() {
-        for r in &rhs[lhs.len()..] {
-            result.push(F::Value::ADDITIVE_IDENTITY - r);
-        }
+        result.extend(rhs[lhs.len()..].iter().map(|r| -r.clone()));
     } else {
         result.extend_from_slice(&lhs[rhs.len()..]);
     }
@@ -378,17 +362,9 @@ fn karatsuba_mul<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> 
     let n = max(lhs.len(), rhs.len());
     let m = n.div_ceil(2);
 
-    let (lhs_low, lhs_high) = if lhs.len() > m {
-        lhs.split_at(m)
-    } else {
-        (lhs, &[F::Value::ADDITIVE_IDENTITY][..])
-    };
-
-    let (rhs_low, rhs_high) = if rhs.len() > m {
-        rhs.split_at(m)
-    } else {
-        (rhs, &[F::Value::ADDITIVE_IDENTITY][..])
-    };
+    let zero_polynomial = &[F::Value::ADDITIVE_IDENTITY];
+    let (lhs_low, lhs_high) = lhs.split_at_checked(m).unwrap_or((lhs, zero_polynomial));
+    let (rhs_low, rhs_high) = rhs.split_at_checked(m).unwrap_or((rhs, zero_polynomial));
 
     let z0 = mul_slice::<F>(lhs_low, rhs_low);
     let z2 = mul_slice::<F>(lhs_high, rhs_high);
