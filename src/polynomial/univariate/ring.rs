@@ -343,7 +343,7 @@ fn naive_mul<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
     let mut result = Vec::with_capacity(result_len);
     result.resize(result_len, F::Value::ADDITIVE_IDENTITY);
 
-    for (a_exp, a) in lhs.iter().enumerate() {
+    for (a_exp, a) in lhs.iter().enumerate().filter(|(_, a)| !a.is_additive_identity()) {
         for (b_exp, b) in rhs.iter().enumerate() {
             // Multiplying powers of x = Adding the exponents
             let res_exp = a_exp + b_exp;
