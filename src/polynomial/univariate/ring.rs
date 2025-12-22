@@ -1,7 +1,7 @@
 use crate::bigint::u256::U256;
 use crate::field::{Field, FieldValue};
 use crate::impl_operator;
-use std::cmp::max;
+use std::cmp::{max, Ordering};
 use std::ops::{Add, Div, Mul, Rem, Sub};
 
 /// Coefficient count at which Karatsuba algorithm starts being faster for multiplication
@@ -95,12 +95,6 @@ impl<F: Field> UnivariatePolynomial<F> {
 
     pub fn is_monic(&self) -> bool {
         self.leading_coefficient().is_multiplicative_identity()
-    }
-
-    fn sub(&self, other: &Self) -> Self {
-        Self {
-            coefficients: sub_slice::<F>(self.coefficients(), other.coefficients()),
-        }
     }
 
     fn mul(&self, other: &Self) -> Self {
@@ -347,8 +341,100 @@ impl<F: Field> Add<&UnivariatePolynomial<F>> for &UnivariatePolynomial<F> {
     }
 }
 
+impl<F: Field> Sub for UnivariatePolynomial<F> {
+    type Output = UnivariatePolynomial<F>;
+
+    fn sub(self, rhs: UnivariatePolynomial<F>) -> Self::Output {
+        if self.coefficients.len() < rhs.coefficients.len() {
+            &self - rhs
+        } else {
+            self - &rhs
+        }
+    }
+}
+
+impl<F: Field> Sub<&UnivariatePolynomial<F>> for UnivariatePolynomial<F> {
+    type Output = UnivariatePolynomial<F>;
+
+    fn sub(mut self, rhs: &UnivariatePolynomial<F>) -> Self::Output {
+        if self.coefficients.len() < rhs.coefficients.len()
+            && self.coefficients.capacity() < rhs.coefficients.len()
+        {
+            return &self - rhs;
+        }
+
+        for (l, r) in self.coefficients.iter_mut().zip(&rhs.coefficients) {
+            *l -= r;
+        }
+
+        if self.coefficients.len() < rhs.coefficients.len() {
+            self.coefficients
+                .extend(rhs.coefficients[self.coefficients.len()..].iter().map(|r| -r.clone()));
+        } else if self.coefficients.len() == rhs.coefficients.len() {
+            prune_highest_zero_coefficients::<F>(&mut self.coefficients);
+        }
+
+        self
+    }
+}
+
+impl<F: Field> Sub<UnivariatePolynomial<F>> for &UnivariatePolynomial<F> {
+    type Output = UnivariatePolynomial<F>;
+
+    fn sub(self, mut rhs: UnivariatePolynomial<F>) -> Self::Output {
+        if rhs.coefficients.len() < self.coefficients.len()
+            && rhs.coefficients.capacity() < self.coefficients.len()
+        {
+            return self - &rhs;
+        }
+
+        for (r, l) in rhs.coefficients.iter_mut().zip(&self.coefficients) {
+            *r = FieldValue::sub(l, r);
+        }
+
+        match rhs.coefficients.len().cmp(&self.coefficients.len()) {
+            Ordering::Less => rhs
+                .coefficients
+                .extend_from_slice(&self.coefficients[rhs.coefficients.len()..]),
+            Ordering::Greater => rhs.coefficients[self.coefficients.len()..]
+                .iter_mut()
+                .for_each(|r| *r = -r.clone()),
+            Ordering::Equal => prune_highest_zero_coefficients::<F>(&mut rhs.coefficients),
+        }
+
+        rhs
+    }
+}
+
+impl<F: Field> Sub<&UnivariatePolynomial<F>> for &UnivariatePolynomial<F> {
+    type Output = UnivariatePolynomial<F>;
+
+    fn sub(self, rhs: &UnivariatePolynomial<F>) -> Self::Output {
+        let result_len = max(self.coefficients.len(), rhs.coefficients.len());
+        let mut result = Vec::with_capacity(result_len);
+
+        result.extend(
+            self.coefficients
+                .iter()
+                .zip(&rhs.coefficients)
+                .map(|(l, r)| FieldValue::sub(l, r)),
+        );
+
+        if self.coefficients.len() < rhs.coefficients.len() {
+            result.extend(rhs.coefficients[self.coefficients.len()..].iter().map(|r| -r.clone()));
+        } else {
+            result.extend_from_slice(&self.coefficients[rhs.coefficients.len()..]);
+        }
+
+        prune_highest_zero_coefficients::<F>(&mut result);
+
+        UnivariatePolynomial {
+            coefficients: result,
+        }
+    }
+}
+
 use UnivariatePolynomial as UniPoly;
-impl_operator!(Sub, sub, UniPoly::sub, UniPoly<F>, UniPoly<F>, F: Field);
 impl_operator!(Mul, mul, UniPoly::mul, UniPoly<F>, UniPoly<F>, F: Field);
 impl_operator!(Div, div, UniPoly::div, UniPoly<F>, UniPoly<F>, F: Field);
 impl_operator!(Rem, rem, UniPoly::rem, UniPoly<F>, UniPoly<F>, F: Field);
@@ -383,23 +469,6 @@ fn add_mut_slice_noprune<'a, F: Field>(
     out[short.len()..long.len()].clone_from_slice(&long[short.len()..]);
 
     &mut out[..long.len()]
-}
-
-fn sub_slice<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
-    let result_len = max(lhs.len(), rhs.len());
-    let mut result = Vec::with_capacity(result_len);
-
-    result.extend(lhs.iter().zip(rhs).map(|(l, r)| FieldValue::sub(l, r)));
-
-    if lhs.len() < rhs.len() {
-        result.extend(rhs[lhs.len()..].iter().map(|r| -r.clone()));
-    } else {
-        result.extend_from_slice(&lhs[rhs.len()..]);
-    }
-
-    prune_highest_zero_coefficients::<F>(&mut result);
-
-    result
 }
 
 fn naive_mul<F: Field>(lhs: &[F::Value], rhs: &[F::Value], out: &mut [F::Value]) {
