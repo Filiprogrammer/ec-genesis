@@ -99,18 +99,6 @@ impl<F: Field> UnivariatePolynomialResidue<F> {
         self.inner.is_multiplicative_identity()
     }
 
-    fn sub(&self, other: &Self) -> Self {
-        assert!(
-            Rc::ptr_eq(&self.quotient_ring.data, &other.quotient_ring.data),
-            "Cannot subtract residues from different quotient rings."
-        );
-
-        UnivariatePolynomialResidue {
-            inner: &self.inner - &other.inner,
-            quotient_ring: self.quotient_ring.clone(),
-        }
-    }
-
     fn mul(&self, other: &Self) -> Self {
         assert!(
             Rc::ptr_eq(&self.quotient_ring.data, &other.quotient_ring.data),
@@ -168,6 +156,6 @@ macro_rules! impl_quotient_ring_op {
 }
 
 impl_quotient_ring_op!(Add, add);
+impl_quotient_ring_op!(Sub, sub);
 use UnivariatePolynomialResidue as UniPolyResidue;
-impl_operator!(Sub, sub, UniPolyResidue::sub, UniPolyResidue<F>, UniPolyResidue<F>, F: Field);
 impl_operator!(Mul, mul, UniPolyResidue::mul, UniPolyResidue<F>, UniPolyResidue<F>, F: Field);
