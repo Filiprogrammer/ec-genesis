@@ -99,18 +99,6 @@ impl<F: Field> UnivariatePolynomialResidue<F> {
         self.inner.is_multiplicative_identity()
     }
 
-    fn add(&self, other: &Self) -> Self {
-        assert!(
-            Rc::ptr_eq(&self.quotient_ring.data, &other.quotient_ring.data),
-            "Cannot add residues from different quotient rings."
-        );
-
-        Self {
-            inner: &self.inner + &other.inner,
-            quotient_ring: self.quotient_ring.clone(),
-        }
-    }
-
     fn sub(&self, other: &Self) -> Self {
         assert!(
             Rc::ptr_eq(&self.quotient_ring.data, &other.quotient_ring.data),
@@ -150,7 +138,36 @@ impl<F: Field> UnivariatePolynomialResidue<F> {
     }
 }
 
+macro_rules! impl_quotient_ring_op {
+    ($trait:ident, $fn:ident) => {
+        impl_quotient_ring_op!(@impl $trait, $fn, [], []);
+        impl_quotient_ring_op!(@impl $trait, $fn, [], [&]);
+        impl_quotient_ring_op!(@impl $trait, $fn, [&], []);
+        impl_quotient_ring_op!(@impl $trait, $fn, [&], [&]);
+    };
+
+    (@impl $trait:ident, $fn:ident, [$($lhs_borrow:tt)?], [$($rhs_borrow:tt)?]) => {
+        impl<F: Field> $trait<$($rhs_borrow)?UnivariatePolynomialResidue<F>>
+            for $($lhs_borrow)?UnivariatePolynomialResidue<F>
+        {
+            type Output = UnivariatePolynomialResidue<F>;
+
+            fn $fn(self, other: $($rhs_borrow)?UnivariatePolynomialResidue<F>) -> Self::Output {
+                assert!(
+                    Rc::ptr_eq(&self.quotient_ring.data, &other.quotient_ring.data),
+                    "Residues must be from the same quotient ring."
+                );
+
+                UnivariatePolynomialResidue {
+                    inner: ($($lhs_borrow)?self.inner).$fn($($rhs_borrow)?other.inner),
+                    quotient_ring: self.quotient_ring.clone(),
+                }
+            }
+        }
+    };
+}
+
+impl_quotient_ring_op!(Add, add);
 use UnivariatePolynomialResidue as UniPolyResidue;
-impl_operator!(Add, add, UniPolyResidue::add, UniPolyResidue<F>, UniPolyResidue<F>, F: Field);
 impl_operator!(Sub, sub, UniPolyResidue::sub, UniPolyResidue<F>, UniPolyResidue<F>, F: Field);
 impl_operator!(Mul, mul, UniPolyResidue::mul, UniPolyResidue<F>, UniPolyResidue<F>, F: Field);
