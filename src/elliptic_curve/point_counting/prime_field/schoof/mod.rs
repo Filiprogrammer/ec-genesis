@@ -65,14 +65,14 @@ pub fn frobenius_trace<const P: U256>(
         let quotient_ring = UnivariatePolynomialQuotientRing::new(poly_ring, div_poly)
             .expect("This division polynomial is guaranteed to be non-zero");
 
-        let x = quotient_ring.residue(x.coefficients().clone());
+        let x = quotient_ring.residue(x.coefficients().to_vec());
         let x_pow_p = x.pow(&P);
         let x_pow_p_squared = x_pow_p.pow(&P);
 
         // Calculate y^p / y
         // y^p / y = y^(p - 1) = (y^2)^((p - 1) / 2) = (x^3 + ax + b)^((p - 1) / 2)
         // This gives us an x-only polynomial describing the factor of y.
-        let y_squared = quotient_ring.residue(y_squared.coefficients().clone());
+        let y_squared = quotient_ring.residue(y_squared.coefficients().to_vec());
         let y_pow_p_minus_1 = y_squared.pow(&(P >> 1)); // x-only part of y^p
 
         // y^(p^2) / y = (y^(p - 1))^(p + 1)

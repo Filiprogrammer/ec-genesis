@@ -72,7 +72,7 @@ pub struct UnivariatePolynomial<F: Field> {
 }
 
 impl<F: Field> UnivariatePolynomial<F> {
-    pub fn coefficients(&self) -> &Vec<F::Value> {
+    pub fn coefficients(&self) -> &[F::Value] {
         &self.coefficients
     }
 

@@ -8,7 +8,7 @@ impl FindRoots<RealField> for UnivariatePolynomial<RealField> {
     fn roots(&self) -> Vec<RealFieldValue> {
         let field = RealField::new();
 
-        match &self.coefficients()[..] {
+        match self.coefficients() {
             [c] => {
                 if c.is_additive_identity() {
                     vec![RealFieldValue::ADDITIVE_IDENTITY]

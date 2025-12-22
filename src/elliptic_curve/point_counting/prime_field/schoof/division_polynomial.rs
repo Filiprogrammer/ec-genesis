@@ -106,7 +106,7 @@ mod tests {
         // \psi_5 = 5x^12 + 3x^10 + 8x^9 + 9x^8 + 2x^7 + 4x^6 + 6x^5 + 10x^4 + 3x^3 + 8x^2 + 3x + 6
         let expected = vec![6, 3, 8, 3, 10, 6, 4, 2, 9, 8, 3, 0, 5];
         let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
-        assert!(div_poly.coefficients() == &expected);
+        assert!(div_poly.coefficients() == expected);
 
         let div_poly = nth_division_polynomial(6, &ec);
         // ```sage
@@ -117,7 +117,7 @@ mod tests {
         // \psi_6 = y(3x^16 + x^14 + 5x^13 + 7x^12 + 2x^10 + 6x^8 + 9x^7 + 8x^6 + 2x^5 + 6x^4 + 8x^3 + 2x^2 + 5x + 3)
         let expected = vec![3, 5, 2, 8, 6, 2, 8, 9, 6, 0, 2, 0, 7, 5, 1, 0, 3];
         let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
-        assert!(div_poly.coefficients() == &expected);
+        assert!(div_poly.coefficients() == expected);
 
         let div_poly = nth_division_polynomial(7, &ec);
         // ```sage
@@ -130,7 +130,7 @@ mod tests {
             2, 9, 1, 4, 0, 4, 2, 3, 0, 8, 0, 9, 4, 3, 8, 10, 8, 6, 3, 2, 9, 8, 0, 0, 7,
         ];
         let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
-        assert!(div_poly.coefficients() == &expected);
+        assert!(div_poly.coefficients() == expected);
 
         let div_poly = nth_division_polynomial(8, &ec);
         // ```sage
@@ -144,7 +144,7 @@ mod tests {
             4, 1, 0, 4,
         ];
         let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
-        assert!(div_poly.coefficients() == &expected);
+        assert!(div_poly.coefficients() == expected);
 
         let div_poly = nth_division_polynomial(9, &ec);
         // ```sage
@@ -158,6 +158,6 @@ mod tests {
             4, 7, 3, 10, 1, 1, 8, 7, 1, 6, 9, 0, 9,
         ];
         let expected: Vec<_> = expected.into_iter().map(|x| field.value(x)).collect();
-        assert!(div_poly.coefficients() == &expected);
+        assert!(div_poly.coefficients() == expected);
     }
 }

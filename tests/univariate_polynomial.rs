@@ -15,7 +15,7 @@ fn real_field_unipoly_add(acoeffs: Vec<f64>, bcoeffs: Vec<f64>, expected: Vec<f6
 
     let c = a + b;
 
-    assert!(c.coefficients() == &expected);
+    assert!(c.coefficients() == expected);
 }
 
 #[test]
@@ -37,7 +37,7 @@ fn prime_field_unipoly_add<const MODULUS: U256>(
 
     let c = a + b;
 
-    assert!(c.coefficients() == &expected);
+    assert!(c.coefficients() == expected);
 }
 
 #[test]
@@ -55,7 +55,7 @@ fn real_field_unipoly_sub(acoeffs: Vec<f64>, bcoeffs: Vec<f64>, expected: Vec<f6
 
     let c = a - b;
 
-    assert!(c.coefficients() == &expected);
+    assert!(c.coefficients() == expected);
 }
 
 #[test]
@@ -81,7 +81,7 @@ fn prime_field_unipoly_sub<const MODULUS: U256>(
 
     let c = a - b;
 
-    assert!(c.coefficients() == &expected);
+    assert!(c.coefficients() == expected);
 }
 
 #[test]
@@ -99,7 +99,7 @@ fn real_field_unipoly_mul(acoeffs: Vec<f64>, bcoeffs: Vec<f64>, expected: Vec<f6
 
     let c = a * b;
 
-    assert!(c.coefficients() == &expected);
+    assert!(c.coefficients() == expected);
 }
 
 #[test]
@@ -121,7 +121,7 @@ fn prime_field_unipoly_mul<const MODULUS: U256>(
 
     let c = a * b;
 
-    assert!(c.coefficients() == &expected);
+    assert!(c.coefficients() == expected);
 }
 
 #[test]
@@ -148,8 +148,8 @@ fn real_field_unipoly_div(
                 expected_quotient.into_iter().map(|x| field.value(x)).collect();
             let expected_remainder: Vec<_> =
                 expected_remainder.into_iter().map(|x| field.value(x)).collect();
-            assert!(quotient.coefficients() == &expected_quotient);
-            assert!(remainder.coefficients() == &expected_remainder);
+            assert!(quotient.coefficients() == expected_quotient);
+            assert!(remainder.coefficients() == expected_remainder);
         }
         (None, None) => {}
         _ => panic!("Got unexpected division result"),
@@ -194,8 +194,8 @@ fn prime_field_unipoly_div<const MODULUS: U256>(
                 expected_quotient.into_iter().map(|x| field.value(x)).collect();
             let expected_remainder: Vec<_> =
                 expected_remainder.into_iter().map(|x| field.value(x)).collect();
-            assert!(quotient.coefficients() == &expected_quotient);
-            assert!(remainder.coefficients() == &expected_remainder);
+            assert!(quotient.coefficients() == expected_quotient);
+            assert!(remainder.coefficients() == expected_remainder);
         }
         (None, None) => {}
         _ => panic!("Got unexpected division result"),
@@ -224,7 +224,7 @@ fn real_field_unipoly_gcd(acoeffs: Vec<f64>, bcoeffs: Vec<f64>, expected: Vec<f6
 
     let result = a.gcd(&b);
 
-    assert!(result.coefficients() == &expected);
+    assert!(result.coefficients() == expected);
 }
 
 #[test]
@@ -265,7 +265,7 @@ fn prime_field_unipoly_gcd<const MODULUS: U256>(
 
     let result = a.gcd(&b);
 
-    assert!(result.coefficients() == &expected);
+    assert!(result.coefficients() == expected);
 }
 
 #[test]
@@ -285,7 +285,7 @@ fn real_field_unipoly_pow(basecoeffs: Vec<f64>, exponent: impl Into<U256>, expec
 
     let result = base.pow(&exponent.into());
 
-    assert!(result.coefficients() == &expected);
+    assert!(result.coefficients() == expected);
 }
 
 #[test]
@@ -310,7 +310,7 @@ fn prime_field_unipoly_pow<const MODULUS: U256>(
 
     let result = base.pow(&exponent.into());
 
-    assert!(result.coefficients() == &expected);
+    assert!(result.coefficients() == expected);
 }
 
 #[test]
@@ -334,7 +334,7 @@ fn real_field_unipoly_powmod(
     // More efficient alternative to `base.pow(exponent) % modulus`
     let result = base.powmod(&exponent.into(), &modulus);
 
-    assert!(result.coefficients() == &expected);
+    assert!(result.coefficients() == expected);
 }
 
 #[test]
@@ -366,7 +366,7 @@ fn prime_field_unipoly_powmod<const MODULUS: U256>(
     // More efficient alternative to `base.pow(exponent) % modulus`
     let result = base.powmod(&exponent.into(), &modulus);
 
-    assert!(result.coefficients() == &expected);
+    assert!(result.coefficients() == expected);
 }
 
 #[test]
