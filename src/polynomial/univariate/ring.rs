@@ -97,12 +97,6 @@ impl<F: Field> UnivariatePolynomial<F> {
         self.leading_coefficient().is_multiplicative_identity()
     }
 
-    fn add(&self, other: &Self) -> Self {
-        Self {
-            coefficients: add_slice::<F>(self.coefficients(), other.coefficients()),
-        }
-    }
-
     fn sub(&self, other: &Self) -> Self {
         Self {
             coefficients: sub_slice::<F>(self.coefficients(), other.coefficients()),
@@ -288,8 +282,72 @@ impl<F: Field> UnivariatePolynomial<F> {
     }
 }
 
+impl<F: Field> Add for UnivariatePolynomial<F> {
+    type Output = UnivariatePolynomial<F>;
+
+    fn add(self, rhs: UnivariatePolynomial<F>) -> Self::Output {
+        if self.coefficients.len() < rhs.coefficients.len() {
+            rhs + &self
+        } else {
+            self + &rhs
+        }
+    }
+}
+
+impl<F: Field> Add<&UnivariatePolynomial<F>> for UnivariatePolynomial<F> {
+    type Output = UnivariatePolynomial<F>;
+
+    fn add(mut self, rhs: &UnivariatePolynomial<F>) -> Self::Output {
+        if self.coefficients.len() < rhs.coefficients.len()
+            && self.coefficients.capacity() < rhs.coefficients.len()
+        {
+            return &self + rhs;
+        }
+
+        for (l, r) in self.coefficients.iter_mut().zip(&rhs.coefficients) {
+            *l += r;
+        }
+
+        if self.coefficients.len() < rhs.coefficients.len() {
+            self.coefficients
+                .extend_from_slice(&rhs.coefficients[self.coefficients.len()..]);
+        } else if self.coefficients.len() == rhs.coefficients.len() {
+            prune_highest_zero_coefficients::<F>(&mut self.coefficients);
+        }
+
+        self
+    }
+}
+
+impl<F: Field> Add<UnivariatePolynomial<F>> for &UnivariatePolynomial<F> {
+    type Output = UnivariatePolynomial<F>;
+
+    fn add(self, rhs: UnivariatePolynomial<F>) -> Self::Output {
+        rhs + self
+    }
+}
+
+impl<F: Field> Add<&UnivariatePolynomial<F>> for &UnivariatePolynomial<F> {
+    type Output = UnivariatePolynomial<F>;
+
+    fn add(self, rhs: &UnivariatePolynomial<F>) -> Self::Output {
+        let (shorter, longer) = if self.coefficients.len() < rhs.coefficients.len() {
+            (&self.coefficients, &rhs.coefficients)
+        } else {
+            (&rhs.coefficients, &self.coefficients)
+        };
+        let mut result = Vec::with_capacity(longer.len());
+        result.extend(shorter.iter().zip(longer).map(|(a, b)| a.add(b)));
+        result.extend_from_slice(&longer[shorter.len()..]);
+        prune_highest_zero_coefficients::<F>(&mut result);
+
+        UnivariatePolynomial {
+            coefficients: result,
+        }
+    }
+}
+
 use UnivariatePolynomial as UniPoly;
-impl_operator!(Add, add, UniPoly::add, UniPoly<F>, UniPoly<F>, F: Field);
 impl_operator!(Sub, sub, UniPoly::sub, UniPoly<F>, UniPoly<F>, F: Field);
 impl_operator!(Mul, mul, UniPoly::mul, UniPoly<F>, UniPoly<F>, F: Field);
 impl_operator!(Div, div, UniPoly::div, UniPoly<F>, UniPoly<F>, F: Field);
@@ -325,20 +383,6 @@ fn add_mut_slice_noprune<'a, F: Field>(
     out[short.len()..long.len()].clone_from_slice(&long[short.len()..]);
 
     &mut out[..long.len()]
-}
-
-fn add_slice<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
-    let (shorter, longer) = if lhs.len() < rhs.len() {
-        (lhs, rhs)
-    } else {
-        (rhs, lhs)
-    };
-    let mut result = Vec::with_capacity(longer.len());
-    result.extend(shorter.iter().zip(longer).map(|(a, b)| a.add(b)));
-    result.extend_from_slice(&longer[shorter.len()..]);
-    prune_highest_zero_coefficients::<F>(&mut result);
-
-    result
 }
 
 fn sub_slice<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
