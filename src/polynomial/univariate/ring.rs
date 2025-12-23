@@ -279,15 +279,10 @@ impl<F: Field> UnivariatePolynomial<F> {
     }
 
     pub fn evaluate(&self, x: &F::Value) -> F::Value {
-        let mut result = F::Value::ADDITIVE_IDENTITY;
-        let mut xpower = F::Value::MULTIPLICATIVE_IDENTITY;
-
-        for coeff in &self.coefficients {
-            result += FieldValue::mul(coeff, &xpower);
-            xpower = xpower * x;
-        }
-
-        result
+        self.coefficients
+            .iter()
+            .rev()
+            .fold(F::Value::ADDITIVE_IDENTITY, |acc, coeff| acc * x + coeff)
     }
 }
 
