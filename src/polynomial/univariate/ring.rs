@@ -344,12 +344,8 @@ fn naive_mul<F: Field>(lhs: &[F::Value], rhs: &[F::Value]) -> Vec<F::Value> {
     result.resize(result_len, F::Value::ADDITIVE_IDENTITY);
 
     for (a_exp, a) in lhs.iter().enumerate().filter(|(_, a)| !a.is_additive_identity()) {
-        for (b_exp, b) in rhs.iter().enumerate() {
-            // Multiplying powers of x = Adding the exponents
-            let res_exp = a_exp + b_exp;
-
-            // Multiply the coefficients
-            result[res_exp] += FieldValue::mul(a, b);
+        for (res_coeff, b) in result[a_exp..].iter_mut().zip(rhs) {
+            *res_coeff += FieldValue::mul(a, b);
         }
     }
 
