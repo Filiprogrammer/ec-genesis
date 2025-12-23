@@ -145,12 +145,14 @@ impl<F: Field> UnivariatePolynomial<F> {
         quotient.resize(quotient_len, F::Value::ADDITIVE_IDENTITY);
 
         let mut remainder = self.clone();
+        let divisor_lead_mulinv = divisor
+            .leading_coefficient()
+            .multiplicative_inverse()
+            .expect("divisor must not be zero");
 
         while !remainder.is_additive_identity() && remainder.degree() >= divisor.degree() {
             // t = lead(r) / lead(d)
-            let t_coeff =
-                FieldValue::div(remainder.leading_coefficient(), divisor.leading_coefficient())
-                    .expect("divisor must not be zero");
+            let t_coeff = FieldValue::mul(remainder.leading_coefficient(), &divisor_lead_mulinv);
             let t_degree = remainder.degree() - divisor.degree();
 
             // quotient += t
