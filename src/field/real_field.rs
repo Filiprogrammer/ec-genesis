@@ -3,7 +3,7 @@ use crate::bigint::u256::U256;
 use crate::impl_operator;
 use crate::random;
 use std::cmp::Ordering;
-use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub, SubAssign};
+use std::ops::{Add, AddAssign, Div, Mul, MulAssign, Neg, Sub, SubAssign};
 
 #[derive(Clone, Copy)]
 pub struct RealField(());
@@ -171,6 +171,18 @@ impl Neg for RealFieldValue {
     type Output = Self;
     fn neg(self) -> Self {
         Self::ADDITIVE_IDENTITY - self
+    }
+}
+
+impl MulAssign for RealFieldValue {
+    fn mul_assign(&mut self, other: Self) {
+        self.value *= other.value;
+    }
+}
+
+impl MulAssign<&Self> for RealFieldValue {
+    fn mul_assign(&mut self, other: &Self) {
+        self.value *= other.value;
     }
 }
 

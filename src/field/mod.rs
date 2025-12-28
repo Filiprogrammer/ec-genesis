@@ -1,5 +1,5 @@
 use crate::bigint::u256::U256;
-use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub, SubAssign};
+use std::ops::{Add, AddAssign, Div, Mul, MulAssign, Neg, Sub, SubAssign};
 
 pub enum SqrtResult<F: Field> {
     None,
@@ -30,6 +30,8 @@ pub trait FieldValue<F: Field>:
     + Neg<Output = Self>
     + Mul<Self, Output = Self>
     + for<'a> Mul<&'a Self, Output = Self>
+    + MulAssign
+    + for<'a> MulAssign<&'a Self>
     + Div<Self, Output = Option<Self>>
     + for<'a> Div<&'a Self, Output = Option<Self>>
 {

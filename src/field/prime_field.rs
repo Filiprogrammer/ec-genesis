@@ -8,7 +8,7 @@ use crate::modular_arithmetic::{
 use crate::primes::fermat_primality_test;
 use crate::random;
 use std::fmt::Display;
-use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub, SubAssign};
+use std::ops::{Add, AddAssign, Div, Mul, MulAssign, Neg, Sub, SubAssign};
 
 #[derive(Clone, Copy)]
 pub struct PrimeField<const P: U256>(());
@@ -166,5 +166,17 @@ impl<const P: U256> Neg for PrimeFieldValue<P> {
     type Output = Self;
     fn neg(self) -> Self {
         Self::ADDITIVE_IDENTITY - self
+    }
+}
+
+impl<const P: U256> MulAssign for PrimeFieldValue<P> {
+    fn mul_assign(&mut self, other: Self) {
+        self.value = modular_multiply::<P>(&self.value, &other.value);
+    }
+}
+
+impl<const P: U256> MulAssign<&Self> for PrimeFieldValue<P> {
+    fn mul_assign(&mut self, other: &Self) {
+        self.value = modular_multiply::<P>(&self.value, &other.value);
     }
 }
