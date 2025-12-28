@@ -2,6 +2,7 @@
 
 use elliptic_curve_rs::bigint::u256::U256;
 use elliptic_curve_rs::elliptic_curve::point::EllipticCurvePointOps;
+use elliptic_curve_rs::elliptic_curve::point::ProjectiveEllipticCurvePoint;
 use elliptic_curve_rs::elliptic_curve::{
     EllipticCurve, MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve,
 };
@@ -22,12 +23,19 @@ fn real_field_ec_short_weierstrass_add(
     let a = field.value(a);
     let b = field.value(b);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
-    let p = create_affine_point(&field, p);
-    let q = create_affine_point(&field, q);
+    let p_affine = create_affine_point(&field, p);
+    let q_affine = create_affine_point(&field, q);
 
-    let r = p.add(&q, &ec);
+    let r_affine = p_affine.add(&q_affine, &ec);
 
-    assert_eq_affine_point(&field, &r, expected);
+    assert_eq_affine_point(&field, &r_affine, expected);
+
+    let p_projective = ProjectiveEllipticCurvePoint::from(p_affine);
+    let q_projective = ProjectiveEllipticCurvePoint::from(q_affine);
+
+    let r_projective = p_projective.add(&q_projective, &ec);
+
+    assert_eq!(r_projective, r_affine.into());
 }
 
 #[test]
@@ -67,11 +75,18 @@ fn real_field_ec_short_weierstrass_mul(
     let a = field.value(a);
     let b = field.value(b);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
-    let p = create_affine_point(&field, p);
+    let factor = factor.into();
+    let p_affine = create_affine_point(&field, p);
 
-    let r = p.mul(&factor.into(), &ec);
+    let r_affine = p_affine.mul(&factor, &ec);
 
-    assert_eq_affine_point(&field, &r, expected);
+    assert_eq_affine_point(&field, &r_affine, expected);
+
+    let p_projective = ProjectiveEllipticCurvePoint::from(p_affine);
+
+    let r_projective = p_projective.mul(&factor, &ec);
+
+    assert_eq!(r_projective, r_affine.into());
 }
 
 #[test]
