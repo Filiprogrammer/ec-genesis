@@ -12,6 +12,7 @@ use elliptic_curve_rs::field::{Field, SqrtResult};
 mod helper;
 use helper::elliptic_curve_point_prime::{
     assert_eq_affine_point, assert_eq_projectivexz_point, create_affine_point,
+    create_projectivexz_point,
 };
 
 fn prime_field_ec_short_weierstrass_add<const MODULUS: U256>(
@@ -266,7 +267,7 @@ fn prime_field_ec_montgomery_mul<const MODULUS: U256>(
     let a = field.value(a);
     let b = field.value(b);
     let ec = MontgomeryEllipticCurve::new(field, a, b).unwrap();
-    let p = ProjectiveXZEllipticCurvePoint::new(field.value(p.0), field.value(p.1));
+    let p = create_projectivexz_point(&field, p);
     let r = p.mul(&factor.into(), &ec);
 
     assert_eq_projectivexz_point(&field, r, expected);
@@ -571,7 +572,7 @@ fn prime_field_ec_montgomery_double<const MODULUS: U256>(
     let a = field.value(a);
     let b = field.value(b);
     let ec = MontgomeryEllipticCurve::new(field, a, b).unwrap();
-    let p = ProjectiveXZEllipticCurvePoint::new(field.value(p.0), field.value(p.1));
+    let p = create_projectivexz_point(&field, p);
     let r = p.add(&p, &ec);
 
     assert_eq_projectivexz_point(&field, r, expected);
