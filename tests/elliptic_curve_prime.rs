@@ -56,6 +56,20 @@ fn test_prime_field_ec_short_weierstrass_add() {
         Some((7, 3)),
         Some((4, 4)),
     );
+    prime_field_ec_short_weierstrass_add::<{ 19.into() }>(
+        3,
+        1,
+        None::<(u128, u128)>,
+        Some((6, 8)),
+        Some((6, 8)),
+    );
+    prime_field_ec_short_weierstrass_add::<{ 19.into() }>(
+        3,
+        1,
+        None::<(u128, u128)>,
+        None::<(u128, u128)>,
+        None::<(u128, u128)>,
+    );
     prime_field_ec_short_weierstrass_add::<{ 97.into() }>(
         2,
         3,
