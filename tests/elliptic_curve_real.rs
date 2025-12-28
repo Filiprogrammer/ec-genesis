@@ -27,7 +27,7 @@ fn real_field_ec_short_weierstrass_add(
 
     let r = p.add(&q, &ec);
 
-    assert_eq_affine_point(&field, r, expected);
+    assert_eq_affine_point(&field, &r, expected);
 }
 
 #[test]
@@ -71,7 +71,7 @@ fn real_field_ec_short_weierstrass_mul(
 
     let r = p.mul(&factor.into(), &ec);
 
-    assert_eq_affine_point(&field, r, expected);
+    assert_eq_affine_point(&field, &r, expected);
 }
 
 #[test]

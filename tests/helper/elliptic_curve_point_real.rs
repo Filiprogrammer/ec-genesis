@@ -51,7 +51,7 @@ pub fn create_jacobian_point<C: EllipticCurve<RealField>>(
 
 pub fn assert_eq_affine_point<C: EllipticCurve<RealField>>(
     field: &RealField,
-    point: AffineEllipticCurvePoint<RealField, C>,
+    point: &AffineEllipticCurvePoint<RealField, C>,
     expected: Option<(f64, f64)>,
 ) {
     match (point, expected) {
@@ -66,7 +66,7 @@ pub fn assert_eq_affine_point<C: EllipticCurve<RealField>>(
 
 pub fn assert_eq_projective_point<C: EllipticCurve<RealField>>(
     field: &RealField,
-    point: ProjectiveEllipticCurvePoint<RealField, C>,
+    point: &ProjectiveEllipticCurvePoint<RealField, C>,
     expected: (f64, f64, f64),
 ) {
     let expected_z = field.value(expected.2);
@@ -76,7 +76,7 @@ pub fn assert_eq_projective_point<C: EllipticCurve<RealField>>(
 
 pub fn assert_eq_projectivexz_point<C: EllipticCurve<RealField>>(
     field: &RealField,
-    point: ProjectiveXZEllipticCurvePoint<RealField, C>,
+    point: &ProjectiveXZEllipticCurvePoint<RealField, C>,
     expected: (f64, f64),
 ) {
     assert!(point.x() / point.z() == field.value(expected.0) / field.value(expected.1));
@@ -84,7 +84,7 @@ pub fn assert_eq_projectivexz_point<C: EllipticCurve<RealField>>(
 
 pub fn assert_eq_jacobian_point<C: EllipticCurve<RealField>>(
     field: &RealField,
-    point: JacobianEllipticCurvePoint<RealField, C>,
+    point: &JacobianEllipticCurvePoint<RealField, C>,
     expected: (f64, f64, f64),
 ) {
     let expected_z = field.value(expected.2);

@@ -31,7 +31,7 @@ fn prime_field_ec_short_weierstrass_add<const MODULUS: U256>(
 
     let r = p.add(&q, &ec);
 
-    assert_eq_affine_point(&field, r, expected);
+    assert_eq_affine_point(&field, &r, expected);
 }
 
 #[test]
@@ -152,7 +152,7 @@ fn prime_field_ec_short_weierstrass_mul<const MODULUS: U256>(
 
     let r = p.mul(&factor.into(), &ec);
 
-    assert_eq_affine_point(&field, r, expected);
+    assert_eq_affine_point(&field, &r, expected);
 }
 
 #[test]
@@ -270,7 +270,7 @@ fn prime_field_ec_montgomery_mul<const MODULUS: U256>(
     let p = create_projectivexz_point(&field, p);
     let r = p.mul(&factor.into(), &ec);
 
-    assert_eq_projectivexz_point(&field, r, expected);
+    assert_eq_projectivexz_point(&field, &r, expected);
 }
 
 #[test]
@@ -575,7 +575,7 @@ fn prime_field_ec_montgomery_double<const MODULUS: U256>(
     let p = create_projectivexz_point(&field, p);
     let r = p.add(&p, &ec);
 
-    assert_eq_projectivexz_point(&field, r, expected);
+    assert_eq_projectivexz_point(&field, &r, expected);
 }
 
 #[test]

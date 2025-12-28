@@ -53,7 +53,7 @@ pub fn create_jacobian_point<const MODULUS: U256, C: EllipticCurve<PrimeField<MO
 
 pub fn assert_eq_affine_point<const MODULUS: U256, C: EllipticCurve<PrimeField<MODULUS>>>(
     field: &PrimeField<MODULUS>,
-    point: AffineEllipticCurvePoint<PrimeField<MODULUS>, C>,
+    point: &AffineEllipticCurvePoint<PrimeField<MODULUS>, C>,
     expected: Option<(impl Into<U256>, impl Into<U256>)>,
 ) {
     match (point, expected) {
@@ -68,7 +68,7 @@ pub fn assert_eq_affine_point<const MODULUS: U256, C: EllipticCurve<PrimeField<M
 
 pub fn assert_eq_projective_point<const MODULUS: U256, C: EllipticCurve<PrimeField<MODULUS>>>(
     field: &PrimeField<MODULUS>,
-    point: ProjectiveEllipticCurvePoint<PrimeField<MODULUS>, C>,
+    point: &ProjectiveEllipticCurvePoint<PrimeField<MODULUS>, C>,
     expected: (impl Into<U256>, impl Into<U256>, impl Into<U256>),
 ) {
     let expected_z = field.value(expected.2);
@@ -78,7 +78,7 @@ pub fn assert_eq_projective_point<const MODULUS: U256, C: EllipticCurve<PrimeFie
 
 pub fn assert_eq_projectivexz_point<const MODULUS: U256, C: EllipticCurve<PrimeField<MODULUS>>>(
     field: &PrimeField<MODULUS>,
-    point: ProjectiveXZEllipticCurvePoint<PrimeField<MODULUS>, C>,
+    point: &ProjectiveXZEllipticCurvePoint<PrimeField<MODULUS>, C>,
     expected: (impl Into<U256>, impl Into<U256>),
 ) {
     assert!(point.x() / point.z() == field.value(expected.0) / field.value(expected.1));
@@ -86,7 +86,7 @@ pub fn assert_eq_projectivexz_point<const MODULUS: U256, C: EllipticCurve<PrimeF
 
 pub fn assert_eq_jacobian_point<const MODULUS: U256, C: EllipticCurve<PrimeField<MODULUS>>>(
     field: &PrimeField<MODULUS>,
-    point: JacobianEllipticCurvePoint<PrimeField<MODULUS>, C>,
+    point: &JacobianEllipticCurvePoint<PrimeField<MODULUS>, C>,
     expected: (impl Into<U256>, impl Into<U256>, impl Into<U256>),
 ) {
     let expected_z = field.value(expected.2);

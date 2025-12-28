@@ -35,7 +35,7 @@ macro_rules! define_ec_point_conversion_test {
 
                 let converted_point = PointTo::from(input_point);
 
-                dispatch_point_asserter!($OutputPointType, &field, converted_point, $expected_raw);
+                dispatch_point_asserter!($OutputPointType, &field, &converted_point, $expected_raw);
             })*
         }
     };
@@ -64,7 +64,7 @@ macro_rules! define_ec_point_convert_to_montgomery_test {
 
                 let converted_point = PointTo::from((input_point, &montgomery_curve));
 
-                dispatch_point_asserter!($OutputPointType, &field, converted_point, $expected_raw);
+                dispatch_point_asserter!($OutputPointType, &field, &converted_point, $expected_raw);
             })*
         }
     };
@@ -93,7 +93,7 @@ macro_rules! define_ec_point_convert_from_montgomery_test {
 
                 let converted_point = PointTo::from((input_point, &montgomery_curve));
 
-                dispatch_point_asserter!($OutputPointType, &field, converted_point, $expected_raw);
+                dispatch_point_asserter!($OutputPointType, &field, &converted_point, $expected_raw);
             })*
         }
     };
