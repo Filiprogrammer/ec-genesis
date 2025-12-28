@@ -192,15 +192,93 @@ impl<F: Field> EllipticCurvePointOps<F, ShortWeierstrassEllipticCurve<F>>
     for ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>
 {
     fn add(&self, other: &Self, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
-        todo!()
+        if self.is_point_at_infinity() {
+            other.clone()
+        } else if other.is_point_at_infinity() {
+            self.clone()
+        } else if self == other {
+            short_weierstrass_double(self, curve)
+        } else {
+            short_weierstrass_add(self, other)
+        }
     }
 
     fn mul(&self, factor: &U256, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
-        todo!()
+        let mut r = if !factor.bit(0) {
+            Self::point_at_infinity()
+        } else {
+            self.clone()
+        };
+
+        let mut q = self.clone();
+        if let Some(factor_msb) = factor.checked_ilog2() {
+            for i in 1..=factor_msb {
+                // Double
+                q = q.add(&q, curve);
+
+                if factor.bit(i) {
+                    // and Add
+                    r = r.add(&q, curve);
+                }
+            }
+        }
+
+        r
     }
 
     fn is_on_curve(&self, curve: &ShortWeierstrassEllipticCurve<F>) -> bool {
         todo!()
+    }
+}
+
+// EC Projective point doubling based on the "dbl-2007-bl" formulas
+// This function expects a finite point as input.
+fn short_weierstrass_double<F: Field>(
+    p: &ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
+    curve: &ShortWeierstrassEllipticCurve<F>,
+) -> ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>> {
+    let xx = FieldValue::mul(p.x(), p.x());
+    let zz = FieldValue::mul(p.z(), p.z());
+    let w = zz * curve.a() + &xx + &xx + &xx;
+    let s = FieldValue::add(p.y(), p.y()) * p.z();
+    let ss = FieldValue::mul(&s, &s);
+    let sss = ss * &s;
+    let r = FieldValue::mul(p.y(), &s);
+    let rr = FieldValue::mul(&r, &r);
+    let x_plus_r = r + p.x();
+    let b = FieldValue::mul(&x_plus_r, &x_plus_r) - xx - &rr;
+    let h = FieldValue::mul(&w, &w) - &b - &b;
+
+    ProjectiveEllipticCurvePoint {
+        x: s * &h,
+        y: w * (b - h) - &rr - rr,
+        z: sss,
+        _curve_marker: PhantomData,
+    }
+}
+
+// EC Projective point addition based on the "add-1998-cmo-2" formulas
+// This function expects finite points as input.
+fn short_weierstrass_add<F: Field>(
+    p: &ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
+    q: &ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
+) -> ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>> {
+    let y1z2 = FieldValue::mul(p.y(), q.z());
+    let x1z2 = FieldValue::mul(p.x(), q.z());
+    let z1z2 = FieldValue::mul(p.z(), q.z());
+    let u = FieldValue::mul(q.y(), p.z()) - &y1z2;
+    let uu = FieldValue::mul(&u, &u);
+    let v = FieldValue::mul(q.x(), p.z()) - &x1z2;
+    let vv = FieldValue::mul(&v, &v);
+    let vvv = FieldValue::mul(&v, &vv);
+    let r = vv * x1z2;
+    let a = uu * &z1z2 - &vvv - &r - &r;
+
+    ProjectiveEllipticCurvePoint {
+        x: v * &a,
+        y: u * (r - a) - y1z2 * &vvv,
+        z: vvv * z1z2,
+        _curve_marker: PhantomData,
     }
 }
 
