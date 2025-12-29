@@ -8,7 +8,7 @@ use crate::field::{Field, FieldValue};
 use std::marker::PhantomData;
 use std::ops::Neg;
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct AffineCoordinates<F: Field> {
     x: F::Value,
     y: F::Value,
@@ -27,14 +27,6 @@ impl<F: Field> AffineCoordinates<F> {
         &self.y
     }
 }
-
-impl<F: Field> PartialEq for AffineCoordinates<F> {
-    fn eq(&self, other: &Self) -> bool {
-        self.x == other.x && self.y == other.y
-    }
-}
-
-impl<F: Field> Eq for AffineCoordinates<F> {}
 
 #[derive(Clone)]
 pub enum AffineEllipticCurvePoint<F: Field, C: EllipticCurve<F>> {

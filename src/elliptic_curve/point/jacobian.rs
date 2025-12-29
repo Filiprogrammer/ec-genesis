@@ -9,7 +9,7 @@ use std::fmt::Display;
 use std::marker::PhantomData;
 use std::ops::Neg;
 
-#[derive(Clone)]
+#[derive(Clone, Eq)]
 pub struct JacobianEllipticCurvePoint<F: Field, C: EllipticCurve<F>> {
     x: F::Value,
     y: F::Value,
@@ -86,8 +86,6 @@ impl<F: Field, C: EllipticCurve<F>> PartialEq for JacobianEllipticCurvePoint<F, 
             && F::Value::mul(&self.y, &other_z_cubed) == F::Value::mul(&other.y, &self_z_cubed)
     }
 }
-
-impl<F: Field, C: EllipticCurve<F>> Eq for JacobianEllipticCurvePoint<F, C> {}
 
 impl<F: Field, C: EllipticCurve<F>> From<AffineEllipticCurvePoint<F, C>>
     for JacobianEllipticCurvePoint<F, C>

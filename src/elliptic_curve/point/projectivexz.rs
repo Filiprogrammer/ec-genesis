@@ -10,7 +10,7 @@ use crate::field::{Field, FieldValue};
 use std::marker::PhantomData;
 use std::ops::Neg;
 
-#[derive(Clone)]
+#[derive(Clone, Eq)]
 pub struct ProjectiveXZEllipticCurvePoint<F: Field, C: EllipticCurve<F>> {
     x: F::Value,
     z: F::Value,
@@ -54,8 +54,6 @@ impl<F: Field, C: EllipticCurve<F>> PartialEq for ProjectiveXZEllipticCurvePoint
         F::Value::mul(&self.x, &other.z) == F::Value::mul(&other.x, &self.z)
     }
 }
-
-impl<F: Field, C: EllipticCurve<F>> Eq for ProjectiveXZEllipticCurvePoint<F, C> {}
 
 impl<F: Field, C: EllipticCurve<F>> From<ProjectiveEllipticCurvePoint<F, C>>
     for ProjectiveXZEllipticCurvePoint<F, C>
