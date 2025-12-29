@@ -173,9 +173,8 @@ impl<F: Field> UnivariatePolynomial<F> {
 
     pub fn normalize(&self) -> Self {
         let lead_coeff = self.leading_coefficient();
-        let normalization_factor = match lead_coeff.multiplicative_inverse() {
-            Some(inverse) => inverse,
-            None => return self.clone(),
+        let Some(normalization_factor) = lead_coeff.multiplicative_inverse() else {
+            return self.clone();
         };
         let result = self
             .coefficients

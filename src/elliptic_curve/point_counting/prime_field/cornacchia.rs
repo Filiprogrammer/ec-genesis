@@ -57,9 +57,8 @@ pub fn frobenius_trace<const P: U256>(
 
     loop {
         let x = curve.field().random_value();
-        let y = match curve.get_y(&x) {
-            SqrtResult::None | SqrtResult::One(_) => continue,
-            SqrtResult::Two(y, _) => y,
+        let SqrtResult::Two(y, _) = curve.get_y(&x) else {
+            continue;
         };
 
         // Find the trace t that satisfies: (P + 1) * point = t * point
