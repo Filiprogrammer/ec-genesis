@@ -728,7 +728,7 @@ const impl<const N: usize> Mul<&u128> for &UInt<N> {
         let mut i = 0;
         while i < N {
             let (lo, carry) = self.0[i].widening_mul(*other as u64);
-            result[i] = lo;
+            result[i] += lo;
 
             let (lo, hi) = self.0[i].widening_mul((other >> 64) as u64);
             let (t1, overflow1) = result[i + 1].overflowing_add(lo);
