@@ -10,7 +10,7 @@ use crate::random;
 use std::fmt::Display;
 use std::ops::{Add, AddAssign, Div, Mul, MulAssign, Neg, Sub, SubAssign};
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub struct PrimeField<const P: U256>(());
 
 #[derive(Clone, PartialEq, Eq)]

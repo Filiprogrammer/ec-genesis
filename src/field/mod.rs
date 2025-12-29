@@ -7,7 +7,7 @@ pub enum SqrtResult<F: Field> {
     Two(F::Value, F::Value),
 }
 
-pub trait Field: Sized + Copy {
+pub trait Field: Sized + Copy + PartialEq + Eq {
     type Value: FieldValue<Self>;
 
     fn value(&self, value: impl Into<U256>) -> Self::Value;
