@@ -1,17 +1,28 @@
 use crate::bigint::i256::I256;
 use crate::bigint::u256::U256;
-use crate::elliptic_curve::ShortWeierstrassEllipticCurve;
+use crate::elliptic_curve::point::EllipticCurvePointOps;
+use crate::elliptic_curve::point::{AffineCoordinates, AffineEllipticCurvePoint};
+use crate::elliptic_curve::{EllipticCurve, ShortWeierstrassEllipticCurve};
 use crate::field::prime_field::{PrimeField, PrimeFieldValue};
-use crate::field::{Field, FieldValue};
+use crate::field::{Field, FieldValue, SqrtResult};
 use crate::modular_arithmetic::ChineseRemainderTheorem;
 use crate::polynomial::univariate::{UnivariatePolynomialQuotientRing, UnivariatePolynomialRing};
 use crate::primes::next_prime;
+use std::marker::PhantomData;
 
 mod division_polynomial;
 use division_polynomial::nth_division_polynomial;
 
 mod symbolic_point;
 use symbolic_point::ProjectiveSymbolicEllipticCurvePoint;
+
+mod pollard_kangaroo;
+use pollard_kangaroo::pollard_kangaroo;
+
+// Tunes the crossover point between Schoof's algorithm and Pollard's Kangaroo.
+// Higher Value: Prefers Schoof longer. Keeps Kangaroo search space smaller.
+// Lower Value: Switches to Kangaroo earlier. Allows larger Kangaroo search space.
+const SCHOOF_VS_KANGAROO_COST_FACTOR: u128 = 200;
 
 pub fn frobenius_trace<const P: U256>(
     curve: &ShortWeierstrassEllipticCurve<PrimeField<P>>,
@@ -54,6 +65,17 @@ pub fn frobenius_trace<const P: U256>(
 
     while congruences.mod_product() <= &l_product_limit {
         l = next_prime(l); // TODO: This might break with p = 5. l must not equal p (But for some reason it works regardless)
+
+        if l_product_limit > 10000 {
+            // Switch to Kangaroo if the remaining search is cheaper than the next Schoof step.
+            let schoof_cost = (l as u128).pow(5); // O(l^5)
+            let remaining_width = &l_product_limit / congruences.mod_product();
+            let kangaroo_cost = remaining_width.isqrt(); // O(sqrt(width))
+
+            if kangaroo_cost < schoof_cost / SCHOOF_VS_KANGAROO_COST_FACTOR {
+                break;
+            }
+        }
 
         // Compute the l-division polynomial \psi_l over F_p
         let div_poly = nth_division_polynomial(l, curve);
@@ -120,14 +142,60 @@ pub fn frobenius_trace<const P: U256>(
     }
 
     let l_product = congruences.mod_product().clone();
-    let trace_unsigned = congruences.solve();
+    let t0_unsigned = congruences.solve();
 
-    // Map the unsigned CRT-result into the interval [-2*sqrt(p), 2*sqrt(p)].
-    if trace_unsigned > (&l_product >> 1) {
-        (trace_unsigned.wrapping_sub(&l_product)).cast_signed()
-    } else {
-        trace_unsigned.cast_signed()
+    // If the CRT modulus exceeds the Hasse interval length, the trace is uniquely determined.
+    if l_product > l_product_limit {
+        // Map the unsigned CRT-result into the interval [-2*sqrt(p), 2*sqrt(p)].
+        let trace = if t0_unsigned > (&l_product >> 1) {
+            (t0_unsigned.clone().wrapping_sub(&l_product)).cast_signed()
+        } else {
+            t0_unsigned.clone().cast_signed()
+        };
+
+        return trace;
     }
+
+    // Schoof's algorithm has determined the trace modulo l_product. Meaning:
+    // trace = t0 + k * l_product.
+    // The remaining search space for k is small enough that solving the Discrete Logarithm Problem
+    // using Pollard's Kangaroo is faster than continuing with Schoof.
+    // To simplify calculations, avoid potentially negative k by defining k' = k + offset
+    let width = &l_product_limit / &l_product;
+    let offset = &width >> 1;
+    let k_prime_max = width;
+
+    let k_prime = loop {
+        // Generate a random point on the elliptic curve
+        let x = field.random_value();
+        let SqrtResult::Two(y, _) = curve.get_y(&x) else {
+            continue;
+        };
+        let point = AffineEllipticCurvePoint::Finite(AffineCoordinates::new(x, y), PhantomData);
+
+        // Solve for k in the equation: (P + 1 - t0) * point = k * (l_product * point)
+        // This boils down to the ECDLP:        target_point = k * base_point
+        let base_point = point.mul(&l_product, curve);
+        let target_point = point.mul(&(P + 1u64 - &t0_unsigned), curve);
+
+        // Shift both sides by offset, since we are working with k' = k + offset
+        // target_point + offset * base_point = (k + offset) * base_point
+        let target_point_prime = target_point.add(&base_point.mul(&offset, curve), curve);
+
+        // Now solve the ECDLP for k': target_point' = k' * base_point
+        if let Ok(k_prime) =
+            pollard_kangaroo(curve, &base_point, target_point_prime, &0.into(), &k_prime_max)
+        {
+            break k_prime;
+        }
+        // Failed to find k', try again with a different random point.
+    };
+
+    // Recover trace = t0 + (k' - offset) * l_product
+    t0_unsigned
+        .wrapping_add(&(k_prime * &l_product))
+        .wrapping_sub(&(offset * l_product))
+        .cast_signed()
 }
 
 #[cfg(test)]
