@@ -7,7 +7,7 @@ use std::ops::{
     ShlAssign, Shr, ShrAssign, Sub, SubAssign,
 };
 
-#[derive(Clone, ConstParamTy, Debug)]
+#[derive(Clone, ConstParamTy, Debug, Hash)]
 #[derive_const(Eq, PartialEq)]
 // N is expected to be at least 4
 pub struct UInt<const N: usize>(pub(super) [u64; N]);

@@ -1,7 +1,7 @@
 use super::uint::UInt;
 use std::ops::Neg;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Hash)]
 #[derive_const(Eq, PartialEq)]
 pub struct Int<const N: usize>(pub(super) [u64; N]);
 
