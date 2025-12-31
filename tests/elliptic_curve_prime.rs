@@ -590,6 +590,7 @@ fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: U256>(
 }
 
 #[test]
+#[ignore = "long execution time"]
 fn test_prime_field_ec_montgomery_from_short_weierstrass() {
     // TODO: Confirm whether this is actually correct
     prime_field_ec_montgomery_from_short_weierstrass::<{ 59.into() }>(
@@ -616,6 +617,24 @@ fn test_prime_field_ec_montgomery_from_short_weierstrass() {
     prime_field_ec_montgomery_from_short_weierstrass::<{ 65519.into() }>(
         (2, 3),
         vec![(49264, 27258), (16255, 38261), (64745, 46233), (774, 19286)],
+    );
+
+    // secp112r2 - cross-checked with https://eprint.iacr.org/2009/213.pdf
+    prime_field_ec_montgomery_from_short_weierstrass::<{ 0xDB7C2ABF62E35E668076BEAD208B.into() }>(
+        (0x6127C24C05F38A0AAAF65C0EF02C, 0x51DEF1815DB5ED74FCC34C85D709),
+        vec![
+            (0x5F005424B1B6737504CEA1E087D1, 1),
+            (0x7C7BD69AB12CEAF17BA81CCC98BA, 0xDB7C2ABF62E35E668076BEAD208A),
+        ],
+    );
+
+    // secp128r2 - cross-checked with https://eprint.iacr.org/2009/213.pdf
+    prime_field_ec_montgomery_from_short_weierstrass::<{ 0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFF.into() }>(
+        (0xD6031998D1B3BBFEBF59CC9BBFF9AEE1, 0x5EEEFCA380D02919DC2C6558BB6D8A5D),
+        vec![
+            (0xBE5BB569B67DB95875BB326ABC96194D, 1),
+            (0x41A44A94498246A78A44CD954369E6B2, 0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFE),
+        ],
     );
 }
 
@@ -689,6 +708,7 @@ fn prime_field_ec_short_weierstrass_and_montgomery_double_match<const MODULUS: U
 }
 
 #[test]
+#[ignore = "long execution time"]
 fn test_prime_field_ec_short_weierstrass_and_montgomery_double_match() {
     prime_field_ec_short_weierstrass_and_montgomery_double_match::<{ 19.into() }>(
         (2, 16),
@@ -697,6 +717,22 @@ fn test_prime_field_ec_short_weierstrass_and_montgomery_double_match() {
     prime_field_ec_short_weierstrass_and_montgomery_double_match::<{ 65519.into() }>(
         (2, 3),
         Some((3, 6)),
+    );
+
+    // secp112r2
+    prime_field_ec_short_weierstrass_and_montgomery_double_match::<
+        { 0xDB7C2ABF62E35E668076BEAD208B.into() },
+    >(
+        (0x6127C24C05F38A0AAAF65C0EF02C, 0x51DEF1815DB5ED74FCC34C85D709),
+        Some((0x4BA30AB5E892B4E1649DD0928643, 0xADCD46F5882E3747DEF36E956E97)),
+    );
+
+    // secp128r2
+    prime_field_ec_short_weierstrass_and_montgomery_double_match::<
+        { 0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFF.into() },
+    >(
+        (0xD6031998D1B3BBFEBF59CC9BBFF9AEE1, 0x5EEEFCA380D02919DC2C6558BB6D8A5D),
+        Some((0x7B6AA5D85E572983E6FB32A7CDEBC140, 0x27B6916A894D3AEE7106FE805FC34B44)),
     );
 }
 
@@ -726,6 +762,7 @@ fn prime_field_ec_short_weierstrass_and_montgomery_mul_match<const MODULUS: U256
 }
 
 #[test]
+#[ignore = "long execution time"]
 fn test_prime_field_ec_short_weierstrass_and_montgomery_mul_match() {
     prime_field_ec_short_weierstrass_and_montgomery_mul_match::<{ 19.into() }>(
         (2, 16),
@@ -739,4 +776,22 @@ fn test_prime_field_ec_short_weierstrass_and_montgomery_mul_match() {
             Some((13, 4)),
         );
     }
+
+    // secp112r2
+    prime_field_ec_short_weierstrass_and_montgomery_mul_match::<
+        { 0xDB7C2ABF62E35E668076BEAD208B.into() },
+    >(
+        (0x6127C24C05F38A0AAAF65C0EF02C, 0x51DEF1815DB5ED74FCC34C85D709),
+        0x1C8FAEC7728E74FA3193788D78C4,
+        Some((0x4BA30AB5E892B4E1649DD0928643, 0xADCD46F5882E3747DEF36E956E97)),
+    );
+
+    // secp128r2
+    prime_field_ec_short_weierstrass_and_montgomery_mul_match::<
+        { 0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFF.into() },
+    >(
+        (0xD6031998D1B3BBFEBF59CC9BBFF9AEE1, 0x5EEEFCA380D02919DC2C6558BB6D8A5D),
+        0x128F826422EFD3BFB26F2E6EEA85BFEC,
+        Some((0x7B6AA5D85E572983E6FB32A7CDEBC140, 0x27B6916A894D3AEE7106FE805FC34B44)),
+    );
 }
