@@ -5,22 +5,29 @@ use crate::field::{Field, SqrtResult};
 #[derive(Clone)]
 pub struct WeierstrassEllipticCurve<F: Field> {
     field: F,
-    a: F::Value,
-    b: F::Value,
-    c: F::Value,
-    d: F::Value,
-    e: F::Value,
+    a1: F::Value,
+    a2: F::Value,
+    a3: F::Value,
+    a4: F::Value,
+    a6: F::Value,
 }
 
 impl<F: Field> WeierstrassEllipticCurve<F> {
-    pub fn new(field: F, a: F::Value, b: F::Value, c: F::Value, d: F::Value, e: F::Value) -> Self {
+    pub fn new(
+        field: F,
+        a1: F::Value,
+        a2: F::Value,
+        a3: F::Value,
+        a4: F::Value,
+        a6: F::Value,
+    ) -> Self {
         Self {
             field,
-            a,
-            b,
-            c,
-            d,
-            e,
+            a1,
+            a2,
+            a3,
+            a4,
+            a6,
         }
     }
 
@@ -28,24 +35,24 @@ impl<F: Field> WeierstrassEllipticCurve<F> {
         self.field
     }
 
-    pub fn a(&self) -> &F::Value {
-        &self.a
+    pub fn a1(&self) -> &F::Value {
+        &self.a1
     }
 
-    pub fn b(&self) -> &F::Value {
-        &self.b
+    pub fn a2(&self) -> &F::Value {
+        &self.a2
     }
 
-    pub fn c(&self) -> &F::Value {
-        &self.c
+    pub fn a3(&self) -> &F::Value {
+        &self.a3
     }
 
-    pub fn d(&self) -> &F::Value {
-        &self.d
+    pub fn a4(&self) -> &F::Value {
+        &self.a4
     }
 
-    pub fn e(&self) -> &F::Value {
-        &self.e
+    pub fn a6(&self) -> &F::Value {
+        &self.a6
     }
 }
 
