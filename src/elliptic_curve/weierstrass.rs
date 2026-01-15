@@ -1,6 +1,6 @@
 use super::EllipticCurve;
 use super::{MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve};
-use crate::field::{Field, SqrtResult};
+use crate::field::{Field, FieldValue, SqrtResult};
 
 #[derive(Clone)]
 pub struct WeierstrassEllipticCurve<F: Field> {
@@ -58,7 +58,14 @@ impl<F: Field> WeierstrassEllipticCurve<F> {
 
 impl<F: Field> From<ShortWeierstrassEllipticCurve<F>> for WeierstrassEllipticCurve<F> {
     fn from(short_weierstrass_curve: ShortWeierstrassEllipticCurve<F>) -> Self {
-        todo!();
+        Self {
+            field: short_weierstrass_curve.field(),
+            a1: F::Value::ADDITIVE_IDENTITY,
+            a2: F::Value::ADDITIVE_IDENTITY,
+            a3: F::Value::ADDITIVE_IDENTITY,
+            a4: short_weierstrass_curve.a().clone(),
+            a6: short_weierstrass_curve.b().clone(),
+        }
     }
 }
 
