@@ -5,6 +5,7 @@ use super::{AffineEllipticCurvePoint, JacobianEllipticCurvePoint};
 use super::{EllipticCurve, EllipticCurvePoint, EllipticCurvePointOps};
 use crate::bigint::u256::U256;
 use crate::field::{Field, FieldValue};
+use std::fmt::Display;
 use std::marker::PhantomData;
 use std::ops::Neg;
 
@@ -16,14 +17,34 @@ pub struct ProjectiveEllipticCurvePoint<F: Field, C: EllipticCurve<F>> {
     _curve_marker: PhantomData<C>,
 }
 
+#[derive(Debug)]
+pub struct ProjectiveEllipticCurvePointConstructError;
+
+impl Display for ProjectiveEllipticCurvePointConstructError {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "Invalid Projective point (0 : 0 : 0)")
+    }
+}
+
+impl std::error::Error for ProjectiveEllipticCurvePointConstructError {}
+
 impl<F: Field, C: EllipticCurve<F>> ProjectiveEllipticCurvePoint<F, C> {
-    pub fn new(x: F::Value, y: F::Value, z: F::Value) -> Self {
-        Self {
+    pub fn new(
+        x: F::Value,
+        y: F::Value,
+        z: F::Value,
+    ) -> Result<Self, ProjectiveEllipticCurvePointConstructError> {
+        // Enforcing this ensures that the PartialEq implementation is always valid.
+        if x.is_additive_identity() && y.is_additive_identity() && z.is_additive_identity() {
+            return Err(ProjectiveEllipticCurvePointConstructError);
+        }
+
+        Ok(Self {
             x,
             y,
             z,
             _curve_marker: PhantomData,
-        }
+        })
     }
 
     pub fn point_at_infinity() -> Self {

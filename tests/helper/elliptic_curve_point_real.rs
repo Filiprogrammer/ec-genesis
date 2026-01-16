@@ -28,6 +28,7 @@ pub fn create_projective_point<C: EllipticCurve<RealField>>(
         field.value(raw.1),
         field.value(raw.2),
     )
+    .unwrap()
 }
 
 pub fn create_projectivexz_point<C: EllipticCurve<RealField>>(

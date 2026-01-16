@@ -30,6 +30,7 @@ pub fn create_projective_point<const MODULUS: U256, C: EllipticCurve<PrimeField<
         field.value(raw.1),
         field.value(raw.2),
     )
+    .unwrap()
 }
 
 pub fn create_projectivexz_point<const MODULUS: U256, C: EllipticCurve<PrimeField<MODULUS>>>(

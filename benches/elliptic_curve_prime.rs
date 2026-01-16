@@ -89,7 +89,8 @@ fn bench_prime_field_ec_short_weierstrass_projective_mul_32bit(bench: &mut Bench
         field.value(2778988650),
         field.value(3039179689),
         field.value(1),
-    );
+    )
+    .unwrap();
 
     bench.iter(|| p.mul(black_box(&3935292802.into()), &ec));
 }
@@ -104,7 +105,8 @@ fn bench_prime_field_ec_short_weierstrass_projective_mul_64bit(bench: &mut Bench
         field.value(10232412865062192859),
         field.value(13196661785484551053),
         field.value(1),
-    );
+    )
+    .unwrap();
 
     bench.iter(|| p.mul(black_box(&11179818173389321856.into()), &ec));
 }
@@ -119,7 +121,8 @@ fn bench_prime_field_ec_short_weierstrass_projective_mul_secp112r1(bench: &mut B
         field.value(0x09487239995A5EE76B55F9C2F098),
         field.value(0xA89CE5AF8724C0A23E0E0FF77500),
         field.value(1),
-    );
+    )
+    .unwrap();
 
     bench.iter(|| p.mul(black_box(&0x47C627276B8CFF85245F0F306456.into()), &ec));
 }
@@ -135,7 +138,8 @@ fn bench_prime_field_ec_short_weierstrass_projective_mul_secp160r1(bench: &mut B
         field.value((0x8EF573284664698968C38BB913CBFC82, 0x4A96B568)),
         field.value((0x3168947D59DCC912042351377AC5FB32, 0x23A62855)),
         field.value(1),
-    );
+    )
+    .unwrap();
 
     bench.iter(|| p.mul(black_box(&(0xD0EE68361B411D651C44B483FC6D86B7, 0xE8F94238).into()), &ec));
 }
@@ -217,7 +221,8 @@ fn bench_prime_field_ec_short_weierstrass_projective_mul_secp128r2(bench: &mut B
         field.value(0x7B6AA5D85E572983E6FB32A7CDEBC140),
         field.value(0x27B6916A894D3AEE7106FE805FC34B44),
         field.value(1),
-    );
+    )
+    .unwrap();
 
     bench.iter(|| p.mul(black_box(&0x128F826422EFD3BFB26F2E6EEA85BFEC.into()), &ec));
 }
@@ -270,7 +275,8 @@ fn bench_prime_field_ec_short_weierstrass_projective_mul_curve25519(bench: &mut 
         field.value((0xAAAAAAAAAAAAAAAAAAAAAAAAAAAD245A, 0x2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA)),
         field.value((0x923D4D7E6D7C61B229E9C5A27ECED3D9, 0x20AE19A1B8A086B4E01EDD2C7748D14C)),
         field.value(1),
-    );
+    )
+    .unwrap();
 
     let factor = (0xF51EE547FB59880AB86F6590FDC731E8, 0x5091B5AC3E5646822AA7A6D8F11BDA29).into();
     bench.iter(|| p.mul(black_box(&factor), &ec));
