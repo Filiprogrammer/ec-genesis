@@ -7,14 +7,21 @@ use super::{AffineEllipticCurvePoint, JacobianEllipticCurvePoint, ProjectiveElli
 use super::{EllipticCurve, EllipticCurvePoint, EllipticCurvePointOps};
 use crate::bigint::u256::U256;
 use crate::field::{Field, FieldValue};
+use std::fmt::Display;
 use std::marker::PhantomData;
 use std::ops::Neg;
 
-#[derive(Clone, Eq)]
+#[derive(Clone, Debug, Eq)]
 pub struct ProjectiveXZEllipticCurvePoint<F: Field, C: EllipticCurve<F>> {
     x: F::Value,
     z: F::Value,
     _curve_marker: PhantomData<C>,
+}
+
+impl<F: Field, C: EllipticCurve<F>> Display for ProjectiveXZEllipticCurvePoint<F, C> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "({} : {})", self.x, self.z)
+    }
 }
 
 impl<F: Field, C: EllipticCurve<F>> ProjectiveXZEllipticCurvePoint<F, C> {

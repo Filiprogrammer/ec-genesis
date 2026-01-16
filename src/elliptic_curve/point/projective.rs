@@ -9,12 +9,18 @@ use std::fmt::Display;
 use std::marker::PhantomData;
 use std::ops::Neg;
 
-#[derive(Clone, Eq)]
+#[derive(Clone, Debug, Eq)]
 pub struct ProjectiveEllipticCurvePoint<F: Field, C: EllipticCurve<F>> {
     x: F::Value,
     y: F::Value,
     z: F::Value,
     _curve_marker: PhantomData<C>,
+}
+
+impl<F: Field, C: EllipticCurve<F>> Display for ProjectiveEllipticCurvePoint<F, C> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "({} : {} : {})", self.x, self.y, self.z)
+    }
 }
 
 #[derive(Debug)]

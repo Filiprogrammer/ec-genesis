@@ -5,13 +5,20 @@ use super::{EllipticCurve, EllipticCurvePoint, EllipticCurvePointOps};
 use super::{JacobianEllipticCurvePoint, ProjectiveEllipticCurvePoint};
 use crate::bigint::u256::U256;
 use crate::field::{Field, FieldValue};
+use std::fmt::Display;
 use std::marker::PhantomData;
 use std::ops::Neg;
 
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AffineCoordinates<F: Field> {
     x: F::Value,
     y: F::Value,
+}
+
+impl<F: Field> Display for AffineCoordinates<F> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "({}, {})", self.x, self.y)
+    }
 }
 
 impl<F: Field> AffineCoordinates<F> {
@@ -28,10 +35,19 @@ impl<F: Field> AffineCoordinates<F> {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum AffineEllipticCurvePoint<F: Field, C: EllipticCurve<F>> {
     PointAtInfinity(PhantomData<C>),
     Finite(AffineCoordinates<F>, PhantomData<C>),
+}
+
+impl<F: Field, C: EllipticCurve<F>> Display for AffineEllipticCurvePoint<F, C> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match self {
+            AffineEllipticCurvePoint::PointAtInfinity(_) => write!(f, "PointAtInfinity"),
+            AffineEllipticCurvePoint::Finite(coords, _) => write!(f, "{coords}"),
+        }
+    }
 }
 
 impl<F: Field, C: EllipticCurve<F>> EllipticCurvePoint for AffineEllipticCurvePoint<F, C> {
