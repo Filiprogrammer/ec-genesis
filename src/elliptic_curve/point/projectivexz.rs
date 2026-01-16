@@ -51,7 +51,11 @@ impl<F: Field, C: EllipticCurve<F>> EllipticCurvePoint for ProjectiveXZEllipticC
 
 impl<F: Field, C: EllipticCurve<F>> PartialEq for ProjectiveXZEllipticCurvePoint<F, C> {
     fn eq(&self, other: &Self) -> bool {
-        F::Value::mul(&self.x, &other.z) == F::Value::mul(&other.x, &self.z)
+        match (self.z.is_additive_identity(), other.z.is_additive_identity()) {
+            (true, true) => true,
+            (false, false) => F::Value::mul(&self.x, &other.z) == F::Value::mul(&other.x, &self.z),
+            _ => false,
+        }
     }
 }
 
