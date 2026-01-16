@@ -40,7 +40,7 @@ fn prime_field_ec_short_weierstrass_add<const MODULUS: U256>(
 
     let r_projective = p_projective.add(&q_projective, &ec);
 
-    assert!(r_projective == r_affine.into());
+    assert_eq!(r_projective, r_affine.into());
 }
 
 #[test]
@@ -168,7 +168,7 @@ fn prime_field_ec_short_weierstrass_mul<const MODULUS: U256>(
 
     let r_projective = p_projective.mul(&factor, &ec);
 
-    assert!(r_projective == r_affine.into());
+    assert_eq!(r_projective, r_affine.into());
 }
 
 #[test]
@@ -704,7 +704,7 @@ fn prime_field_ec_short_weierstrass_and_montgomery_double_match<const MODULUS: U
     let doubled_sw_point_converted_to_mont =
         ProjectiveXZEllipticCurvePoint::from((doubled_sw_point, &mont_curve));
 
-    assert!(doubled_mont_point == doubled_sw_point_converted_to_mont);
+    assert_eq!(doubled_mont_point, doubled_sw_point_converted_to_mont);
 }
 
 #[test]
@@ -758,7 +758,7 @@ fn prime_field_ec_short_weierstrass_and_montgomery_mul_match<const MODULUS: U256
     let multiplied_sw_point_converted_to_mont =
         ProjectiveXZEllipticCurvePoint::from((multiplied_sw_point, &mont_curve));
 
-    assert!(multiplied_mont_point == multiplied_sw_point_converted_to_mont);
+    assert_eq!(multiplied_mont_point, multiplied_sw_point_converted_to_mont);
 }
 
 #[test]
