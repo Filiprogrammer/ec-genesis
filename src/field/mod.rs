@@ -1,4 +1,5 @@
 use crate::bigint::u256::U256;
+use std::fmt::{Debug, Display};
 use std::ops::{Add, AddAssign, Div, Mul, MulAssign, Neg, Sub, SubAssign};
 
 pub enum SqrtResult<F: Field> {
@@ -18,6 +19,8 @@ pub trait Field: Sized + Copy + PartialEq + Eq {
 pub trait FieldValue<F: Field>:
     Sized
     + Clone
+    + Debug
+    + Display
     + PartialEq
     + Add<Self, Output = Self>
     + for<'a> Add<&'a Self, Output = Self>

@@ -13,9 +13,15 @@ use std::ops::{Add, AddAssign, Div, Mul, MulAssign, Neg, Sub, SubAssign};
 #[derive(Clone, Copy, Hash, PartialEq, Eq)]
 pub struct PrimeField<const P: U256>(());
 
-#[derive(Clone, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct PrimeFieldValue<const P: U256> {
     value: U256,
+}
+
+impl<const P: U256> Display for PrimeFieldValue<P> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{}", self.value)
+    }
 }
 
 #[derive(Debug)]

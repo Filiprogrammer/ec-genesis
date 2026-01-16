@@ -3,14 +3,21 @@ use crate::bigint::u256::U256;
 use crate::impl_operator;
 use crate::random;
 use std::cmp::Ordering;
+use std::fmt::Display;
 use std::ops::{Add, AddAssign, Div, Mul, MulAssign, Neg, Sub, SubAssign};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct RealField(());
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct RealFieldValue {
     value: f64,
+}
+
+impl Display for RealFieldValue {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{}", self.value)
+    }
 }
 
 impl RealField {
