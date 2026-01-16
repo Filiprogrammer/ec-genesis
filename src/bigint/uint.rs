@@ -1,6 +1,7 @@
 use super::int::Int;
 use crate::impl_operator;
 use std::cmp::Ordering;
+use std::fmt::Display;
 use std::marker::ConstParamTy;
 use std::ops::{
     Add, AddAssign, BitAnd, BitAndAssign, Div, DivAssign, Mul, MulAssign, Not, Rem, RemAssign, Shl,
@@ -11,6 +12,19 @@ use std::ops::{
 #[derive_const(Eq, PartialEq)]
 // N is expected to be at least 4
 pub struct UInt<const N: usize>(pub(super) [u64; N]);
+
+impl<const N: usize> Display for UInt<N> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        let (quotient, remainder) = self.divrem_64(10000000000000000000);
+
+        if !quotient.is_zero() {
+            quotient.fmt(f)?;
+            write!(f, "{:019}", remainder)
+        } else {
+            write!(f, "{}", remainder)
+        }
+    }
+}
 
 macro_rules! additive_op {
     (u64, $fn:ident, $lhs:expr, $rhs:expr, $result:expr) => {
