@@ -5,7 +5,7 @@ use crate::field::{Field, FieldValue, SqrtResult};
 use crate::polynomial::univariate::{FindRoots, UnivariatePolynomial, UnivariatePolynomialRing};
 use std::fmt::Display;
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct MontgomeryEllipticCurve<F: Field> {
     field: F,
     a: F::Value,

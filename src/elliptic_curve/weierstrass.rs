@@ -2,7 +2,7 @@ use super::EllipticCurve;
 use super::{MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve};
 use crate::field::{Field, FieldValue, SqrtResult};
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct WeierstrassEllipticCurve<F: Field> {
     field: F,
     a1: F::Value,

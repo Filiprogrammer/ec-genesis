@@ -3,7 +3,7 @@ use super::{MontgomeryEllipticCurve, WeierstrassEllipticCurve};
 use crate::field::{Field, FieldValue, SqrtResult};
 use std::fmt::Display;
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct ShortWeierstrassEllipticCurve<F: Field> {
     field: F,
     a: F::Value,
