@@ -22,7 +22,7 @@ pub struct JacobianEllipticCurvePointConstructError;
 
 impl Display for JacobianEllipticCurvePointConstructError {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(f, "Invalid Jacobian point (0, 0, 0)")
+        write!(f, "Invalid Jacobian point (0 : 0 : 0)")
     }
 }
 
