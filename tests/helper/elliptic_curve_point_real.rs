@@ -57,8 +57,8 @@ pub fn assert_eq_affine_point<C: EllipticCurve<RealField>>(
 ) {
     match (point, expected) {
         (AffineEllipticCurvePoint::Finite(coords, _), Some(expected)) => {
-            assert!(coords.x() == &field.value(expected.0));
-            assert!(coords.y() == &field.value(expected.1));
+            assert_eq!(coords.x(), &field.value(expected.0));
+            assert_eq!(coords.y(), &field.value(expected.1));
         }
         (AffineEllipticCurvePoint::PointAtInfinity(_), None) => {}
         _ => panic!("Points do not match"),
@@ -71,8 +71,8 @@ pub fn assert_eq_projective_point<C: EllipticCurve<RealField>>(
     expected: (f64, f64, f64),
 ) {
     let expected_z = field.value(expected.2);
-    assert!(point.x() / point.z() == field.value(expected.0) / &expected_z);
-    assert!(point.y() / point.z() == field.value(expected.1) / expected_z);
+    assert_eq!(point.x() / point.z(), field.value(expected.0) / &expected_z);
+    assert_eq!(point.y() / point.z(), field.value(expected.1) / expected_z);
 }
 
 pub fn assert_eq_projectivexz_point<C: EllipticCurve<RealField>>(
@@ -80,7 +80,7 @@ pub fn assert_eq_projectivexz_point<C: EllipticCurve<RealField>>(
     point: &ProjectiveXZEllipticCurvePoint<RealField, C>,
     expected: (f64, f64),
 ) {
-    assert!(point.x() / point.z() == field.value(expected.0) / field.value(expected.1));
+    assert_eq!(point.x() / point.z(), field.value(expected.0) / field.value(expected.1));
 }
 
 pub fn assert_eq_jacobian_point<C: EllipticCurve<RealField>>(
@@ -90,10 +90,13 @@ pub fn assert_eq_jacobian_point<C: EllipticCurve<RealField>>(
 ) {
     let expected_z = field.value(expected.2);
     let expected_z_squared = &expected_z * &expected_z;
-    assert!(point.x() / (point.z() * point.z()) == field.value(expected.0) / &expected_z_squared);
-    assert!(
-        point.y() / (point.z() * point.z() * point.z())
-            == field.value(expected.1) / (expected_z_squared * expected_z)
+    assert_eq!(
+        point.x() / (point.z() * point.z()),
+        field.value(expected.0) / &expected_z_squared
+    );
+    assert_eq!(
+        point.y() / (point.z() * point.z() * point.z()),
+        field.value(expected.1) / (expected_z_squared * expected_z)
     );
 }
 

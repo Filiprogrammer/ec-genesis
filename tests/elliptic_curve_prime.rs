@@ -433,7 +433,7 @@ fn prime_field_ec_short_weierstrass_discriminant<const MODULUS: U256>(
     let b = field.value(b);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let expected = field.value(expected);
-    assert!(ec.discriminant() == expected);
+    assert_eq!(ec.discriminant(), expected);
 }
 
 #[test]
@@ -465,7 +465,7 @@ fn prime_field_ec_montgomery_discriminant<const MODULUS: U256>(
     let b = field.value(b);
     let ec = MontgomeryEllipticCurve::new(field, a, b).unwrap();
     let expected = field.value(expected);
-    assert!(ec.discriminant() == expected);
+    assert_eq!(ec.discriminant(), expected);
 }
 
 #[test]
@@ -496,7 +496,7 @@ fn prime_field_ec_short_weierstrass_j_invariant<const MODULUS: U256>(
     let b = field.value(b);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let expected = field.value(expected);
-    assert!(ec.j_invariant() == expected);
+    assert_eq!(ec.j_invariant(), expected);
 }
 
 #[test]
@@ -528,7 +528,7 @@ fn prime_field_ec_montgomery_j_invariant<const MODULUS: U256>(
     let b = field.value(b);
     let ec = MontgomeryEllipticCurve::new(field, a, b).unwrap();
     let expected = field.value(expected);
-    assert!(ec.j_invariant() == expected);
+    assert_eq!(ec.j_invariant(), expected);
 }
 
 #[test]
@@ -568,7 +568,7 @@ fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: U256>(
     match (ec_montgomery, expected_montgomery_params.is_empty()) {
         (Ok(ec_montgomery), false) => {
             // Isomorphic (equivalent) elliptic curves have the same j-invariant
-            assert!(ec_short_weierstrass_j_invariant == ec_montgomery.j_invariant());
+            assert_eq!(ec_short_weierstrass_j_invariant, ec_montgomery.j_invariant());
 
             for (expected_a, expected_b) in expected_montgomery_params {
                 if ec_montgomery.a() != &field.value(expected_a) {
@@ -577,7 +577,7 @@ fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: U256>(
 
                 // This check is not strictly necessary since B can be chosen arbitrarily as long as it's not 0.
                 // It's more important to test whether the point arithmetics work out correctly.
-                assert!(ec_montgomery.b() == &field.value(expected_b));
+                assert_eq!(ec_montgomery.b(), &field.value(expected_b));
                 return;
             }
 
@@ -695,7 +695,7 @@ fn prime_field_ec_short_weierstrass_and_montgomery_double_match<const MODULUS: U
     let sw_point = create_affine_point(&field, short_weierstrass_point);
 
     let mont_curve = MontgomeryEllipticCurve::try_from(sw_curve.clone()).unwrap();
-    assert!(sw_curve.j_invariant() == mont_curve.j_invariant());
+    assert_eq!(sw_curve.j_invariant(), mont_curve.j_invariant());
     let mont_point = ProjectiveXZEllipticCurvePoint::from((sw_point.clone(), &mont_curve));
 
     let doubled_sw_point = sw_point.add(&sw_point, &sw_curve);
@@ -748,7 +748,7 @@ fn prime_field_ec_short_weierstrass_and_montgomery_mul_match<const MODULUS: U256
     let sw_point = create_affine_point(&field, short_weierstrass_point);
 
     let mont_curve = MontgomeryEllipticCurve::try_from(sw_curve.clone()).unwrap();
-    assert!(sw_curve.j_invariant() == mont_curve.j_invariant());
+    assert_eq!(sw_curve.j_invariant(), mont_curve.j_invariant());
     let mont_point = ProjectiveXZEllipticCurvePoint::from((sw_point.clone(), &mont_curve));
 
     let factor = factor.into();

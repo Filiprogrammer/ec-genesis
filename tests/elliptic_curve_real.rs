@@ -130,11 +130,11 @@ fn real_field_ec_montgomery_from_short_weierstrass(
 
     let ec_montgomery = MontgomeryEllipticCurve::try_from(ec_short_weierstrass).unwrap();
 
-    assert!(ec_montgomery.a() == &field.value(expected_montgomery_params.0));
+    assert_eq!(ec_montgomery.a(), &field.value(expected_montgomery_params.0));
 
     // This check is not strictly necessary since B can be chosen arbitrarily as long as it's not 0.
     // It's more important to test whether the point arithmetics work out correctly.
-    assert!(ec_montgomery.b() == &field.value(expected_montgomery_params.1));
+    assert_eq!(ec_montgomery.b(), &field.value(expected_montgomery_params.1));
 }
 
 #[test]

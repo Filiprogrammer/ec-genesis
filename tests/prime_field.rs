@@ -22,5 +22,5 @@ fn test_prime_field_cbrt() {
 
     let root = n.cbrt();
 
-    assert!(root == field.value(66));
+    assert_eq!(root, field.value(66));
 }
