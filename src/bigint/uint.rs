@@ -977,8 +977,8 @@ const impl<const N: usize> Shl<u32> for &UInt<N> {
             let mut i = N;
             while i > (word_shift + 1) {
                 i -= 1;
-                result.0[i] = (self.0[i - word_shift] << bit_shift)
-                    | (self.0[i - word_shift - 1] >> (64 - bit_shift));
+                result.0[i] =
+                    self.0[i - word_shift].funnel_shl(self.0[i - word_shift - 1], bit_shift);
             }
             result.0[word_shift] = self.0[0] << bit_shift;
         }
@@ -1049,8 +1049,8 @@ const impl<const N: usize> Shr<u32> for &UInt<N> {
         } else {
             let mut i = 0;
             while i < (N - word_shift - 1) {
-                result.0[i] = (self.0[i + word_shift] >> bit_shift)
-                    | (self.0[i + word_shift + 1] << (64 - bit_shift));
+                result.0[i] =
+                    self.0[i + word_shift + 1].funnel_shr(self.0[i + word_shift], bit_shift);
                 i += 1;
             }
             result.0[N - word_shift - 1] = self.0[N - 1] >> bit_shift;

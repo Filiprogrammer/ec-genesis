@@ -11,6 +11,7 @@
     const_try,
     const_ops,
     derive_const,
+    funnel_shifts,
     get_set_bit
 )]
 
