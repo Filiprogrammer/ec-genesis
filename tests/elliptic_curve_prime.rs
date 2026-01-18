@@ -4,7 +4,7 @@ use elliptic_curve_rs::bigint::u256::U256;
 use elliptic_curve_rs::bigint::u512::{NonZeroU512WithInfinity, U512};
 use elliptic_curve_rs::elliptic_curve::point::EllipticCurvePointOps;
 use elliptic_curve_rs::elliptic_curve::point::{
-    ProjectiveEllipticCurvePoint, ProjectiveXZEllipticCurvePoint,
+    JacobianEllipticCurvePoint, ProjectiveEllipticCurvePoint, ProjectiveXZEllipticCurvePoint,
 };
 use elliptic_curve_rs::elliptic_curve::{
     EllipticCurve, EllipticCurveOrder, MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve,
@@ -46,6 +46,18 @@ fn prime_field_ec_short_weierstrass_add<const MODULUS: U256>(
             && r_projective.z().is_additive_identity())
     );
     assert_eq!(r_projective, r_affine.into());
+
+    let p_jacobian = JacobianEllipticCurvePoint::from(p_projective);
+    let q_jacobian = JacobianEllipticCurvePoint::from(q_projective);
+
+    let r_jacobian = p_jacobian.add(&q_jacobian, &ec);
+
+    assert!(
+        !(r_jacobian.x().is_additive_identity()
+            && r_jacobian.y().is_additive_identity()
+            && r_jacobian.z().is_additive_identity())
+    );
+    assert_eq!(r_jacobian, r_projective.into());
 }
 
 #[test]
@@ -179,6 +191,17 @@ fn prime_field_ec_short_weierstrass_mul<const MODULUS: U256>(
             && r_projective.z().is_additive_identity())
     );
     assert_eq!(r_projective, r_affine.into());
+
+    let p_jacobian = JacobianEllipticCurvePoint::from(p_projective);
+
+    let r_jacobian = p_jacobian.mul(&factor, &ec);
+
+    assert!(
+        !(r_jacobian.x().is_additive_identity()
+            && r_jacobian.y().is_additive_identity()
+            && r_jacobian.z().is_additive_identity())
+    );
+    assert_eq!(r_jacobian, r_projective.into());
 }
 
 #[test]
