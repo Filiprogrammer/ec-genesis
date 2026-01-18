@@ -7,7 +7,7 @@ use elliptic_curve_rs::elliptic_curve::{
 };
 use elliptic_curve_rs::field::real_field::RealField;
 use elliptic_curve_rs::field::SqrtResult;
-use std::f64::consts::{FRAC_1_SQRT_2, SQRT_2};
+use std::f64::consts::FRAC_1_SQRT_2;
 mod helper;
 use helper::elliptic_curve_point_real::{assert_eq_affine_point, create_affine_point};
 
@@ -33,11 +33,11 @@ fn real_field_ec_short_weierstrass_add(
 #[test]
 fn test_real_field_ec_short_weierstrass_add() {
     real_field_ec_short_weierstrass_add(
-        0.0,
-        7.0,
-        Some((-1.9128525000651, 0.0293893049243)),
-        Some((0.5485734737553, -2.6767674127551)),
-        Some((2.5730174535644705, 4.9024945862694995)),
+        -3.0,
+        -1.0,
+        Some((-1.0, 1.0)),
+        Some((2.0, 1.0)),
+        Some((-1.0, -1.0)),
     );
     real_field_ec_short_weierstrass_add(
         -7.0,
@@ -48,11 +48,11 @@ fn test_real_field_ec_short_weierstrass_add() {
     );
     real_field_ec_short_weierstrass_add(1.0, 7.0, Some((1.0, 3.0)), Some((1.0, -3.0)), None);
     real_field_ec_short_weierstrass_add(
-        -1.0,
-        2.0,
-        Some((-1.0, SQRT_2)),
-        Some((-1.0, SQRT_2)),
-        Some((2.5, -3.889087296526011)),
+        -3.0,
+        11.0,
+        Some((1.0, 3.0)),
+        Some((1.0, 3.0)),
+        Some((-2.0, -3.0)),
     );
 }
 
@@ -76,13 +76,8 @@ fn real_field_ec_short_weierstrass_mul(
 
 #[test]
 fn test_real_field_ec_short_weierstrass_mul() {
-    real_field_ec_short_weierstrass_mul(
-        0.0,
-        7.0,
-        100,
-        Some((0.5485734737553, -2.6767674127551)),
-        Some((25.313856020111334, 127.38877059767279)),
-    );
+    real_field_ec_short_weierstrass_mul(0.0, 1.0, 6, Some((2.0, 3.0)), None);
+    real_field_ec_short_weierstrass_mul(0.0, 1.0, 8, Some((2.0, 3.0)), Some((0.0, 1.0)));
     real_field_ec_short_weierstrass_mul(-7.0, 10.0, 3, Some((1.0, 2.0)), Some((9.0, -26.0)));
 }
 
