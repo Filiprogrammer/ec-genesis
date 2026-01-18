@@ -38,10 +38,10 @@ impl U256 {
         let mut result = [0u128; 4];
         let mut i = 0;
         while i < 2 {
+            let a = self.0[i * 2] as u128 | ((self.0[i * 2 + 1] as u128) << 64);
             let mut carry = 0;
             let mut j = 0;
             while j < 2 {
-                let a = self.0[i * 2] as u128 | ((self.0[i * 2 + 1] as u128) << 64);
                 let b = other.0[j * 2] as u128 | ((other.0[j * 2 + 1] as u128) << 64);
                 let (lo, hi) = a.widening_mul(b);
                 let (t1, overflow1) = result[i + j].overflowing_add(lo);
