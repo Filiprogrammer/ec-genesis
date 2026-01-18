@@ -239,7 +239,9 @@ impl<F: Field> EllipticCurvePointOps<F, ShortWeierstrassEllipticCurve<F>>
         if let Some(factor_msb) = factor.checked_ilog2() {
             for i in 1..=factor_msb {
                 // Double
-                q = q.add(&q, curve);
+                if !q.is_point_at_infinity() {
+                    q = short_weierstrass_double(&q, curve);
+                }
 
                 if factor.bit(i) {
                     // and Add
