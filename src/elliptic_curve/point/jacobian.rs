@@ -228,15 +228,99 @@ impl<F: Field> EllipticCurvePointOps<F, ShortWeierstrassEllipticCurve<F>>
     for JacobianEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>
 {
     fn add(&self, other: &Self, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
-        todo!()
+        if self.is_point_at_infinity() {
+            other.clone()
+        } else if other.is_point_at_infinity() {
+            self.clone()
+        } else if self == other {
+            short_weierstrass_double(self, curve)
+        } else {
+            short_weierstrass_add(self, other)
+        }
     }
 
     fn mul(&self, factor: &U256, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
-        todo!()
+        let mut r = if !factor.bit(0) {
+            Self::point_at_infinity()
+        } else {
+            self.clone()
+        };
+
+        let mut q = self.clone();
+        if let Some(factor_msb) = factor.checked_ilog2() {
+            for i in 1..=factor_msb {
+                // Double
+                q = short_weierstrass_double(&q, curve);
+
+                if factor.bit(i) {
+                    // and Add
+                    r = r.add(&q, curve);
+                }
+            }
+        }
+
+        r
     }
 
     fn is_on_curve(&self, curve: &ShortWeierstrassEllipticCurve<F>) -> bool {
         todo!()
+    }
+}
+
+// EC Jacobian point doubling based on the "dbl-2007-bl" formulas
+// This function seems to handle any point as input just fine. (even the point at infinity)
+fn short_weierstrass_double<F: Field>(
+    p: &JacobianEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
+    curve: &ShortWeierstrassEllipticCurve<F>,
+) -> JacobianEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>> {
+    let xx = p.x().mul(p.x());
+    let yy = p.y().mul(p.y());
+    let yyyy = yy.mul(&yy);
+    let zz = p.z().mul(p.z());
+    let x_plus_yy = p.x().add(&yy);
+    let s_half = x_plus_yy.mul(&x_plus_yy) - &xx - &yyyy;
+    let s = s_half.add(&s_half);
+    let m = xx.add(&xx) + xx + zz.mul(&zz) * curve.a();
+    let t = m.mul(&m) - &s - &s;
+    let y_plus_z = p.y().add(p.z());
+
+    JacobianEllipticCurvePoint {
+        x: t.clone(),
+        y: m * (s - t) - yyyy.mul_factor(8),
+        z: y_plus_z.mul(&y_plus_z) - yy - zz,
+        _curve_marker: PhantomData,
+    }
+}
+
+// EC Jacobian point addition based on the "add-2007-bl" formulas
+// This function expects finite points as input.
+fn short_weierstrass_add<F: Field>(
+    p: &JacobianEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
+    q: &JacobianEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
+) -> JacobianEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>> {
+    let z1z1 = p.z().mul(p.z());
+    let z2z2 = q.z().mul(q.z());
+    let u1 = p.x().mul(&z2z2);
+    let u2 = q.x().mul(&z1z1);
+    let s1 = p.y().mul(q.z()) * &z2z2;
+    let s2 = q.y().mul(p.z()) * &z1z1;
+    let h = u2 - &u1;
+    let h_double = h.add(&h);
+    let i = h_double.mul(&h_double);
+    let j = h.mul(&i);
+    let s2_minus_s1 = s2 - &s1;
+    let r = s2_minus_s1.add(&s2_minus_s1);
+    let v = u1 * i;
+    let s1j = s1 * &j;
+    let z1_plus_z2 = p.z().add(q.z());
+    let x3 = r.mul(&r) - &j - &v - &v;
+    let y3 = r * (v - &x3) - &s1j - s1j;
+
+    JacobianEllipticCurvePoint {
+        x: x3,
+        y: y3,
+        z: (z1_plus_z2.mul(&z1_plus_z2) - z1z1 - z2z2) * h,
+        _curve_marker: PhantomData,
     }
 }
 
