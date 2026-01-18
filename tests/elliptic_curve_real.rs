@@ -7,7 +7,7 @@ use elliptic_curve_rs::elliptic_curve::{
     EllipticCurve, MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve,
 };
 use elliptic_curve_rs::field::real_field::RealField;
-use elliptic_curve_rs::field::SqrtResult;
+use elliptic_curve_rs::field::{FieldValue, SqrtResult};
 use std::f64::consts::FRAC_1_SQRT_2;
 mod helper;
 use helper::elliptic_curve_point_real::{assert_eq_affine_point, create_affine_point};
@@ -35,6 +35,11 @@ fn real_field_ec_short_weierstrass_add(
 
     let r_projective = p_projective.add(&q_projective, &ec);
 
+    assert!(
+        !(r_projective.x().is_additive_identity()
+            && r_projective.y().is_additive_identity()
+            && r_projective.z().is_additive_identity())
+    );
     assert_eq!(r_projective, r_affine.into());
 }
 
@@ -86,6 +91,11 @@ fn real_field_ec_short_weierstrass_mul(
 
     let r_projective = p_projective.mul(&factor, &ec);
 
+    assert!(
+        !(r_projective.x().is_additive_identity()
+            && r_projective.y().is_additive_identity()
+            && r_projective.z().is_additive_identity())
+    );
     assert_eq!(r_projective, r_affine.into());
 }
 

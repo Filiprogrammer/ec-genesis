@@ -10,7 +10,7 @@ use elliptic_curve_rs::elliptic_curve::{
     EllipticCurve, EllipticCurveOrder, MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve,
 };
 use elliptic_curve_rs::field::prime_field::PrimeField;
-use elliptic_curve_rs::field::{Field, SqrtResult};
+use elliptic_curve_rs::field::{Field, FieldValue, SqrtResult};
 mod helper;
 use helper::elliptic_curve_point_prime::{
     assert_eq_affine_point, assert_eq_projectivexz_point, create_affine_point,
@@ -40,6 +40,11 @@ fn prime_field_ec_short_weierstrass_add<const MODULUS: U256>(
 
     let r_projective = p_projective.add(&q_projective, &ec);
 
+    assert!(
+        !(r_projective.x().is_additive_identity()
+            && r_projective.y().is_additive_identity()
+            && r_projective.z().is_additive_identity())
+    );
     assert_eq!(r_projective, r_affine.into());
 }
 
@@ -168,6 +173,11 @@ fn prime_field_ec_short_weierstrass_mul<const MODULUS: U256>(
 
     let r_projective = p_projective.mul(&factor, &ec);
 
+    assert!(
+        !(r_projective.x().is_additive_identity()
+            && r_projective.y().is_additive_identity()
+            && r_projective.z().is_additive_identity())
+    );
     assert_eq!(r_projective, r_affine.into());
 }
 
