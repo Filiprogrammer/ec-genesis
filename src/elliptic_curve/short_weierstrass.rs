@@ -93,7 +93,7 @@ impl<F: Field> EllipticCurve<F> for ShortWeierstrassEllipticCurve<F> {
     }
 
     fn j_invariant(&self) -> F::Value {
-        let acube = F::Value::mul(&self.a, &self.a) * &self.a;
+        let acube = self.a.mul(&self.a) * &self.a;
         let reduced_disc = depressed_cubic_reduced_discriminant::<F>(&self.a, &self.b);
         (acube.mul_factor(1728 * 4) / reduced_disc).expect("Curve must not be singular")
     }
@@ -101,12 +101,12 @@ impl<F: Field> EllipticCurve<F> for ShortWeierstrassEllipticCurve<F> {
 
 /// 4*a^3 + 27*b^2
 fn depressed_cubic_reduced_discriminant<F: Field>(a: &F::Value, b: &F::Value) -> F::Value {
-    let acube = F::Value::mul(a, a) * a;
-    let bsquare = F::Value::mul(b, b);
+    let acube = a.mul(a) * a;
+    let bsquare = b.mul(b);
     acube.mul_factor(4) + bsquare.mul_factor(27)
 }
 
 /// x^3 + ax + b
 fn evaluate_depressed_cubic<F: Field>(a: &F::Value, b: &F::Value, x: &F::Value) -> F::Value {
-    F::Value::mul(x, x) * x + F::Value::mul(a, x) + b
+    x.mul(x) * x + a.mul(x) + b
 }

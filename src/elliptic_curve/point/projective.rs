@@ -83,9 +83,9 @@ impl<F: Field, C: EllipticCurve<F>> EllipticCurvePoint for ProjectiveEllipticCur
 
 impl<F: Field, C: EllipticCurve<F>> PartialEq for ProjectiveEllipticCurvePoint<F, C> {
     fn eq(&self, other: &Self) -> bool {
-        F::Value::mul(&self.x, &other.y) == F::Value::mul(&other.x, &self.y)
-            && F::Value::mul(&self.x, &other.z) == F::Value::mul(&other.x, &self.z)
-            && F::Value::mul(&self.y, &other.z) == F::Value::mul(&other.y, &self.z)
+        self.x.mul(&other.y) == other.x.mul(&self.y)
+            && self.x.mul(&other.z) == other.x.mul(&self.z)
+            && self.y.mul(&other.z) == other.y.mul(&self.z)
     }
 }
 
@@ -264,17 +264,17 @@ fn short_weierstrass_double<F: Field>(
     p: &ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
     curve: &ShortWeierstrassEllipticCurve<F>,
 ) -> ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>> {
-    let xx = FieldValue::mul(p.x(), p.x());
-    let zz = FieldValue::mul(p.z(), p.z());
+    let xx = p.x().mul(p.x());
+    let zz = p.z().mul(p.z());
     let w = zz * curve.a() + &xx + &xx + &xx;
-    let s = FieldValue::add(p.y(), p.y()) * p.z();
-    let ss = FieldValue::mul(&s, &s);
+    let s = p.y().add(p.y()) * p.z();
+    let ss = s.mul(&s);
     let sss = ss * &s;
-    let r = FieldValue::mul(p.y(), &s);
-    let rr = FieldValue::mul(&r, &r);
+    let r = s.mul(p.y());
+    let rr = r.mul(&r);
     let x_plus_r = r + p.x();
-    let b = FieldValue::mul(&x_plus_r, &x_plus_r) - xx - &rr;
-    let h = FieldValue::mul(&w, &w) - &b - &b;
+    let b = x_plus_r.mul(&x_plus_r) - xx - &rr;
+    let h = w.mul(&w) - &b - &b;
 
     ProjectiveEllipticCurvePoint {
         x: s * &h,
@@ -290,15 +290,15 @@ fn short_weierstrass_add<F: Field>(
     p: &ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
     q: &ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
 ) -> ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>> {
-    let y1z2 = FieldValue::mul(p.y(), q.z());
-    let x1z2 = FieldValue::mul(p.x(), q.z());
-    let z1z2 = FieldValue::mul(p.z(), q.z());
-    let u = FieldValue::mul(q.y(), p.z()) - &y1z2;
-    let uu = FieldValue::mul(&u, &u);
-    let v = FieldValue::mul(q.x(), p.z()) - &x1z2;
-    let vv = FieldValue::mul(&v, &v);
-    let vvv = FieldValue::mul(&v, &vv);
-    let r = vv * x1z2;
+    let y1z2 = p.y().mul(q.z());
+    let x1z2 = p.x().mul(q.z());
+    let z1z2 = p.z().mul(q.z());
+    let u = q.y().mul(p.z()) - &y1z2;
+    let uu = u.mul(&u);
+    let v = q.x().mul(p.z()) - &x1z2;
+    let vv = v.mul(&v);
+    let r = x1z2 * &vv;
+    let vvv = vv * &v;
     let a = uu * &z1z2 - &vvv - &r - &r;
 
     ProjectiveEllipticCurvePoint {

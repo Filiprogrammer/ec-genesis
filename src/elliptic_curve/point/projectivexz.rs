@@ -60,7 +60,7 @@ impl<F: Field, C: EllipticCurve<F>> PartialEq for ProjectiveXZEllipticCurvePoint
     fn eq(&self, other: &Self) -> bool {
         match (self.z.is_additive_identity(), other.z.is_additive_identity()) {
             (true, true) => true,
-            (false, false) => F::Value::mul(&self.x, &other.z) == F::Value::mul(&other.x, &self.z),
+            (false, false) => self.x.mul(&other.z) == other.x.mul(&self.z),
             _ => false,
         }
     }
@@ -140,11 +140,10 @@ impl<F: Field>
         ),
     ) -> Self {
         if let Some(x) = projectivexz_weierstrass_point.x / projectivexz_weierstrass_point.z {
-            let alpha = F::Value::div(
-                montgomery_curve.a(),
-                &(F::Value::add(montgomery_curve.b(), montgomery_curve.b()) + montgomery_curve.b()),
-            )
-            .expect("3B must not be zero");
+            let alpha = montgomery_curve
+                .a()
+                .div(&montgomery_curve.b().mul_factor(3))
+                .expect("3B must not be zero");
             let projectivexz_montgomery_point_x = (x - alpha) * montgomery_curve.b();
 
             Self {
@@ -393,13 +392,13 @@ fn montgomery_double<F: Field>(
     // Based on https://eprint.iacr.org/2017/212.pdf (3.3 Pseudo-doubling)
     // x_double = (x + z)^2 * (x - z)^2
     // z_double = 4xz * ((x - z)^2 + ((A + 2) / 4) * 4xz)
-    let v1 = F::Value::add(&p.x, &p.z);
-    let mut v1 = F::Value::mul(&v1, &v1);
-    let v2 = F::Value::sub(&p.x, &p.z);
-    let v2 = F::Value::mul(&v2, &v2);
-    let x = F::Value::mul(&v1, &v2);
+    let v1 = p.x.add(&p.z);
+    let mut v1 = v1.mul(&v1);
+    let v2 = p.x.sub(&p.z);
+    let v2 = v2.mul(&v2);
+    let x = v1.mul(&v2);
     v1 -= &v2;
-    let v3 = F::Value::mul(&curve.a_plus_2_div_4, &v1) + v2;
+    let v3 = curve.a_plus_2_div_4.mul(&v1) + v2;
     let z = v1 * v3;
 
     ProjectiveXZEllipticCurvePoint {
@@ -422,14 +421,14 @@ fn montgomery_differential_add<F: Field>(
     // Based on https://eprint.iacr.org/2017/212.pdf (3.2 Pseudo-addition)
     // x = diff_z * ((lhs.x - lhs.z) * (rhs.x + rhs.z) + (lhs.x + lhs.z) * (rhs.x - rhs.z))^2
     // z = diff_x * ((lhs.x - lhs.z) * (rhs.x + rhs.z) - (lhs.x + rhs.z) * (rhs.x - rhs.z))^2
-    let v0 = F::Value::add(lhs.x(), lhs.z());
-    let v1 = F::Value::sub(rhs.x(), rhs.z()) * v0;
-    let v0 = F::Value::sub(lhs.x(), lhs.z());
-    let v2 = F::Value::add(rhs.x(), rhs.z()) * v0;
-    let v3 = F::Value::add(&v1, &v2);
-    let v3 = F::Value::mul(&v3, &v3);
+    let v0 = lhs.x().add(lhs.z());
+    let v1 = rhs.x().sub(rhs.z()) * v0;
+    let v0 = lhs.x().sub(lhs.z());
+    let v2 = rhs.x().add(rhs.z()) * v0;
+    let v3 = v1.add(&v2);
+    let v3 = v3.mul(&v3);
     let v4 = v1 - v2;
-    let v4 = F::Value::mul(&v4, &v4);
+    let v4 = v4.mul(&v4);
     let x = v3 * diff_z;
     let z = v4 * diff_x;
 

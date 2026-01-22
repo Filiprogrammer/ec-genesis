@@ -55,7 +55,7 @@ impl<F: Field> MontgomeryEllipticCurve<F> {
             todo!();
         }
 
-        if b.is_additive_identity() || F::Value::mul(&a, &a) == field.value(4) {
+        if b.is_additive_identity() || a.mul(&a) == field.value(4) {
             return Err(MontgomeryEllipticCurveConstructError::SingularCurve);
         }
 
@@ -135,7 +135,7 @@ where
         }
 
         let calculate_s = |x: &F::Value| {
-            let quadratic_residue = F::Value::mul(x, x).mul_factor(3) + short_weierstrass_curve.a();
+            let quadratic_residue = x.mul(x).mul_factor(3) + short_weierstrass_curve.a();
             match quadratic_residue.multiplicative_inverse() {
                 Some(v) => match v.sqrt() {
                     SqrtResult::Two(s, _) | SqrtResult::One(s) => Some(s),
@@ -172,7 +172,7 @@ where
             _ => panic!("Depressed cubic must not have exactly two roots when discriminant != 0"),
         };
 
-        Ok(Self::new_unchecked(field, F::Value::mul(x, &s).mul_factor(3), s))
+        Ok(Self::new_unchecked(field, x.mul(&s).mul_factor(3), s))
     }
 }
 
@@ -182,14 +182,14 @@ impl<F: Field> EllipticCurve<F> for MontgomeryEllipticCurve<F> {
     }
 
     fn discriminant(&self) -> F::Value {
-        let reduced_disc = F::Value::mul(&self.a, &self.a) - self.field.value(4);
+        let reduced_disc = self.a.mul(&self.a) - self.field.value(4);
         (reduced_disc * &self.b * &self.b).mul_factor(16)
     }
 
     fn j_invariant(&self) -> F::Value {
-        let asquare = F::Value::mul(&self.a, &self.a);
-        let asq_minus_3 = F::Value::sub(&asquare, &self.field.value(3));
-        let t = (F::Value::mul(&asq_minus_3, &asq_minus_3) * asq_minus_3).mul_factor(256);
+        let asquare = self.a.mul(&self.a);
+        let asq_minus_3 = asquare.sub(&self.field.value(3));
+        let t = (asq_minus_3.mul(&asq_minus_3) * asq_minus_3).mul_factor(256);
         (t / (asquare - self.field.value(4))).expect("Curve must not be singular")
     }
 }

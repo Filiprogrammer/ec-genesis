@@ -30,7 +30,7 @@ pub fn nth_division_polynomial<F: Field>(
     } else if n == 3 {
         // \psi_3 = 3x^4 + 6ax^2 + 12bx - a^2
         poly_ring.polynomial(vec![
-            -F::Value::mul(curve.a(), curve.a()),
+            -curve.a().mul(curve.a()),
             field.value(12) * curve.b(),
             field.value(6) * curve.a(),
             field.value(0),

@@ -83,13 +83,13 @@ impl<F: Field, C: EllipticCurve<F>> EllipticCurvePoint for JacobianEllipticCurve
 
 impl<F: Field, C: EllipticCurve<F>> PartialEq for JacobianEllipticCurvePoint<F, C> {
     fn eq(&self, other: &Self) -> bool {
-        let self_z_squared = F::Value::mul(&self.z, &self.z);
-        let self_z_cubed = F::Value::mul(&self_z_squared, &self.z);
-        let other_z_squared = F::Value::mul(&other.z, &other.z);
-        let other_z_cubed = F::Value::mul(&other_z_squared, &other.z);
+        let self_z_squared = self.z.mul(&self.z);
+        let self_z_cubed = self_z_squared.mul(&self.z);
+        let other_z_squared = other.z.mul(&other.z);
+        let other_z_cubed = other_z_squared.mul(&other.z);
 
-        F::Value::mul(&self.x, &other_z_squared) == F::Value::mul(&other.x, &self_z_squared)
-            && F::Value::mul(&self.y, &other_z_cubed) == F::Value::mul(&other.y, &self_z_cubed)
+        other_z_squared * &self.x == self_z_squared * &other.x
+            && other_z_cubed * &self.y == self_z_cubed * &other.y
     }
 }
 
@@ -118,8 +118,8 @@ impl<F: Field, C: EllipticCurve<F>> From<ProjectiveEllipticCurvePoint<F, C>>
         }
 
         Self {
-            x: FieldValue::mul(projective_point.x(), projective_point.z()),
-            y: FieldValue::mul(projective_point.y(), projective_point.z()) * projective_point.z(),
+            x: projective_point.x().mul(projective_point.z()),
+            y: projective_point.y().mul(projective_point.z()) * projective_point.z(),
             z: projective_point.z().clone(),
             _curve_marker: PhantomData,
         }

@@ -182,11 +182,10 @@ impl<F: Field>
         if let Some(z_mulinv) = projective_montgomery_point.z().multiplicative_inverse() {
             let x = z_mulinv.mul(projective_montgomery_point.x());
             let y = z_mulinv * projective_montgomery_point.y();
-            let alpha = F::Value::div(
-                montgomery_curve.a(),
-                &(F::Value::add(montgomery_curve.b(), montgomery_curve.b()) + montgomery_curve.b()),
-            )
-            .expect("3B must not be zero");
+            let alpha = montgomery_curve
+                .a()
+                .div(&(montgomery_curve.b().add(montgomery_curve.b()) + montgomery_curve.b()))
+                .expect("3B must not be zero");
             let weierstrass_point_x =
                 (x / montgomery_curve.b()).expect("B must not be zero") + alpha;
             let weierstrass_point_y = (y / montgomery_curve.b()).expect("B must not be zero");
@@ -241,15 +240,15 @@ where
             (Self::PointAtInfinity(_), r) | (r, Self::PointAtInfinity(_)) => r.clone(),
             (Self::Finite(pc, _), Self::Finite(qc, _)) => {
                 let s = if pc == qc {
-                    (pc.x().mul_factor(3) * pc.x() + curve.a()) / F::Value::add(pc.y(), pc.y())
+                    (pc.x().mul_factor(3) * pc.x() + curve.a()) / pc.y().add(pc.y())
                 } else {
-                    F::Value::sub(qc.y(), pc.y()) / F::Value::sub(qc.x(), pc.x())
+                    qc.y().sub(pc.y()) / qc.x().sub(pc.x())
                 };
 
                 match s {
                     Some(s) => {
-                        let x = F::Value::mul(&s, &s) - pc.x() - qc.x();
-                        let y = F::Value::sub(pc.x(), &x) * s - pc.y();
+                        let x = s.mul(&s) - pc.x() - qc.x();
+                        let y = pc.x().sub(&x) * s - pc.y();
 
                         Self::Finite(AffineCoordinates::new(x, y), PhantomData)
                     }
@@ -287,12 +286,12 @@ where
             Self::PointAtInfinity(_) => true,
             Self::Finite(coords, _) => {
                 let x = coords.x();
-                let xcube = F::Value::mul(x, x) * x;
-                let ax = F::Value::mul(curve.a(), x);
+                let xcube = x.mul(x) * x;
+                let ax = curve.a().mul(x);
                 let rhs = xcube + ax + curve.b();
 
                 let y = coords.y();
-                let lhs = F::Value::mul(y, y);
+                let lhs = y.mul(y);
 
                 lhs == rhs
             }
