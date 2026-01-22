@@ -209,7 +209,7 @@ impl<const N: usize> UInt<N> {
         let v = v0.0;
 
         // u = u0 << shift
-        // TODO: Simplify to `let mut u = [0u64; N + 1]` once feature(generic_const_exprs) is ready
+        // TODO: Simplify to `let mut u = [0u64; N + 1]` once feature(min_generic_const_args, opaque_generic_const_args, inherent_associated_types) is ready
         let mut u = [0u64; 9];
         let mut carry = 0;
         let mut i = 0;
@@ -737,7 +737,7 @@ const impl<const N: usize> Mul<&u64> for &UInt<N> {
 const impl<const N: usize> Mul<&u128> for &UInt<N> {
     type Output = UInt<N>;
     fn mul(self, other: &u128) -> Self::Output {
-        // TODO: Simplify to `let mut result = [0; N + 2]` once feature(generic_const_exprs) is ready
+        // TODO: Simplify to `let mut result = [0; N + 2]` once feature(min_generic_const_args, opaque_generic_const_args, inherent_associated_types) is ready
         let mut result = [0; 10];
         let mut i = 0;
         while i < N {
