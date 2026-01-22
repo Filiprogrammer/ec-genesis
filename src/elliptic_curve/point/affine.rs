@@ -72,18 +72,16 @@ impl<F: Field, C: EllipticCurve<F>> From<ProjectiveEllipticCurvePoint<F, C>>
     for AffineEllipticCurvePoint<F, C>
 {
     fn from(projective_point: ProjectiveEllipticCurvePoint<F, C>) -> Self {
-        if projective_point.z().is_additive_identity() {
-            Self::PointAtInfinity(PhantomData)
-        } else {
+        if let Some(z_mulinv) = projective_point.z().multiplicative_inverse() {
             Self::Finite(
                 AffineCoordinates {
-                    x: FieldValue::div(projective_point.x(), projective_point.z())
-                        .expect("division by non-zero value must yield a result"),
-                    y: FieldValue::div(projective_point.y(), projective_point.z())
-                        .expect("division by non-zero value must yield a result"),
+                    x: z_mulinv.mul(projective_point.x()),
+                    y: z_mulinv * projective_point.y(),
                 },
                 PhantomData,
             )
+        } else {
+            Self::PointAtInfinity(PhantomData)
         }
     }
 }
@@ -95,16 +93,16 @@ impl<F: Field, C: EllipticCurve<F>> From<JacobianEllipticCurvePoint<F, C>>
         if jacobian_point.z().is_additive_identity() {
             Self::PointAtInfinity(PhantomData)
         } else {
-            let jacobian_point_z_squared = FieldValue::mul(jacobian_point.z(), jacobian_point.z());
-            let jacobian_point_z_cubed =
-                FieldValue::mul(&jacobian_point_z_squared, jacobian_point.z());
+            let z_cubed = jacobian_point.z().mul(jacobian_point.z()) * jacobian_point.z();
+            let z_cubed_mulinv = z_cubed
+                .multiplicative_inverse()
+                .expect("division by non-zero value must yield a result");
+            let z_squared_mulinv = z_cubed_mulinv.mul(jacobian_point.z());
 
             Self::Finite(
                 AffineCoordinates {
-                    x: FieldValue::div(jacobian_point.x(), &jacobian_point_z_squared)
-                        .expect("division by non-zero value must yield a result"),
-                    y: FieldValue::div(jacobian_point.y(), &jacobian_point_z_cubed)
-                        .expect("division by non-zero value must yield a result"),
+                    x: z_squared_mulinv * jacobian_point.x(),
+                    y: z_cubed_mulinv * jacobian_point.y(),
                 },
                 PhantomData,
             )
@@ -181,10 +179,9 @@ impl<F: Field>
             &MontgomeryEllipticCurve<F>,
         ),
     ) -> Self {
-        if let (Some(x), Some(y)) = (
-            F::Value::div(projective_montgomery_point.x(), projective_montgomery_point.z()),
-            F::Value::div(projective_montgomery_point.y(), projective_montgomery_point.z()),
-        ) {
+        if let Some(z_mulinv) = projective_montgomery_point.z().multiplicative_inverse() {
+            let x = z_mulinv.mul(projective_montgomery_point.x());
+            let y = z_mulinv * projective_montgomery_point.y();
             let alpha = F::Value::div(
                 montgomery_curve.a(),
                 &(F::Value::add(montgomery_curve.b(), montgomery_curve.b()) + montgomery_curve.b()),

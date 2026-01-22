@@ -306,13 +306,9 @@ impl<F: Field>
         ),
     ) -> Self {
         if let Some(x) = projectivexz_montgomery_point.x / projectivexz_montgomery_point.z {
-            let alpha = F::Value::div(
-                montgomery_curve.a(),
-                &(F::Value::add(montgomery_curve.b(), montgomery_curve.b()) + montgomery_curve.b()),
-            )
+            let weierstrass_point_x = ((x.mul_factor(3) + montgomery_curve.a())
+                / montgomery_curve.b().mul_factor(3))
             .expect("3B must not be zero");
-            let weierstrass_point_x =
-                (x / montgomery_curve.b()).expect("B must not be zero") + alpha;
 
             Self {
                 x: weierstrass_point_x,
