@@ -45,7 +45,7 @@ where
     let perform_jump = |kangaroo_point: &mut AffineEllipticCurvePoint<_, C>| -> u128 {
         let jump_index = match kangaroo_point {
             AffineEllipticCurvePoint::PointAtInfinity(_) => 0,
-            AffineEllipticCurvePoint::Finite(ref coords, _) => {
+            AffineEllipticCurvePoint::Finite(coords, _) => {
                 let mut hasher = DefaultHasher::new();
                 coords.x().hash(&mut hasher);
                 hasher.finish() as usize % jump_sizes.len()
