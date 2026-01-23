@@ -3,8 +3,9 @@ name = "ec-genesis"
 version = "0.1.0"
 authors = ["Filiprogrammer <44641787+Filiprogrammer@users.noreply.github.com>"]
 edition = "2024"
-
-[dependencies]
+description = "Generalized Zero-Dependency Elliptic Curve Library supporting Custom Elliptic Curves and Fields"
+repository = "https://github.com/Filiprogrammer/ec-genesis"
+categories = ["cryptography", "mathematics", "security"]
 
 [profile.release]
 codegen-units = 1
