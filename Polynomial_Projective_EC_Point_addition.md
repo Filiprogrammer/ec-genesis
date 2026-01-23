@@ -110,7 +110,7 @@ $Z_{2P} = s^3$
 
 $Z_{2P} = y^3 * \left(\frac{s}{y}\right)^3$
 
-Multiply every coordinate of $2P$ by $y$, to elliminate $y$ from $X_{2P}$ and $Z_{2P}$, and introduce $y$ to $Y_{2P}$.
+Multiply every coordinate of $2P$ by $y$, to eliminate $y$ from $X_{2P}$ and $Z_{2P}$, and introduce $y$ to $Y_{2P}$.
 
 $X_{2P} = h * y^2 * \frac{s}{y}$
 
