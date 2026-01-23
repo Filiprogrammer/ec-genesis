@@ -1,10 +1,10 @@
 #![feature(adt_const_params, const_convert, const_trait_impl)]
 
-use elliptic_curve_rs::bigint::u256::U256;
-use elliptic_curve_rs::field::prime_field::PrimeField;
-use elliptic_curve_rs::field::real_field::RealField;
-use elliptic_curve_rs::field::Field;
-use elliptic_curve_rs::polynomial::univariate::{FindRoots, UnivariatePolynomialRing};
+use ec_genesis::bigint::u256::U256;
+use ec_genesis::field::prime_field::PrimeField;
+use ec_genesis::field::real_field::RealField;
+use ec_genesis::field::Field;
+use ec_genesis::polynomial::univariate::{FindRoots, UnivariatePolynomialRing};
 
 fn real_field_unipoly_add(acoeffs: Vec<f64>, bcoeffs: Vec<f64>, expected: Vec<f64>) {
     let field = RealField::new();

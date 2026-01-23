@@ -1,9 +1,9 @@
-use elliptic_curve_rs::elliptic_curve::point::{
+use ec_genesis::elliptic_curve::point::{
     AffineCoordinates, AffineEllipticCurvePoint, JacobianEllipticCurvePoint,
     ProjectiveEllipticCurvePoint, ProjectiveXZEllipticCurvePoint,
 };
-use elliptic_curve_rs::elliptic_curve::EllipticCurve;
-use elliptic_curve_rs::field::real_field::RealField;
+use ec_genesis::elliptic_curve::EllipticCurve;
+use ec_genesis::field::real_field::RealField;
 use std::marker::PhantomData;
 
 pub fn create_affine_point<C: EllipticCurve<RealField>>(

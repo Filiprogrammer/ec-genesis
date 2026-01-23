@@ -1,14 +1,14 @@
 #![feature(adt_const_params, const_convert, const_trait_impl)]
 
-use elliptic_curve_rs::elliptic_curve::point::{
+use ec_genesis::elliptic_curve::point::{
     AffineEllipticCurvePoint, JacobianEllipticCurvePoint, ProjectiveEllipticCurvePoint,
     ProjectiveXZEllipticCurvePoint,
 };
-use elliptic_curve_rs::elliptic_curve::{
+use ec_genesis::elliptic_curve::{
     MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve, WeierstrassEllipticCurve,
 };
-use elliptic_curve_rs::field::prime_field::PrimeField;
-use elliptic_curve_rs::field::Field;
+use ec_genesis::field::prime_field::PrimeField;
+use ec_genesis::field::Field;
 mod helper;
 use helper::elliptic_curve_point_prime::{
     assert_eq_affine_point, assert_eq_jacobian_point, assert_eq_projective_point,

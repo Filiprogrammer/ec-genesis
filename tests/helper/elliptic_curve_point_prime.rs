@@ -1,11 +1,11 @@
-use elliptic_curve_rs::bigint::u256::U256;
-use elliptic_curve_rs::elliptic_curve::point::{
+use ec_genesis::bigint::u256::U256;
+use ec_genesis::elliptic_curve::point::{
     AffineCoordinates, AffineEllipticCurvePoint, JacobianEllipticCurvePoint,
     ProjectiveEllipticCurvePoint, ProjectiveXZEllipticCurvePoint,
 };
-use elliptic_curve_rs::elliptic_curve::EllipticCurve;
-use elliptic_curve_rs::field::prime_field::PrimeField;
-use elliptic_curve_rs::field::Field;
+use ec_genesis::elliptic_curve::EllipticCurve;
+use ec_genesis::field::prime_field::PrimeField;
+use ec_genesis::field::Field;
 use std::marker::PhantomData;
 
 pub fn create_affine_point<const MODULUS: U256, C: EllipticCurve<PrimeField<MODULUS>>>(

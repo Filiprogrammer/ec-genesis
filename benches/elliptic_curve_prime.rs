@@ -1,14 +1,14 @@
 #![feature(const_convert, const_trait_impl, test)]
 extern crate test;
 
-use elliptic_curve_rs::elliptic_curve::point::EllipticCurvePointOps;
-use elliptic_curve_rs::elliptic_curve::point::{
+use ec_genesis::elliptic_curve::point::EllipticCurvePointOps;
+use ec_genesis::elliptic_curve::point::{
     AffineCoordinates, AffineEllipticCurvePoint, JacobianEllipticCurvePoint,
     ProjectiveEllipticCurvePoint, ProjectiveXZEllipticCurvePoint,
 };
-use elliptic_curve_rs::elliptic_curve::{MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve};
-use elliptic_curve_rs::field::prime_field::PrimeField;
-use elliptic_curve_rs::field::Field;
+use ec_genesis::elliptic_curve::{MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve};
+use ec_genesis::field::prime_field::PrimeField;
+use ec_genesis::field::Field;
 use std::hint::black_box;
 use std::marker::PhantomData;
 use test::Bencher;

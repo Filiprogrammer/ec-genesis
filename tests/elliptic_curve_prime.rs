@@ -1,16 +1,16 @@
 #![feature(adt_const_params, const_convert, const_trait_impl)]
 
-use elliptic_curve_rs::bigint::u256::U256;
-use elliptic_curve_rs::bigint::u512::{NonZeroU512WithInfinity, U512};
-use elliptic_curve_rs::elliptic_curve::point::EllipticCurvePointOps;
-use elliptic_curve_rs::elliptic_curve::point::{
+use ec_genesis::bigint::u256::U256;
+use ec_genesis::bigint::u512::{NonZeroU512WithInfinity, U512};
+use ec_genesis::elliptic_curve::point::EllipticCurvePointOps;
+use ec_genesis::elliptic_curve::point::{
     JacobianEllipticCurvePoint, ProjectiveEllipticCurvePoint, ProjectiveXZEllipticCurvePoint,
 };
-use elliptic_curve_rs::elliptic_curve::{
+use ec_genesis::elliptic_curve::{
     EllipticCurve, EllipticCurveOrder, MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve,
 };
-use elliptic_curve_rs::field::prime_field::PrimeField;
-use elliptic_curve_rs::field::{Field, FieldValue, SqrtResult};
+use ec_genesis::field::prime_field::PrimeField;
+use ec_genesis::field::{Field, FieldValue, SqrtResult};
 mod helper;
 use helper::elliptic_curve_point_prime::{
     assert_eq_affine_point, assert_eq_projectivexz_point, create_affine_point,

@@ -1,15 +1,13 @@
 #![feature(adt_const_params)]
 
-use elliptic_curve_rs::bigint::u256::U256;
-use elliptic_curve_rs::elliptic_curve::point::EllipticCurvePointOps;
-use elliptic_curve_rs::elliptic_curve::point::{
-    JacobianEllipticCurvePoint, ProjectiveEllipticCurvePoint,
-};
-use elliptic_curve_rs::elliptic_curve::{
+use ec_genesis::bigint::u256::U256;
+use ec_genesis::elliptic_curve::point::EllipticCurvePointOps;
+use ec_genesis::elliptic_curve::point::{JacobianEllipticCurvePoint, ProjectiveEllipticCurvePoint};
+use ec_genesis::elliptic_curve::{
     EllipticCurve, MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve,
 };
-use elliptic_curve_rs::field::real_field::RealField;
-use elliptic_curve_rs::field::{FieldValue, SqrtResult};
+use ec_genesis::field::real_field::RealField;
+use ec_genesis::field::{FieldValue, SqrtResult};
 use std::f64::consts::FRAC_1_SQRT_2;
 mod helper;
 use helper::elliptic_curve_point_real::{assert_eq_affine_point, create_affine_point};

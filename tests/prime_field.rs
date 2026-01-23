@@ -1,7 +1,7 @@
 #![feature(adt_const_params, const_convert, const_trait_impl)]
 
-use elliptic_curve_rs::field::prime_field::PrimeField;
-use elliptic_curve_rs::field::{Field, FieldValue};
+use ec_genesis::field::prime_field::PrimeField;
+use ec_genesis::field::{Field, FieldValue};
 
 #[test]
 fn test_prime_field_prime_p() {
