@@ -1,7 +1,7 @@
 use super::int::Int;
 use crate::impl_operator;
 use std::cmp::Ordering;
-use std::fmt::Display;
+use std::fmt::{Display, LowerHex, Write};
 use std::marker::ConstParamTy;
 use std::ops::{
     Add, AddAssign, BitAnd, BitAndAssign, Div, DivAssign, Mul, MulAssign, Not, Rem, RemAssign, Shl,
@@ -18,10 +18,26 @@ impl<const N: usize> Display for UInt<N> {
         let (quotient, remainder) = self.divrem_64(10000000000000000000);
 
         if !quotient.is_zero() {
-            quotient.fmt(f)?;
+            Display::fmt(&quotient, f)?;
             write!(f, "{:019}", remainder)
         } else {
             write!(f, "{}", remainder)
+        }
+    }
+}
+
+impl<const N: usize> LowerHex for UInt<N> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        if let Some(i) = self.checked_ilog2pow64() {
+            let mut hex_string = format!("{:x}", self.0[i as usize]);
+
+            for x in self.0[..i as usize].iter().rev() {
+                write!(hex_string, "{:016x}", x)?;
+            }
+
+            f.pad_integral(true, "0x", &hex_string)
+        } else {
+            f.pad_integral(true, "0x", "0")
         }
     }
 }
