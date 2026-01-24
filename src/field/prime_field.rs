@@ -7,7 +7,7 @@ use crate::modular_arithmetic::{
 };
 use crate::primes::fermat_primality_test;
 use crate::random;
-use std::fmt::Display;
+use std::fmt::{Display, LowerHex};
 use std::ops::{Add, AddAssign, Div, Mul, MulAssign, Neg, Sub, SubAssign};
 
 #[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
@@ -20,7 +20,13 @@ pub struct PrimeFieldValue<const P: U256> {
 
 impl<const P: U256> Display for PrimeFieldValue<P> {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(f, "{}", self.value)
+        Display::fmt(&self.value, f)
+    }
+}
+
+impl<const P: U256> LowerHex for PrimeFieldValue<P> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        LowerHex::fmt(&self.value, f)
     }
 }
 
