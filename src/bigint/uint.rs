@@ -1110,7 +1110,7 @@ const impl<const N: usize> ShrAssign<u32> for UInt<N> {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug, Hash)]
 #[derive_const(Eq, PartialEq)]
 pub struct NonZeroUInt<const N: usize>(UInt<N>);
 
@@ -1124,7 +1124,7 @@ impl<const N: usize> NonZeroUInt<N> {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug, Hash)]
 pub enum NonZeroUIntWithInfinity<const N: usize> {
     Finite(NonZeroUInt<N>),
     Infinity,
