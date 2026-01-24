@@ -1110,7 +1110,8 @@ const impl<const N: usize> ShrAssign<u32> for UInt<N> {
     }
 }
 
-#[derive(Clone, Eq, PartialEq)]
+#[derive(Clone)]
+#[derive_const(Eq, PartialEq)]
 pub struct NonZeroUInt<const N: usize>(UInt<N>);
 
 impl<const N: usize> NonZeroUInt<N> {
