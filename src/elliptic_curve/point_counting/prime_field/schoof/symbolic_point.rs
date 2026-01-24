@@ -174,8 +174,8 @@ impl<F: Field> Eq for ProjectiveSymbolicEllipticCurvePoint<F> {}
 #[cfg(test)]
 mod tests {
     use super::{ProjectiveSymbolicEllipticCurvePoint, ShortWeierstrassEllipticCurve};
-    use crate::field::prime_field::PrimeField;
     use crate::field::Field;
+    use crate::field::prime_field::PrimeField;
     use crate::polynomial::univariate::{
         UnivariatePolynomialQuotientRing, UnivariatePolynomialRing,
     };

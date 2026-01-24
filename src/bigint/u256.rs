@@ -1,5 +1,5 @@
-use super::uint::impl_bigint_op;
 use super::uint::UInt;
+use super::uint::impl_bigint_op;
 use std::ops::{Mul, MulAssign};
 
 pub type U256 = UInt<4>;
@@ -66,11 +66,7 @@ impl U256 {
 
     pub const fn checked_mul(&self, other: &Self) -> Option<Self> {
         let (lo, hi) = self.widening_mul(other);
-        if hi.is_zero() {
-            Some(lo)
-        } else {
-            None
-        }
+        if hi.is_zero() { Some(lo) } else { None }
     }
 
     // Narrowing Barrett reduction/division with precalculated mu
@@ -186,11 +182,7 @@ pub struct NonZeroU256(U256);
 
 impl NonZeroU256 {
     pub const fn new(n: U256) -> Option<Self> {
-        if n.is_zero() {
-            None
-        } else {
-            Some(Self(n))
-        }
+        if n.is_zero() { None } else { Some(Self(n)) }
     }
 
     pub const fn get(self) -> U256 {

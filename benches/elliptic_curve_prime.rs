@@ -7,8 +7,8 @@ use ec_genesis::elliptic_curve::point::{
     ProjectiveEllipticCurvePoint, ProjectiveXZEllipticCurvePoint,
 };
 use ec_genesis::elliptic_curve::{MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve};
-use ec_genesis::field::prime_field::PrimeField;
 use ec_genesis::field::Field;
+use ec_genesis::field::prime_field::PrimeField;
 use std::hint::black_box;
 use std::marker::PhantomData;
 use test::Bencher;

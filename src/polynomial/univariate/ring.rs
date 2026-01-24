@@ -1,7 +1,7 @@
 use crate::bigint::u256::U256;
 use crate::field::{Field, FieldValue};
 use crate::impl_operator;
-use std::cmp::{max, Ordering};
+use std::cmp::{Ordering, max};
 use std::ops::{Add, Div, Mul, Rem, Sub};
 
 /// Coefficient count at which Karatsuba algorithm starts being faster for multiplication

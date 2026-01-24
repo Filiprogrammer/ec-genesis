@@ -1,8 +1,8 @@
+use ec_genesis::elliptic_curve::EllipticCurve;
 use ec_genesis::elliptic_curve::point::{
     AffineCoordinates, AffineEllipticCurvePoint, JacobianEllipticCurvePoint,
     ProjectiveEllipticCurvePoint, ProjectiveXZEllipticCurvePoint,
 };
-use ec_genesis::elliptic_curve::EllipticCurve;
 use ec_genesis::field::real_field::RealField;
 use std::marker::PhantomData;
 

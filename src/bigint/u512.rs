@@ -75,11 +75,7 @@ impl U512 {
 
     pub const fn checked_mul(&self, other: &Self) -> Option<Self> {
         let (lo, hi) = self.widening_mul(other);
-        if hi.is_zero() {
-            Some(lo)
-        } else {
-            None
-        }
+        if hi.is_zero() { Some(lo) } else { None }
     }
 
     // Narrowing Barrett reduction/division with precalculated mu
@@ -127,7 +123,7 @@ impl const From<(u128, u128, u128, u128)> for U512 {
 impl const From<(U256, U256)> for U512 {
     fn from(x: (U256, U256)) -> Self {
         Self([
-            x.0 .0[0], x.0 .0[1], x.0 .0[2], x.0 .0[3], x.1 .0[0], x.1 .0[1], x.1 .0[2], x.1 .0[3],
+            x.0.0[0], x.0.0[1], x.0.0[2], x.0.0[3], x.1.0[0], x.1.0[1], x.1.0[2], x.1.0[3],
         ])
     }
 }
@@ -304,11 +300,7 @@ pub struct NonZeroU512(U512);
 
 impl NonZeroU512 {
     pub const fn new(n: U512) -> Option<Self> {
-        if n.is_zero() {
-            None
-        } else {
-            Some(Self(n))
-        }
+        if n.is_zero() { None } else { Some(Self(n)) }
     }
 
     pub const fn get(self) -> U512 {

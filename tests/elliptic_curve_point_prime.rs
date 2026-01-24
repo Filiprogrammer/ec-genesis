@@ -7,8 +7,8 @@ use ec_genesis::elliptic_curve::point::{
 use ec_genesis::elliptic_curve::{
     MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve, WeierstrassEllipticCurve,
 };
-use ec_genesis::field::prime_field::PrimeField;
 use ec_genesis::field::Field;
+use ec_genesis::field::prime_field::PrimeField;
 mod helper;
 use helper::elliptic_curve_point_prime::{
     assert_eq_affine_point, assert_eq_jacobian_point, assert_eq_projective_point,

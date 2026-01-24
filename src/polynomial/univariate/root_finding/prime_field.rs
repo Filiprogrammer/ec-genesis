@@ -1,8 +1,8 @@
 use super::super::{UnivariatePolynomial, UnivariatePolynomialRing};
 use super::FindRoots;
 use crate::bigint::u256::U256;
-use crate::field::prime_field::{PrimeField, PrimeFieldValue};
 use crate::field::FieldValue;
+use crate::field::prime_field::{PrimeField, PrimeFieldValue};
 
 impl<const P: U256> FindRoots<PrimeField<P>> for UnivariatePolynomial<PrimeField<P>> {
     fn roots(&self) -> Vec<PrimeFieldValue<P>> {
@@ -17,8 +17,10 @@ impl<const P: U256> FindRoots<PrimeField<P>> for UnivariatePolynomial<PrimeField
                     vec![]
                 }
             }
-            1 => vec![-(&self.coefficients()[0] / &self.coefficients()[1])
-                .expect("leading coefficient of polynomial must not be zero")],
+            1 => vec![
+                -(&self.coefficients()[0] / &self.coefficients()[1])
+                    .expect("leading coefficient of polynomial must not be zero"),
+            ],
             _ => {
                 // Check whether the polynomial is square-free (i.e. has repeated factors).
                 let derivative = self.derivative();

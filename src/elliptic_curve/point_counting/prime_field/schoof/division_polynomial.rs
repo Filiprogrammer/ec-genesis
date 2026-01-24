@@ -81,9 +81,9 @@ pub fn nth_division_polynomial<F: Field>(
 
 #[cfg(test)]
 mod tests {
-    use super::{nth_division_polynomial, ShortWeierstrassEllipticCurve};
-    use crate::field::prime_field::PrimeField;
+    use super::{ShortWeierstrassEllipticCurve, nth_division_polynomial};
     use crate::field::Field;
+    use crate::field::prime_field::PrimeField;
 
     #[test]
     fn test_prime_field_nth_division_polynomial() {

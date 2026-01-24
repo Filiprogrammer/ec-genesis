@@ -1,5 +1,5 @@
 use crate::bigint::u256::U256;
-use crate::bigint::u512::{U512DivisorU256, U512};
+use crate::bigint::u512::{U512, U512DivisorU256};
 
 macro_rules! modadd {
     ($T:ty, $a:expr, $b:expr, $modulus:expr) => {{
@@ -335,14 +335,10 @@ fn modmul_dyn_256x32(a: &U256, b: u32, modulus: &U512DivisorU256) -> U256 {
 
 fn modmulinv_dyn_32(value: u32, modulus: u32) -> u32 {
     macro_rules! call_modsub_dyn {
-        ($a:expr, $b:expr) => {{
-            modsub!(u32, $a, $b, modulus)
-        }};
+        ($a:expr, $b:expr) => {{ modsub!(u32, $a, $b, modulus) }};
     }
     macro_rules! call_modmul_dyn {
-        ($a:expr, $b:expr) => {{
-            ((*$a as u64 * *$b as u64) % modulus as u64) as u32
-        }};
+        ($a:expr, $b:expr) => {{ ((*$a as u64 * *$b as u64) % modulus as u64) as u32 }};
     }
     modmulinv!(u32, value, modulus, call_modsub_dyn, call_modmul_dyn)
 }

@@ -200,9 +200,9 @@ pub fn frobenius_trace<const P: U256>(
 
 #[cfg(test)]
 mod tests {
-    use super::{frobenius_trace, ShortWeierstrassEllipticCurve};
-    use crate::field::prime_field::PrimeField;
+    use super::{ShortWeierstrassEllipticCurve, frobenius_trace};
     use crate::field::Field;
+    use crate::field::prime_field::PrimeField;
 
     #[test]
     fn test_frobenius_trace() {

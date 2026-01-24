@@ -157,7 +157,9 @@ where
 
         let (x, s) = match &roots[..] {
             [] => {
-                panic!("An elliptic curve with even order must have at least one nontrivial 2-torsion point on a field with odd characteristic.")
+                panic!(
+                    "An elliptic curve with even order must have at least one nontrivial 2-torsion point on a field with odd characteristic."
+                )
                 // A 2-torsion point on an elliptic curve is any point that, when added to itself, results in the point at infinity.
                 // In the case of the short Weierstrass form, a nontrivial 2-torsion point has y = 0.
                 // The trivial 2-torsion point is just the point at infinity.
