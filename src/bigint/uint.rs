@@ -1124,6 +1124,7 @@ impl<const N: usize> NonZeroUInt<N> {
     }
 }
 
+#[derive(Clone)]
 pub enum NonZeroUIntWithInfinity<const N: usize> {
     Finite(NonZeroUInt<N>),
     Infinity,
