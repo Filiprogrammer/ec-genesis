@@ -9,6 +9,12 @@ use std::fmt::Display;
 use std::marker::PhantomData;
 use std::ops::Neg;
 
+/// A point in Projective coordinates `(X : Y : Z)`.
+///
+/// The affine coordinates are recovered as:
+/// $x = X / Z$, $y = Y / Z$.
+///
+/// The point at infinity is represented by $X = 0$ and $Z = 0$.
 #[derive(Clone, Debug, Eq)]
 pub struct ProjectiveEllipticCurvePoint<F: Field, C: EllipticCurve<F>> {
     x: F::Value,

@@ -5,6 +5,14 @@ use crate::field::{Field, FieldValue, SqrtResult};
 use crate::polynomial::univariate::{FindRoots, UnivariatePolynomial, UnivariatePolynomialRing};
 use std::fmt::Display;
 
+/// An elliptic curve in Montgomery form: $By^2 = x^3 + Ax^2 + x$
+///
+/// Montgomery curves are particularly fast for scalar multiplication
+/// using the Montgomery ladder which is resistant to side-channel attacks.
+///
+/// # Type Parameters
+///
+/// * `F` - The field over which the curve is defined
 #[derive(Clone, Debug)]
 pub struct MontgomeryEllipticCurve<F: Field> {
     field: F,
@@ -14,9 +22,19 @@ pub struct MontgomeryEllipticCurve<F: Field> {
     pub(crate) a_plus_2_div_4: F::Value,
 }
 
+/// Errors that can occur when constructing a Montgomery curve.
 #[derive(Debug)]
 pub enum MontgomeryEllipticCurveConstructError {
+    /// The discriminant $16((A-4) * B^2)$ is zero, making the curve singular.
+    ///
+    /// A singular curve has either a cusp or a node (self-intersection) and does not qualify as an elliptic curve.
     SingularCurve,
+
+    /// The field has characteristic 2 or 3.
+    ///
+    /// Doubling affine points over Montgomery curves requires division by $2By$, which becomes 0 in characteristic 2.
+    /// Mapping to Short Weierstrass form requires division by 3, which becomes 0 in characteristic 3.
+    /// Both cases cause division by zero, making these characteristics incompatible with Montgomery curves.
     InvalidFieldCharacteristic,
 }
 
@@ -43,9 +61,6 @@ impl<F: Field> MontgomeryEllipticCurve<F> {
         b: F::Value,
     ) -> Result<Self, MontgomeryEllipticCurveConstructError> {
         if F::characteristic() == 2 || F::characteristic() == 3 {
-            // Doubling affine points over Montgomery curves requires division by $2By$, which becomes 0 in characteristic 2.
-            // Mapping to Short Weierstrass form requires division by 3, which becomes 0 in characteristic 3.
-            // Both cases cause division by zero, making these characteristics incompatible with Montgomery curves.
             return Err(MontgomeryEllipticCurveConstructError::InvalidFieldCharacteristic);
         }
 
@@ -68,14 +83,17 @@ impl<F: Field> MontgomeryEllipticCurve<F> {
         }
     }
 
+    /// Return the field over which this curve is defined.
     pub fn field(&self) -> F {
         self.field
     }
 
+    /// Return the coefficient $A$ in the Montgomery curve equation $By^2 = x^3 + Ax^2 + x$.
     pub fn a(&self) -> &F::Value {
         &self.a
     }
 
+    /// Return the coefficient $B$ in the Montgomery curve equation $By^2 = x^3 + Ax^2 + x$.
     pub fn b(&self) -> &F::Value {
         &self.b
     }

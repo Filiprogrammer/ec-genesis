@@ -2,6 +2,11 @@ use super::EllipticCurve;
 use super::{MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve};
 use crate::field::{Field, FieldValue, SqrtResult};
 
+/// An elliptic curve in General Weierstrass form: $y^2 + a_1xy + a_3y = x^3 + a_2x^2 + a_4x + a_6$
+///
+/// # Type Parameters
+///
+/// * `F` - The field over which the curve is defined
 #[derive(Clone, Debug)]
 pub struct WeierstrassEllipticCurve<F: Field> {
     field: F,
@@ -31,26 +36,32 @@ impl<F: Field> WeierstrassEllipticCurve<F> {
         }
     }
 
+    /// Return the field over which this curve is defined.
     pub fn field(&self) -> F {
         self.field
     }
 
+    /// Return the coefficient $a_1$ in the General Weierstrass equation.
     pub fn a1(&self) -> &F::Value {
         &self.a1
     }
 
+    /// Return the coefficient $a_2$ in the General Weierstrass equation.
     pub fn a2(&self) -> &F::Value {
         &self.a2
     }
 
+    /// Return the coefficient $a_3$ in the General Weierstrass equation.
     pub fn a3(&self) -> &F::Value {
         &self.a3
     }
 
+    /// Return the coefficient $a_4$ in the General Weierstrass equation.
     pub fn a4(&self) -> &F::Value {
         &self.a4
     }
 
+    /// Return the coefficient $a_6$ in the General Weierstrass equation.
     pub fn a6(&self) -> &F::Value {
         &self.a6
     }

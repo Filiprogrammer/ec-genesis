@@ -1,5 +1,3 @@
-//! An elliptic curve point in projective coordinates but the y-coordinate is omitted.
-
 use super::super::{
     MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve, WeierstrassEllipticCurve,
 };
@@ -11,6 +9,13 @@ use std::fmt::Display;
 use std::marker::PhantomData;
 use std::ops::Neg;
 
+/// An elliptic curve point in Projective coordinates but the y-coordinate is omitted: `(X : Z)`
+///
+/// The affine coordinates are recovered as:
+/// $x = X / Z$,
+/// $y$ usually cannot be uniquely recovered.
+///
+/// The point at infinity is represented by $X = 0$ and $Z = 0$.
 #[derive(Clone, Debug, Eq)]
 pub struct ProjectiveXZEllipticCurvePoint<F: Field, C: EllipticCurve<F>> {
     x: F::Value,

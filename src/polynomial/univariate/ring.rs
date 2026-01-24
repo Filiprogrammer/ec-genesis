@@ -66,6 +66,14 @@ impl<F: Field> UnivariatePolynomialRing<F> {
     }
 }
 
+/// Univariate polynomial
+///
+/// Coefficients are ordered by ascending exponents:
+/// [a_0, a_1, a_2, ...] represents a_0 + a_1*x + a_2*x^2 + ...
+///
+/// # Type Parameters
+///
+/// * `F` - The field over which the polynomial is defined
 #[derive(Clone, Debug)]
 pub struct UnivariatePolynomial<F: Field> {
     coefficients: Vec<F::Value>,

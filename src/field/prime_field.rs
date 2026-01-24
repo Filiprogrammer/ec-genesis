@@ -10,9 +10,24 @@ use crate::random;
 use std::fmt::{Display, LowerHex};
 use std::ops::{Add, AddAssign, Div, Mul, MulAssign, Neg, Sub, SubAssign};
 
+/// A prime field $\mathbb{F}_p$.
+///
+/// This type represents a finite field with p elements, where p is a prime number.
+/// The field elements are integers modulo p.
+///
+/// # Type Parameters
+///
+/// * `P` - The prime modulus
 #[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
 pub struct PrimeField<const P: U256>(());
 
+/// An element of a prime field $\mathbb{F}_p$.
+///
+/// Represents an integer in the range [0, p-1] with arithmetic modulo p.
+///
+/// # Type Parameters
+///
+/// * `P` - The prime modulus
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct PrimeFieldValue<const P: U256> {
     value: U256,
@@ -30,6 +45,7 @@ impl<const P: U256> LowerHex for PrimeFieldValue<P> {
     }
 }
 
+/// Error returned when attempting to create a prime field with a non-prime modulus.
 #[derive(Debug)]
 pub struct NonPrimeModulusError;
 

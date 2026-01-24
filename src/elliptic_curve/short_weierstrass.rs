@@ -3,6 +3,11 @@ use super::{MontgomeryEllipticCurve, WeierstrassEllipticCurve};
 use crate::field::{Field, FieldValue, SqrtResult};
 use std::fmt::Display;
 
+/// An elliptic curve in Short Weierstrass form: $y^2 = x^3 + ax + b$
+///
+/// # Type Parameters
+///
+/// * `F` - The field over which the curve is defined
 #[derive(Clone, Debug)]
 pub struct ShortWeierstrassEllipticCurve<F: Field> {
     field: F,
@@ -10,9 +15,19 @@ pub struct ShortWeierstrassEllipticCurve<F: Field> {
     b: F::Value,
 }
 
+/// Errors that can occur when constructing a Short Weierstrass curve.
 #[derive(Debug)]
 pub enum ShortWeierstrassEllipticCurveConstructError {
+    /// The discriminant $-16(4a^3 + 27b^2)$ is zero, making the curve singular.
+    ///
+    /// A singular curve has either a cusp or a node (self-intersection) and does not qualify as an elliptic curve.
     SingularCurve,
+
+    /// The field has characteristic 2 or 3.
+    ///
+    /// Transforming the General Weierstrass Form to the Short Weierstrass Form involves division by 2 and 3.
+    /// Thus the characteristic of the field must not be divisible by 2 or 3, since that would lead to division by zero.
+    /// Since the characteristic of a finite field is always prime, the only characteristics divisible by 2 or 3 are 2 or 3 themselves.
     InvalidFieldCharacteristic,
 }
 
@@ -42,13 +57,10 @@ impl<F: Field> ShortWeierstrassEllipticCurve<F> {
         b: F::Value,
     ) -> Result<Self, ShortWeierstrassEllipticCurveConstructError> {
         if F::characteristic() == 2 || F::characteristic() == 3 {
-            // Transforming the General Weierstrass Form to the Short Weierstrass Form involves division by 2 and 3.
-            // Thus the characteristic of the field must not be divisible by 2 or 3, since that would lead to division by zero.
-            // Since the characteristic of a finite field is always prime, the only characteristics divisible by 2 or 3 are 2 or 3 themselves.
             return Err(ShortWeierstrassEllipticCurveConstructError::InvalidFieldCharacteristic);
         }
 
-        // If the discriminant is 0, then the curve is singular. Which means that it has a cusp or self-intersection.
+        // If the discriminant is 0, then the curve is singular.
         if depressed_cubic_reduced_discriminant::<F>(&a, &b).is_additive_identity() {
             return Err(ShortWeierstrassEllipticCurveConstructError::SingularCurve);
         }
@@ -56,14 +68,17 @@ impl<F: Field> ShortWeierstrassEllipticCurve<F> {
         Ok(Self { field, a, b })
     }
 
+    /// Return the field over which this curve is defined.
     pub fn field(&self) -> F {
         self.field
     }
 
+    /// Return the coefficient $a$ in the Short Weierstrass equation $y^2 = x^3 + ax + b$.
     pub fn a(&self) -> &F::Value {
         &self.a
     }
 
+    /// Return the coefficient $b$ in the Short Weierstrass equation $y^2 = x^3 + ax + b$.
     pub fn b(&self) -> &F::Value {
         &self.b
     }

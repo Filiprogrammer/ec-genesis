@@ -9,6 +9,12 @@ use std::fmt::Display;
 use std::marker::PhantomData;
 use std::ops::Neg;
 
+/// A point in Jacobian coordinates `(X : Y : Z)`.
+///
+/// The affine coordinates are recovered as:
+/// $x = X / Z^2$, $y = Y / Z^3$.
+///
+/// The point at infinity is represented by $Z = 0$.
 #[derive(Clone, Debug, Eq)]
 pub struct JacobianEllipticCurvePoint<F: Field, C: EllipticCurve<F>> {
     x: F::Value,

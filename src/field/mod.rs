@@ -8,14 +8,32 @@ pub enum SqrtResult<F: Field> {
     Two(F::Value, F::Value),
 }
 
+/// Trait defining a mathematical field.
+///
+/// A field is an algebraic structure with addition, subtraction, multiplication,
+/// and division (except by zero) operations. This trait represents the field itself,
+/// while field elements implement [`FieldValue`].
 pub trait Field: Sized + Copy + PartialEq + Eq {
+    /// Type representing elements of this field.
     type Value: FieldValue<Self>;
 
+    /// Create a field element from a value.
     fn value(&self, value: impl Into<U256>) -> Self::Value;
+
+    /// Generate a pseudo-random field element.
     fn random_value(&self) -> Self::Value;
+
     fn characteristic() -> U256;
 }
 
+/// Trait defining a field element.
+///
+/// This trait must be implemented by types representing elements of a field.
+/// It defines all arithmetic operations and properties of field elements.
+///
+/// # Type Parameters
+///
+/// * `F` - The field type that this value belongs to
 pub trait FieldValue<F: Field>:
     Sized
     + Clone
