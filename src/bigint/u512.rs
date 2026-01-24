@@ -1,5 +1,5 @@
 use super::u256::U256;
-use super::uint::UInt;
+use super::uint::{NonZeroUInt, NonZeroUIntWithInfinity, UInt};
 use super::uint::{additive_op, impl_bigint_op};
 use std::cmp::Ordering;
 use std::ops::{Add, AddAssign, Mul, MulAssign, Sub, SubAssign};
@@ -295,20 +295,5 @@ const fn div_2pow512_u256(m: &U256) -> U512 {
     mu
 }
 
-#[derive(Clone, Eq, PartialEq)]
-pub struct NonZeroU512(U512);
-
-impl NonZeroU512 {
-    pub const fn new(n: U512) -> Option<Self> {
-        if n.is_zero() { None } else { Some(Self(n)) }
-    }
-
-    pub const fn get(self) -> U512 {
-        self.0
-    }
-}
-
-pub enum NonZeroU512WithInfinity {
-    Finite(NonZeroU512),
-    Infinity,
-}
+pub type NonZeroU512 = NonZeroUInt<8>;
+pub type NonZeroU512WithInfinity = NonZeroUIntWithInfinity<8>;

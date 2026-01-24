@@ -1,5 +1,5 @@
-use super::uint::UInt;
 use super::uint::impl_bigint_op;
+use super::uint::{NonZeroUInt, NonZeroUIntWithInfinity, UInt};
 use std::ops::{Mul, MulAssign};
 
 pub type U256 = UInt<4>;
@@ -177,20 +177,5 @@ const fn div_2pow256_u128(m: u128) -> U256 {
     mu
 }
 
-#[derive(Clone, Eq, PartialEq)]
-pub struct NonZeroU256(U256);
-
-impl NonZeroU256 {
-    pub const fn new(n: U256) -> Option<Self> {
-        if n.is_zero() { None } else { Some(Self(n)) }
-    }
-
-    pub const fn get(self) -> U256 {
-        self.0
-    }
-}
-
-pub enum NonZeroU256WithInfinity {
-    Finite(NonZeroU256),
-    Infinity,
-}
+pub type NonZeroU256 = NonZeroUInt<4>;
+pub type NonZeroU256WithInfinity = NonZeroUIntWithInfinity<4>;
