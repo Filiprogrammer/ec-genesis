@@ -1114,6 +1114,18 @@ const impl<const N: usize> ShrAssign<u32> for UInt<N> {
 #[derive_const(Eq, PartialEq)]
 pub struct NonZeroUInt<const N: usize>(UInt<N>);
 
+impl<const N: usize> Display for NonZeroUInt<N> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        Display::fmt(&self.0, f)
+    }
+}
+
+impl<const N: usize> LowerHex for NonZeroUInt<N> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        LowerHex::fmt(&self.0, f)
+    }
+}
+
 impl<const N: usize> NonZeroUInt<N> {
     pub const fn new(n: UInt<N>) -> Option<Self> {
         if n.is_zero() { None } else { Some(Self(n)) }
@@ -1128,4 +1140,22 @@ impl<const N: usize> NonZeroUInt<N> {
 pub enum NonZeroUIntWithInfinity<const N: usize> {
     Finite(NonZeroUInt<N>),
     Infinity,
+}
+
+impl<const N: usize> Display for NonZeroUIntWithInfinity<N> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match self {
+            Self::Finite(n) => Display::fmt(n, f),
+            Self::Infinity => write!(f, "Infinity"),
+        }
+    }
+}
+
+impl<const N: usize> LowerHex for NonZeroUIntWithInfinity<N> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match self {
+            Self::Finite(n) => LowerHex::fmt(n, f),
+            Self::Infinity => write!(f, "Infinity"),
+        }
+    }
 }
