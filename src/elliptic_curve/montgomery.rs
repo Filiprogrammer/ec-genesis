@@ -28,7 +28,7 @@ impl Display for MontgomeryEllipticCurveConstructError {
                 "Curve is singular: Invalid parameters A and B: A^2 must not be 4 and B must not be 0, so to satisfy the discriminant 16(A^2 - 4)B^2 not being 0."
             ),
             Self::InvalidFieldCharacteristic => {
-                write!(f, "Montgomery form is not compatible with a field of characteristic 2")
+                write!(f, "Montgomery form is not compatible with a field of characteristic 2 or 3")
             }
         }
     }
@@ -42,17 +42,11 @@ impl<F: Field> MontgomeryEllipticCurve<F> {
         a: F::Value,
         b: F::Value,
     ) -> Result<Self, MontgomeryEllipticCurveConstructError> {
-        if F::characteristic() == 2 {
-            // Point doubling in Montgomery form involves division by 2*B*y.
-            // When the characteristic of the field is 2, 2 becomes 0 because 2 mod 2 = 0.
-            // This leads to division by zero, which is undefined.
-            // Thus a field with characteristic 2 is incompatible with the Montgomery form.
+        if F::characteristic() == 2 || F::characteristic() == 3 {
+            // Doubling affine points over Montgomery curves requires division by $2By$, which becomes 0 in characteristic 2.
+            // Mapping to Short Weierstrass form requires division by 3, which becomes 0 in characteristic 3.
+            // Both cases cause division by zero, making these characteristics incompatible with Montgomery curves.
             return Err(MontgomeryEllipticCurveConstructError::InvalidFieldCharacteristic);
-        }
-
-        // TODO: Unsure about characteristic 3
-        if F::characteristic() == 3 {
-            todo!();
         }
 
         if b.is_additive_identity() || a.mul(&a) == field.value(4) {

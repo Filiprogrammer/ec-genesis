@@ -77,10 +77,8 @@ impl<F: Field> TryFrom<WeierstrassEllipticCurve<F>> for ShortWeierstrassElliptic
     }
 }
 
-impl<F: Field> TryFrom<MontgomeryEllipticCurve<F>> for ShortWeierstrassEllipticCurve<F> {
-    type Error = ();
-
-    fn try_from(montgomery_curve: MontgomeryEllipticCurve<F>) -> Result<Self, Self::Error> {
+impl<F: Field> From<MontgomeryEllipticCurve<F>> for ShortWeierstrassEllipticCurve<F> {
+    fn from(montgomery_curve: MontgomeryEllipticCurve<F>) -> Self {
         todo!();
     }
 }
