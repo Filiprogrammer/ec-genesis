@@ -12,7 +12,7 @@ fn point_is_distinguished<const P: U256>(coords: &AffineCoordinates<PrimeField<P
     (hasher.finish() & 0x1F00) == 0
 }
 
-// TODO: Maybe move this somewhere else, to also allow using this algorithm outside of Schoof.
+// TODO: Decouple this from Schoof. Currently inverse point collision optimization is omitted because it requires the curve order to already be known.
 pub fn pollard_kangaroo<const P: U256, C: EllipticCurve<PrimeField<P>>>(
     curve: &C,
     base_point: &AffineEllipticCurvePoint<PrimeField<P>, C>,
