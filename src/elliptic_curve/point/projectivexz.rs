@@ -139,20 +139,14 @@ impl<F: Field>
             &MontgomeryEllipticCurve<F>,
         ),
     ) -> Self {
-        if let Some(x) = projectivexz_weierstrass_point.x / projectivexz_weierstrass_point.z {
-            let alpha = montgomery_curve
-                .a()
-                .div(&montgomery_curve.b().mul_factor(3))
-                .expect("3B must not be zero");
-            let projectivexz_montgomery_point_x = (x - alpha) * montgomery_curve.b();
+        let (wx, wz) = (projectivexz_weierstrass_point.x, projectivexz_weierstrass_point.z);
+        let (ma, mb) = (montgomery_curve.a(), montgomery_curve.b());
+        let three = montgomery_curve.field().value(3);
 
-            Self {
-                x: projectivexz_montgomery_point_x,
-                z: F::Value::MULTIPLICATIVE_IDENTITY,
-                _curve_marker: PhantomData,
-            }
-        } else {
-            Self::point_at_infinity()
+        Self {
+            x: wx * mb - ma.div(&three).expect("division by 3 must yield a result") * &wz,
+            z: wz,
+            _curve_marker: PhantomData,
         }
     }
 }
