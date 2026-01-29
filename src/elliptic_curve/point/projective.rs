@@ -179,12 +179,19 @@ impl<F: Field>
     )> for ProjectiveEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>
 {
     fn from(
-        args: (
+        (projective_montgomery_point, montgomery_curve): (
             ProjectiveEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
             &MontgomeryEllipticCurve<F>,
         ),
     ) -> Self {
-        Self::from(AffineEllipticCurvePoint::<F, WeierstrassEllipticCurve<F>>::from(args))
+        let (mx, mz) = (projective_montgomery_point.x, projective_montgomery_point.z);
+
+        Self {
+            x: mx.mul_factor(3) + mz.mul(montgomery_curve.a()),
+            y: projective_montgomery_point.y.mul_factor(3),
+            z: mz * montgomery_curve.b().mul_factor(3),
+            _curve_marker: PhantomData,
+        }
     }
 }
 
@@ -200,7 +207,7 @@ impl<F: Field>
             &MontgomeryEllipticCurve<F>,
         ),
     ) -> Self {
-        Self::from(AffineEllipticCurvePoint::<F, ShortWeierstrassEllipticCurve<F>>::from(args))
+        Self::from(ProjectiveEllipticCurvePoint::<F, WeierstrassEllipticCurve<F>>::from(args))
     }
 }
 
