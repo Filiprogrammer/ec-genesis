@@ -338,7 +338,7 @@ impl<F: Field> EllipticCurvePointOps<F, MontgomeryEllipticCurve<F>>
     fn add(&self, other: &Self, curve: &MontgomeryEllipticCurve<F>) -> Self {
         if self != other {
             unimplemented!(
-                "Montgomery curves do not support non-differential addition of two different points"
+                "Non-differential addition of different points in (X : Z) coordinates is impossible"
             )
         }
 
