@@ -173,8 +173,13 @@ where
 }
 
 impl<F: Field> EllipticCurve<F> for MontgomeryEllipticCurve<F> {
+    // TODO: This is untested, test this please
     fn get_y(&self, x: &F::Value) -> SqrtResult<F> {
-        todo!();
+        // y = sqrt((x^3 + Ax^2 + x) / B)
+        let xsquare = x.mul(x);
+        ((xsquare.mul(x) + xsquare * self.a() + x) / self.b())
+            .expect("B must not be 0")
+            .sqrt()
     }
 
     fn discriminant(&self) -> F::Value {
