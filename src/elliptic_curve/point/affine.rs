@@ -174,32 +174,12 @@ impl<F: Field>
     )> for AffineEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>
 {
     fn from(
-        (projective_montgomery_point, montgomery_curve): (
+        args: (
             ProjectiveEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>,
             &MontgomeryEllipticCurve<F>,
         ),
     ) -> Self {
-        if let Some(z_mulinv) = projective_montgomery_point.z().multiplicative_inverse() {
-            let x = z_mulinv.mul(projective_montgomery_point.x());
-            let y = z_mulinv * projective_montgomery_point.y();
-            let alpha = montgomery_curve
-                .a()
-                .div(&(montgomery_curve.b().add(montgomery_curve.b()) + montgomery_curve.b()))
-                .expect("3B must not be zero");
-            let weierstrass_point_x =
-                (x / montgomery_curve.b()).expect("B must not be zero") + alpha;
-            let weierstrass_point_y = (y / montgomery_curve.b()).expect("B must not be zero");
-
-            Self::Finite(
-                AffineCoordinates {
-                    x: weierstrass_point_x,
-                    y: weierstrass_point_y,
-                },
-                PhantomData,
-            )
-        } else {
-            Self::PointAtInfinity(PhantomData)
-        }
+        Self::from(ProjectiveEllipticCurvePoint::<F, WeierstrassEllipticCurve<F>>::from(args))
     }
 }
 
