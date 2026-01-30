@@ -20,7 +20,7 @@ mod jacobian;
 pub use jacobian::{JacobianEllipticCurvePoint, JacobianEllipticCurvePointConstructError};
 
 mod projective;
-pub use projective::ProjectiveEllipticCurvePoint;
+pub use projective::{ProjectiveEllipticCurvePoint, ProjectiveEllipticCurvePointConstructError};
 
 mod projectivexz;
 pub use projectivexz::ProjectiveXZEllipticCurvePoint;
