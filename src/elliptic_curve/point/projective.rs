@@ -337,3 +337,19 @@ impl<F: Field> EllipticCurvePointOps<F, WeierstrassEllipticCurve<F>>
         todo!()
     }
 }
+
+impl<F: Field> EllipticCurvePointOps<F, MontgomeryEllipticCurve<F>>
+    for ProjectiveEllipticCurvePoint<F, MontgomeryEllipticCurve<F>>
+{
+    fn add(&self, other: &Self, curve: &MontgomeryEllipticCurve<F>) -> Self {
+        todo!()
+    }
+
+    fn mul(&self, factor: &U256, curve: &MontgomeryEllipticCurve<F>) -> Self {
+        todo!()
+    }
+
+    fn is_on_curve(&self, curve: &MontgomeryEllipticCurve<F>) -> bool {
+        todo!()
+    }
+}
