@@ -82,7 +82,14 @@ impl<F: Field> From<ShortWeierstrassEllipticCurve<F>> for WeierstrassEllipticCur
 
 impl<F: Field> From<MontgomeryEllipticCurve<F>> for WeierstrassEllipticCurve<F> {
     fn from(montgomery_curve: MontgomeryEllipticCurve<F>) -> Self {
-        todo!();
+        Self {
+            field: montgomery_curve.field(),
+            a1: F::Value::ADDITIVE_IDENTITY,
+            a2: montgomery_curve.a().mul(montgomery_curve.b()),
+            a3: F::Value::ADDITIVE_IDENTITY,
+            a4: montgomery_curve.b().mul(montgomery_curve.b()),
+            a6: F::Value::ADDITIVE_IDENTITY,
+        }
     }
 }
 

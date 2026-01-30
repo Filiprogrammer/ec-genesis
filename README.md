@@ -41,7 +41,7 @@ Elliptic Curve Isomorphisms:
 - [ ] Montgomery -> Short Weierstrass
 - [x] Short Weierstrass -> General Weierstrass
 - [ ] General Weierstrass -> Short Weierstrass
-- [ ] Montgomery -> General Weierstrass
+- [x] Montgomery -> General Weierstrass
 - [ ] General Weierstrass -> Montgomery
 
 Polynomials:
