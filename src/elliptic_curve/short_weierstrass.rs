@@ -94,7 +94,18 @@ impl<F: Field> TryFrom<WeierstrassEllipticCurve<F>> for ShortWeierstrassElliptic
 
 impl<F: Field> From<MontgomeryEllipticCurve<F>> for ShortWeierstrassEllipticCurve<F> {
     fn from(montgomery_curve: MontgomeryEllipticCurve<F>) -> Self {
-        todo!();
+        let (ma, mb) = (montgomery_curve.a(), montgomery_curve.b());
+        let (masquare, mbsquare) = (ma.mul(ma), mb.mul(mb));
+        let (macubed, mbcubed) = (masquare.mul(ma), mbsquare.mul(mb));
+        let field = montgomery_curve.field();
+
+        Self {
+            field,
+            a: ((field.value(3) - &masquare) / mbsquare.mul_factor(3))
+                .expect("division by 3B^2 must yield a result"),
+            b: ((macubed.mul_factor(2) - ma.mul_factor(9)) / (mbcubed.mul_factor(27)))
+                .expect("division by 27B^3 must yield a result"),
+        }
     }
 }
 

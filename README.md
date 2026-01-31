@@ -38,7 +38,7 @@ Elliptic Curve Forms:
 
 Elliptic Curve Isomorphisms:
 - [x] Short Weierstrass -> Montgomery
-- [ ] Montgomery -> Short Weierstrass
+- [x] Montgomery -> Short Weierstrass
 - [x] Short Weierstrass -> General Weierstrass
 - [ ] General Weierstrass -> Short Weierstrass
 - [x] Montgomery -> General Weierstrass
