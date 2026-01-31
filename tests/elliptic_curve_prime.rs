@@ -596,7 +596,7 @@ fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: U256>(
     let ec_short_weierstrass = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let ec_short_weierstrass_j_invariant = ec_short_weierstrass.j_invariant();
 
-    let ec_montgomery = MontgomeryEllipticCurve::try_from(ec_short_weierstrass);
+    let ec_montgomery = MontgomeryEllipticCurve::try_from(ec_short_weierstrass.clone());
 
     let ec_montgomery = if let Ok(ec_montgomery) = ec_montgomery {
         assert!(!expected_montgomery_params.is_empty(), "Unexpectedly managed to convert curve");
@@ -617,6 +617,12 @@ fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: U256>(
         // This check is not strictly necessary since B can be chosen arbitrarily as long as it's not 0.
         // It's more important to test whether the point arithmetics work out correctly.
         assert_eq!(ec_montgomery.b(), &field.value(expected_b));
+
+        let ec_short_weierstrass_recovered = ShortWeierstrassEllipticCurve::from(ec_montgomery);
+
+        assert_eq!(ec_short_weierstrass.a(), ec_short_weierstrass_recovered.a());
+        assert_eq!(ec_short_weierstrass.b(), ec_short_weierstrass_recovered.b());
+
         return;
     }
 
