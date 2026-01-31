@@ -598,28 +598,29 @@ fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: U256>(
 
     let ec_montgomery = MontgomeryEllipticCurve::try_from(ec_short_weierstrass);
 
-    match (ec_montgomery, expected_montgomery_params.is_empty()) {
-        (Ok(ec_montgomery), false) => {
-            // Isomorphic (equivalent) elliptic curves have the same j-invariant
-            assert_eq!(ec_short_weierstrass_j_invariant, ec_montgomery.j_invariant());
-
-            for (expected_a, expected_b) in expected_montgomery_params {
-                if ec_montgomery.a() != &field.value(expected_a) {
-                    continue;
-                }
-
-                // This check is not strictly necessary since B can be chosen arbitrarily as long as it's not 0.
-                // It's more important to test whether the point arithmetics work out correctly.
-                assert_eq!(ec_montgomery.b(), &field.value(expected_b));
-                return;
-            }
-
-            panic!("Unexpected curve parameters");
-        }
-        (Err(_), true) => (),
-        (Ok(_), true) => panic!("Unexpectedly succeeded to convert curve"),
-        (Err(_), false) => panic!("Unexpectedly failed to convert curve"),
+    let ec_montgomery = if let Ok(ec_montgomery) = ec_montgomery {
+        assert!(!expected_montgomery_params.is_empty(), "Unexpectedly managed to convert curve");
+        ec_montgomery
+    } else {
+        assert!(expected_montgomery_params.is_empty(), "Unexpectedly failed to convert curve");
+        return;
     };
+
+    // Isomorphic (equivalent) elliptic curves have the same j-invariant
+    assert_eq!(ec_short_weierstrass_j_invariant, ec_montgomery.j_invariant());
+
+    for (expected_a, expected_b) in expected_montgomery_params {
+        if ec_montgomery.a() != &field.value(expected_a) {
+            continue;
+        }
+
+        // This check is not strictly necessary since B can be chosen arbitrarily as long as it's not 0.
+        // It's more important to test whether the point arithmetics work out correctly.
+        assert_eq!(ec_montgomery.b(), &field.value(expected_b));
+        return;
+    }
+
+    panic!("Unexpected curve parameters");
 }
 
 #[test]
