@@ -225,14 +225,13 @@ where
                     qc.y().sub(pc.y()) / qc.x().sub(pc.x())
                 };
 
-                match s {
-                    Some(s) => {
-                        let x = s.mul(&s) - pc.x() - qc.x();
-                        let y = pc.x().sub(&x) * s - pc.y();
+                if let Some(s) = s {
+                    let x = s.mul(&s) - pc.x() - qc.x();
+                    let y = pc.x().sub(&x) * s - pc.y();
 
-                        Self::Finite(AffineCoordinates::new(x, y), PhantomData)
-                    }
-                    None => Self::PointAtInfinity(PhantomData),
+                    Self::Finite(AffineCoordinates::new(x, y), PhantomData)
+                } else {
+                    Self::PointAtInfinity(PhantomData)
                 }
             }
         }
