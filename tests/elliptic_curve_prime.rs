@@ -586,7 +586,7 @@ fn test_prime_field_ec_montgomery_j_invariant() {
     );
 }
 
-fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: U256>(
+fn prime_field_ec_montgomery_short_weierstrass_isomorphism<const MODULUS: U256>(
     short_weierstrass_params: (impl Into<U256>, impl Into<U256>),
     expected_montgomery_params: Vec<(impl Into<U256>, impl Into<U256>)>,
 ) {
@@ -631,15 +631,15 @@ fn prime_field_ec_montgomery_from_short_weierstrass<const MODULUS: U256>(
 
 #[test]
 #[ignore = "long execution time"]
-fn test_prime_field_ec_montgomery_from_short_weierstrass() {
+fn test_prime_field_ec_montgomery_short_weierstrass_isomorphism() {
     // TODO: Confirm whether this is actually correct
-    prime_field_ec_montgomery_from_short_weierstrass::<{ 59.into() }>(
+    prime_field_ec_montgomery_short_weierstrass_isomorphism::<{ 59.into() }>(
         (58, 1),
         Vec::<(u128, u128)>::new(),
     );
 
     // TODO: Confirm whether this is actually correct. So far I have only confirmed with ChatGPT.
-    prime_field_ec_montgomery_from_short_weierstrass::<{ 19.into() }>(
+    prime_field_ec_montgomery_short_weierstrass_isomorphism::<{ 19.into() }>(
         (2, 16),
         vec![(13, 17), (6, 2)],
     );
@@ -649,18 +649,20 @@ fn test_prime_field_ec_montgomery_from_short_weierstrass() {
     // just written in different coordinates.
     // This conversion might need multiple attempts internally,
     // since not all roots satisfy the 3x^2 + a being a quadratic residue condition.
-    prime_field_ec_montgomery_from_short_weierstrass::<{ 11.into() }>(
+    prime_field_ec_montgomery_short_weierstrass_isomorphism::<{ 11.into() }>(
         (1, 9),
         vec![(4, 5), (7, 6), (3, 3), (8, 8)],
     );
 
-    prime_field_ec_montgomery_from_short_weierstrass::<{ 65519.into() }>(
+    prime_field_ec_montgomery_short_weierstrass_isomorphism::<{ 65519.into() }>(
         (2, 3),
         vec![(49264, 27258), (16255, 38261), (64745, 46233), (774, 19286)],
     );
 
     // secp112r2 - cross-checked with https://eprint.iacr.org/2009/213.pdf
-    prime_field_ec_montgomery_from_short_weierstrass::<{ 0xDB7C2ABF62E35E668076BEAD208B.into() }>(
+    prime_field_ec_montgomery_short_weierstrass_isomorphism::<
+        { 0xDB7C2ABF62E35E668076BEAD208B.into() },
+    >(
         (0x6127C24C05F38A0AAAF65C0EF02C, 0x51DEF1815DB5ED74FCC34C85D709),
         vec![
             (0x5F005424B1B6737504CEA1E087D1, 1),
@@ -669,7 +671,9 @@ fn test_prime_field_ec_montgomery_from_short_weierstrass() {
     );
 
     // secp128r2 - cross-checked with https://eprint.iacr.org/2009/213.pdf
-    prime_field_ec_montgomery_from_short_weierstrass::<{ 0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFF.into() }>(
+    prime_field_ec_montgomery_short_weierstrass_isomorphism::<
+        { 0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFF.into() },
+    >(
         (0xD6031998D1B3BBFEBF59CC9BBFF9AEE1, 0x5EEEFCA380D02919DC2C6558BB6D8A5D),
         vec![
             (0xBE5BB569B67DB95875BB326ABC96194D, 1),
