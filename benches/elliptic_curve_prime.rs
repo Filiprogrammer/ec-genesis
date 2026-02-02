@@ -13,14 +13,17 @@ use std::hint::black_box;
 use std::marker::PhantomData;
 use test::Bencher;
 
+// NOTE: All benches ending with _32bit are isomorphic.
+// NOTE: All benches ending with _64bit are isomorphic.
+
 #[bench]
 fn bench_prime_field_ec_short_weierstrass_affine_mul_32bit(bench: &mut Bencher) {
     let field = PrimeField::<{ 4294967291.into() }>::new().unwrap();
-    let a = field.value(0);
-    let b = field.value(7);
+    let a = field.value(2);
+    let b = field.value(3);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let p = AffineEllipticCurvePoint::Finite(
-        AffineCoordinates::new(field.value(2778988650), field.value(3039179689)),
+        AffineCoordinates::new(field.value(3160400771), field.value(1531429664)),
         PhantomData,
     );
 
@@ -29,15 +32,12 @@ fn bench_prime_field_ec_short_weierstrass_affine_mul_32bit(bench: &mut Bencher) 
 
 #[bench]
 fn bench_prime_field_ec_short_weierstrass_affine_mul_64bit(bench: &mut Bencher) {
-    let field = PrimeField::<{ 15606866381837752733.into() }>::new().unwrap();
+    let field = PrimeField::<{ 16666666666666666823.into() }>::new().unwrap();
     let a = field.value(0);
-    let b = field.value(7);
+    let b = field.value(5);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let p = AffineEllipticCurvePoint::Finite(
-        AffineCoordinates::new(
-            field.value(10232412865062192859),
-            field.value(13196661785484551053),
-        ),
+        AffineCoordinates::new(field.value(13592698433317153376), field.value(6070397830874983479)),
         PhantomData,
     );
 
@@ -82,12 +82,12 @@ fn bench_prime_field_ec_short_weierstrass_affine_mul_secp160r1(bench: &mut Bench
 #[bench]
 fn bench_prime_field_ec_short_weierstrass_projective_mul_32bit(bench: &mut Bencher) {
     let field = PrimeField::<{ 4294967291.into() }>::new().unwrap();
-    let a = field.value(0);
-    let b = field.value(7);
+    let a = field.value(2);
+    let b = field.value(3);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let p = ProjectiveEllipticCurvePoint::new(
-        field.value(2778988650),
-        field.value(3039179689),
+        field.value(3160400771),
+        field.value(1531429664),
         field.value(1),
     )
     .unwrap();
@@ -97,13 +97,13 @@ fn bench_prime_field_ec_short_weierstrass_projective_mul_32bit(bench: &mut Bench
 
 #[bench]
 fn bench_prime_field_ec_short_weierstrass_projective_mul_64bit(bench: &mut Bencher) {
-    let field = PrimeField::<{ 15606866381837752733.into() }>::new().unwrap();
+    let field = PrimeField::<{ 16666666666666666823.into() }>::new().unwrap();
     let a = field.value(0);
-    let b = field.value(7);
+    let b = field.value(5);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let p = ProjectiveEllipticCurvePoint::new(
-        field.value(10232412865062192859),
-        field.value(13196661785484551053),
+        field.value(13592698433317153376),
+        field.value(6070397830874983479),
         field.value(1),
     )
     .unwrap();
@@ -147,12 +147,12 @@ fn bench_prime_field_ec_short_weierstrass_projective_mul_secp160r1(bench: &mut B
 #[bench]
 fn bench_prime_field_ec_short_weierstrass_jacobian_mul_32bit(bench: &mut Bencher) {
     let field = PrimeField::<{ 4294967291.into() }>::new().unwrap();
-    let a = field.value(0);
-    let b = field.value(7);
+    let a = field.value(2);
+    let b = field.value(3);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let p = JacobianEllipticCurvePoint::new(
-        field.value(2778988650),
-        field.value(3039179689),
+        field.value(3160400771),
+        field.value(1531429664),
         field.value(1),
     )
     .unwrap();
@@ -162,13 +162,13 @@ fn bench_prime_field_ec_short_weierstrass_jacobian_mul_32bit(bench: &mut Bencher
 
 #[bench]
 fn bench_prime_field_ec_short_weierstrass_jacobian_mul_64bit(bench: &mut Bencher) {
-    let field = PrimeField::<{ 15606866381837752733.into() }>::new().unwrap();
+    let field = PrimeField::<{ 16666666666666666823.into() }>::new().unwrap();
     let a = field.value(0);
-    let b = field.value(7);
+    let b = field.value(5);
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
     let p = JacobianEllipticCurvePoint::new(
-        field.value(10232412865062192859),
-        field.value(13196661785484551053),
+        field.value(13592698433317153376),
+        field.value(6070397830874983479),
         field.value(1),
     )
     .unwrap();
@@ -210,21 +210,7 @@ fn bench_prime_field_ec_short_weierstrass_jacobian_mul_secp160r1(bench: &mut Ben
 }
 
 #[bench]
-fn bench_prime_field_ec_short_weierstrass_from_montgomery_affine_mul_32bit(bench: &mut Bencher) {
-    let field = PrimeField::<{ 4294967291.into() }>::new().unwrap();
-    let a = field.value(2);
-    let b = field.value(3);
-    let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
-    let p = AffineEllipticCurvePoint::Finite(
-        AffineCoordinates::new(field.value(3160400771), field.value(1531429664)),
-        PhantomData,
-    );
-
-    bench.iter(|| p.mul(black_box(&3935292802.into()), &ec));
-}
-
-#[bench]
-fn bench_prime_field_ec_montgomery_mul_32bit(bench: &mut Bencher) {
+fn bench_prime_field_ec_montgomery_projectivexz_mul_32bit(bench: &mut Bencher) {
     let field = PrimeField::<{ 4294967291.into() }>::new().unwrap();
     let a = field.value(2576941053);
     let b = field.value(3435986940);
@@ -232,20 +218,6 @@ fn bench_prime_field_ec_montgomery_mul_32bit(bench: &mut Bencher) {
     let p = ProjectiveXZEllipticCurvePoint::new(field.value(1622457438), field.value(1));
 
     bench.iter(|| p.mul(black_box(&3935292802.into()), &ec));
-}
-
-#[bench]
-fn bench_prime_field_ec_short_weierstrass_from_montgomery_affine_mul_64bit(bench: &mut Bencher) {
-    let field = PrimeField::<{ 16666666666666666823.into() }>::new().unwrap();
-    let a = field.value(0);
-    let b = field.value(5);
-    let ec = ShortWeierstrassEllipticCurve::new(field, a, b).unwrap();
-    let p = AffineEllipticCurvePoint::Finite(
-        AffineCoordinates::new(field.value(13592698433317153376), field.value(6070397830874983479)),
-        PhantomData,
-    );
-
-    bench.iter(|| p.mul(black_box(&11179818173389321856.into()), &ec));
 }
 
 #[bench]
