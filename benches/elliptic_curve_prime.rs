@@ -249,7 +249,7 @@ fn bench_prime_field_ec_short_weierstrass_from_montgomery_affine_mul_64bit(bench
 }
 
 #[bench]
-fn bench_prime_field_ec_montgomery_mul_64bit(bench: &mut Bencher) {
+fn bench_prime_field_ec_montgomery_projectivexz_mul_64bit(bench: &mut Bencher) {
     let field = PrimeField::<{ 16666666666666666823.into() }>::new().unwrap();
     let a = field.value(11187877113805030665);
     let b = field.value(837548602079183760);
@@ -309,7 +309,7 @@ fn bench_prime_field_ec_short_weierstrass_jacobian_mul_secp128r2(bench: &mut Ben
 }
 
 #[bench]
-fn bench_prime_field_ec_montgomery_mul_secp128r2(bench: &mut Bencher) {
+fn bench_prime_field_ec_montgomery_projectivexz_mul_secp128r2(bench: &mut Bencher) {
     let field = PrimeField::<{ 0xFFFFFFFDFFFFFFFFFFFFFFFFFFFFFFFF.into() }>::new().unwrap();
     let a = field.value(0xBE5BB569B67DB95875BB326ABC96194D);
     let b = field.value(1);
@@ -384,7 +384,7 @@ fn bench_prime_field_ec_short_weierstrass_jacobian_mul_curve25519(bench: &mut Be
 }
 
 #[bench]
-fn bench_prime_field_ec_montgomery_mul_curve25519(bench: &mut Bencher) {
+fn bench_prime_field_ec_montgomery_projectivexz_mul_curve25519(bench: &mut Bencher) {
     let field = PrimeField::<
         { (0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFED, 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF).into() },
     >::new()
