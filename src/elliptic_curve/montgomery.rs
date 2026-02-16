@@ -164,7 +164,9 @@ where
                 .into_iter()
                 .find_map(|x| calculate_s(x).map(|s| (x, s)))
                 .ok_or(Self::Error::NoValidAffine2TorsionPoint)?,
-            _ => panic!("Depressed cubic must not have exactly two roots when discriminant != 0"),
+            _ => unreachable!(
+                "Depressed cubic must not have exactly two roots when discriminant != 0"
+            ),
         };
 
         Ok(Self::new_unchecked(field, x.mul(&s).mul_factor(3), s))
