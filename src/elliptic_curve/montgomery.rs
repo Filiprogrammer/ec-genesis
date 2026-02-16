@@ -1,6 +1,5 @@
 use super::{EllipticCurve, EllipticCurveOrder};
 use super::{ShortWeierstrassEllipticCurve, WeierstrassEllipticCurve};
-use crate::bigint::u512::NonZeroU512WithInfinity;
 use crate::field::{Field, FieldValue, SqrtResult};
 use crate::polynomial::univariate::{FindRoots, UnivariatePolynomial, UnivariatePolynomialRing};
 use std::fmt::Display;
@@ -101,19 +100,15 @@ impl<F: Field> MontgomeryEllipticCurve<F> {
 
 #[derive(Debug)]
 pub enum MontgomeryEllipticCurveFromWeierstrassError {
-    OrderNotDivisibleBy4,
     NoValidAffine2TorsionPoint,
 }
 
 impl Display for MontgomeryEllipticCurveFromWeierstrassError {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::OrderNotDivisibleBy4 => write!(f, "Order of the curve is not divisible by 4"),
             Self::NoValidAffine2TorsionPoint => write!(
                 f,
-                r#"No root of the polynomial (x^3 + ax + b) satisfies both conditions:,
-                1. (3x^2 + a != 0), which is necessary for (3x^2 + a)^(-1) to exist
-                2. (3x^2 + a) is a quadratic residue in the field"#
+                "The polynomial (x^3 + ax + b) has no root x for which (sqrt(3x^2 + a))^(-1) exists in the field."
             ),
         }
     }
@@ -139,13 +134,6 @@ where
     fn try_from(
         short_weierstrass_curve: ShortWeierstrassEllipticCurve<F>,
     ) -> Result<Self, Self::Error> {
-        if let NonZeroU512WithInfinity::Finite(order) = short_weierstrass_curve.order() {
-            // order must be divisible by 4
-            if order.get() & 3 != 0 {
-                return Err(Self::Error::OrderNotDivisibleBy4);
-            }
-        }
-
         let calculate_s = |x: &F::Value| {
             let quadratic_residue = x.mul(x).mul_factor(3) + short_weierstrass_curve.a();
             match quadratic_residue.multiplicative_inverse() {
@@ -168,14 +156,7 @@ where
         let roots = y_squared.roots();
 
         let (x, s) = match &roots[..] {
-            [] => {
-                panic!(
-                    "An elliptic curve with even order must have at least one nontrivial 2-torsion point on a field with odd characteristic."
-                )
-                // A 2-torsion point on an elliptic curve is any point that, when added to itself, results in the point at infinity.
-                // In the case of the short Weierstrass form, a nontrivial 2-torsion point has y = 0.
-                // The trivial 2-torsion point is just the point at infinity.
-            }
+            [] => return Err(Self::Error::NoValidAffine2TorsionPoint),
             [x] => calculate_s(x)
                 .map(|s| (x, s))
                 .ok_or(Self::Error::NoValidAffine2TorsionPoint)?,
