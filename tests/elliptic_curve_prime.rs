@@ -630,7 +630,6 @@ fn prime_field_ec_montgomery_short_weierstrass_isomorphism<const MODULUS: U256>(
 }
 
 #[test]
-#[ignore = "long execution time"]
 fn test_prime_field_ec_montgomery_short_weierstrass_isomorphism() {
     // TODO: Confirm whether this is actually correct
     prime_field_ec_montgomery_short_weierstrass_isomorphism::<{ 59.into() }>(
@@ -752,7 +751,6 @@ fn prime_field_ec_short_weierstrass_and_montgomery_double_match<const MODULUS: U
 }
 
 #[test]
-#[ignore = "long execution time"]
 fn test_prime_field_ec_short_weierstrass_and_montgomery_double_match() {
     prime_field_ec_short_weierstrass_and_montgomery_double_match::<{ 19.into() }>(
         (2, 16),
@@ -806,7 +804,6 @@ fn prime_field_ec_short_weierstrass_and_montgomery_mul_match<const MODULUS: U256
 }
 
 #[test]
-#[ignore = "long execution time"]
 fn test_prime_field_ec_short_weierstrass_and_montgomery_mul_match() {
     prime_field_ec_short_weierstrass_and_montgomery_mul_match::<{ 19.into() }>(
         (2, 16),
