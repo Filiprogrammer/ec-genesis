@@ -28,11 +28,6 @@ pub fn frobenius_trace<const P: U256>(
     curve: &ShortWeierstrassEllipticCurve<PrimeField<P>>,
 ) -> I256 {
     let field = curve.field();
-
-    if P <= 3 {
-        unimplemented!("This Schoof's algorithm implementation expects field characteristic > 3");
-    }
-
     let poly_ring = UnivariatePolynomialRing::new(field);
     let y_squared = poly_ring.polynomial(vec![
         curve.b().clone(),
