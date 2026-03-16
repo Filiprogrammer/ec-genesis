@@ -1,7 +1,6 @@
 #![doc = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/", env!("CARGO_PKG_README")))]
 #![feature(
     adt_const_params,
-    bigint_helper_methods,
     const_array,
     const_cmp,
     const_convert,
@@ -11,9 +10,11 @@
     const_trait_impl,
     const_try,
     const_ops,
+    const_unsigned_bigint_helpers,
     derive_const,
     funnel_shifts,
-    get_set_bit
+    get_set_bit,
+    widening_mul
 )]
 
 pub mod bigint;

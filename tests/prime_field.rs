@@ -1,4 +1,4 @@
-#![feature(adt_const_params, const_convert, const_trait_impl)]
+#![feature(const_convert, const_trait_impl)]
 
 use ec_genesis::field::prime_field::PrimeField;
 use ec_genesis::field::{Field, FieldValue};
