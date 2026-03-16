@@ -80,9 +80,6 @@ pub fn frobenius_trace<const P: U256>(
         // Compute the l-division polynomial \psi_l over F_p
         let div_poly = nth_division_polynomial(l, curve);
 
-        // p_l = p mod l
-        let p_l = P % l;
-
         // All following polynomials will be in the quotient ring F[x]/(\psi_l)
         let quotient_ring = UnivariatePolynomialQuotientRing::new(poly_ring, div_poly)
             .expect("This division polynomial is guaranteed to be non-zero");
@@ -114,21 +111,21 @@ pub fn frobenius_trace<const P: U256>(
             quotient_ring.multiplicative_identity(),
         );
 
-        // \pi^2(P) + p_l * P
-        let p_l_times_point = ProjectiveSymbolicEllipticCurvePoint::new(
+        // \pi^2(P) + (p mod l) * P
+        let p_times_point = ProjectiveSymbolicEllipticCurvePoint::new(
             x,
             quotient_ring.multiplicative_identity(),
             quotient_ring.multiplicative_identity(),
         )
-        .mul(p_l, curve);
-        let lhs = pi_squared_point.add(&p_l_times_point, curve);
+        .mul(P % l, curve);
+        let lhs = pi_squared_point.add(&p_times_point, curve);
 
         let mut trace_remainder_candidate = 0;
         let mut rhs = ProjectiveSymbolicEllipticCurvePoint::point_at_infinity(&quotient_ring);
         // Check all trace remainders except the last, which can be implied by process of elimination.
         while trace_remainder_candidate < (l - 1) {
             // Check if the following equation holds:
-            // \pi^2(P) + p_l * P = trace_remainder_candidate * \pi(P)
+            // \pi^2(P) + (p mod l) * P = trace_remainder_candidate * \pi(P)
             if lhs == rhs {
                 // Trace remainder found
                 break;
