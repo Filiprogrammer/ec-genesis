@@ -133,14 +133,14 @@ pub fn frobenius_trace<const P: U256>(
         congruences.add_congruence(trace_remainder_candidate, l);
     }
 
-    let l_product = congruences.mod_product().clone();
-    let t0_unsigned = congruences.solve();
+    let l_product = congruences.mod_product();
+    let t0_unsigned = congruences.solution();
 
     // If the CRT modulus exceeds the Hasse interval length, the trace is uniquely determined.
-    if l_product > l_product_limit {
+    if l_product > &l_product_limit {
         // Map the unsigned CRT-result into the interval [-2*sqrt(p), 2*sqrt(p)].
-        let trace = if t0_unsigned > (&l_product >> 1) {
-            (t0_unsigned.clone().wrapping_sub(&l_product)).cast_signed()
+        let trace = if t0_unsigned > &(l_product >> 1) {
+            (t0_unsigned.clone().wrapping_sub(l_product)).cast_signed()
         } else {
             t0_unsigned.clone().cast_signed()
         };
@@ -153,7 +153,7 @@ pub fn frobenius_trace<const P: U256>(
     // The remaining search space for k is small enough that solving the Discrete Logarithm Problem
     // using Pollard's Kangaroo is faster than continuing with Schoof.
     // To simplify calculations, avoid potentially negative k by defining k' = k + offset
-    let width = &l_product_limit / &l_product;
+    let width = &l_product_limit / l_product;
     let offset = &width >> 1;
     let k_prime_max = width;
 
@@ -167,8 +167,8 @@ pub fn frobenius_trace<const P: U256>(
 
         // Solve for k in the equation: (P + 1 - t0) * point = k * (l_product * point)
         // This boils down to the ECDLP:        target_point = k * base_point
-        let base_point = point.mul(&l_product, curve);
-        let target_point = point.mul(&(P + 1u64 - &t0_unsigned), curve);
+        let base_point = point.mul(l_product, curve);
+        let target_point = point.mul(&(P + 1u64 - t0_unsigned), curve);
 
         // Shift both sides by offset, since we are working with k' = k + offset
         // target_point + offset * base_point = (k + offset) * base_point
@@ -185,7 +185,7 @@ pub fn frobenius_trace<const P: U256>(
 
     // Recover trace = t0 + (k' - offset) * l_product
     t0_unsigned
-        .wrapping_add(&(k_prime * &l_product))
+        .wrapping_add(&(k_prime * l_product))
         .wrapping_sub(&(offset * l_product))
         .cast_signed()
 }
