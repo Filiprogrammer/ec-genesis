@@ -52,19 +52,19 @@ pub fn frobenius_trace<const P: U256>(
 
     // Overflow-free computation of 4 * sqrt(p) rounded down to the next integer
     let psqrt = P.isqrt();
-    let l_product_limit =
+    let hasse_bound_width =
         (U256::from(psqrt) << 2) + ((P - U256::from(psqrt.widening_mul(psqrt))) << 1) / psqrt;
 
     let mut l = 2;
     let mut congruences = ChineseRemainderTheorem::new(t2, l);
 
-    while congruences.mod_product() <= &l_product_limit {
+    while congruences.mod_product() <= &hasse_bound_width {
         l = next_prime(l); // TODO: This might break with p = 5. l must not equal p (But for some reason it works regardless)
 
-        if l_product_limit > 10000 {
+        if hasse_bound_width > 10000 {
             // Switch to Kangaroo if the remaining search is cheaper than the next Schoof step.
             let schoof_cost = (l as u128).pow(5); // O(l^5)
-            let remaining_width = &l_product_limit / congruences.mod_product();
+            let remaining_width = &hasse_bound_width / congruences.mod_product();
             let kangaroo_cost = remaining_width.isqrt(); // O(sqrt(width))
 
             if kangaroo_cost < schoof_cost / SCHOOF_VS_KANGAROO_COST_FACTOR {
@@ -137,7 +137,7 @@ pub fn frobenius_trace<const P: U256>(
     let t0_unsigned = congruences.solution();
 
     // If the CRT modulus exceeds the Hasse interval length, the trace is uniquely determined.
-    if l_product > &l_product_limit {
+    if l_product > &hasse_bound_width {
         // Map the unsigned CRT-result into the interval [-2*sqrt(p), 2*sqrt(p)].
         let trace = if t0_unsigned > &(l_product >> 1) {
             (t0_unsigned.clone().wrapping_sub(l_product)).cast_signed()
@@ -153,7 +153,7 @@ pub fn frobenius_trace<const P: U256>(
     // The remaining search space for k is small enough that solving the Discrete Logarithm Problem
     // using Pollard's Kangaroo is faster than continuing with Schoof.
     // To simplify calculations, avoid potentially negative k by defining k' = k + offset
-    let width = &l_product_limit / l_product;
+    let width = &hasse_bound_width / l_product;
     let offset = &width >> 1;
     let k_prime_max = width;
 
