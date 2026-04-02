@@ -30,7 +30,8 @@ pub fn frobenius_trace<const P: U256>(
         1
     };
 
-    let u = modular_sqrt::<P>(P - d).unwrap();
+    let u = modular_sqrt::<P>(P - d)
+        .expect("sqrt(-d) (mod p) must exist for non-supersingular elliptic curves");
 
     let limit = P.isqrt();
     let mut r0 = P;
