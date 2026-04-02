@@ -92,42 +92,42 @@ pub fn frobenius_trace<const P: U256>(
         // y^(p^2) / y = (y^(p - 1))^(p + 1)
         let y_pow_p_squared_minus_1 = y_pow_p_minus_1.pow(&(P + 1u32)); // x-only part of y^(p^2)
 
-        // Frobenius image \pi(P) = (x^p, y^p)
-        let pi_point = ProjectiveSymbolicEllipticCurvePoint::new(
+        // Frobenius image \phi(P) = (x^p, y^p)
+        let phi_point = ProjectiveSymbolicEllipticCurvePoint::new(
             x_pow_p,
             y_pow_p_minus_1,
             quotient_ring.multiplicative_identity(),
         );
 
-        // \pi^2(P) = (x^(p^2), y^(p^2))
-        let pi_squared_point = ProjectiveSymbolicEllipticCurvePoint::new(
+        // \phi^2(P) = (x^(p^2), y^(p^2))
+        let phi_squared_point = ProjectiveSymbolicEllipticCurvePoint::new(
             x_pow_p_squared,
             y_pow_p_squared_minus_1,
             quotient_ring.multiplicative_identity(),
         );
 
-        // \pi^2(P) + (p mod l) * P
+        // \phi^2(P) + (p mod l) * P
         let p_times_point = ProjectiveSymbolicEllipticCurvePoint::new(
             x,
             quotient_ring.multiplicative_identity(),
             quotient_ring.multiplicative_identity(),
         )
         .mul(P % l, curve);
-        let lhs = pi_squared_point.add(&p_times_point, curve);
+        let lhs = phi_squared_point.add(&p_times_point, curve);
 
         let mut trace_remainder_candidate = 0;
         let mut rhs = ProjectiveSymbolicEllipticCurvePoint::point_at_infinity(&quotient_ring);
         // Check all trace remainders except the last, which can be implied by process of elimination.
         while trace_remainder_candidate < (l - 1) {
             // Check if the following equation holds:
-            // \pi^2(P) + (p mod l) * P = trace_remainder_candidate * \pi(P)
+            // \phi^2(P) + (p mod l) * P = trace_remainder_candidate * \phi(P)
             if lhs == rhs {
                 // Trace remainder found
                 break;
             }
 
             trace_remainder_candidate += 1;
-            rhs = rhs.add(&pi_point, curve);
+            rhs = rhs.add(&phi_point, curve);
         }
 
         congruences.add_congruence(trace_remainder_candidate, l);

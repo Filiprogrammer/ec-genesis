@@ -8,7 +8,7 @@
 | $\mathop{\text{char}}(\mathbb{F}_p) = p$ | Characteristic of the field |
 | $E(\mathbb{F}_p): y^2 = x^3 + ax + b$ | Elliptic curve given by a short Weierstrass equation over the field |
 | $＃E(\mathbb{F}_p)$ | Order of the elliptic curve |
-| $\pi: (x, y) \mapsto (x^p, y^p)$ | Frobenius map |
+| $\phi: (x, y) \mapsto (x^p, y^p)$ | Frobenius map |
 
 Let:
 
@@ -37,10 +37,10 @@ We already know $p$ but we still need to calculate $t$. Turns out $t$ can be fou
         * Compute the $l$-division polynomial $\psi_l(x)$ of $E(\mathbb{F}_p)$
         * Following computations happen in the polynomial quotient ring $\mathbb{F}_p[x,y]/(\psi_l(x), y^2 - x^3 - ax - b)$
         * Define the symbolic point $P = (x, y)$ on $E(\mathbb{F}_p)$
-        * Define the Frobenius endomorphism $\pi(P) = (x^p, y^p)$
-        * Define the square of the Frobenius endomorphism $\pi^2(P) = (x^{p^2}, y^{p^2})$
+        * Define the Frobenius endomorphism $\phi(P) = (x^p, y^p)$
+        * Define the square of the Frobenius endomorphism $\phi^2(P) = (x^{p^2}, y^{p^2})$
         * For each $\tau \in \{0, \dots, l-1\}$:
-            * If $\pi^2(P) + [p \bmod l]P = [\tau]\pi(P)$
+            * If $\phi^2(P) + [p \bmod l]P = [\tau]\phi(P)$
                 * $t \equiv \tau \pmod{l}$
                 * Break from for loop
 3. Recover $t$:
