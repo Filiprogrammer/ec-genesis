@@ -20,7 +20,7 @@ pub const fn fermat_primality_test<const P: U256>() -> bool {
 }
 
 pub fn next_prime(n: u32) -> u32 {
-    if n == 1 {
+    if n < 2 {
         return 2;
     }
 
