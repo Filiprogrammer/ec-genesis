@@ -13,7 +13,7 @@ Fields:
 - [x] 32-bit to 256-bit Prime fields ($\mathbb{F}_p$)
 - [ ] 512-bit Prime fields ($\mathbb{F}_p$)
 - [ ] Generic type of inner PrimeFieldValue (requires not yet supported `feature(generic_const_parameter_types)`)
-- [ ] Finite Extension fields ($\mathbb{F}_{p^n}$)
+- [ ] Finite Extension fields ($\mathbb{F}_{p^m}$)
 - [x] Real field ($\mathbb{R}$)
 - [ ] Rational field ($\mathbb{Q}$)
 - [ ] Complex field ($\mathbb{C}$)
