@@ -1,23 +1,19 @@
 use ec_genesis::bigint::U256;
 use ec_genesis::elliptic_curve::EllipticCurve;
 use ec_genesis::elliptic_curve::point::{
-    AffineCoordinates, AffineEllipticCurvePoint, JacobianEllipticCurvePoint,
-    ProjectiveEllipticCurvePoint, ProjectiveXZEllipticCurvePoint,
+    AffineEllipticCurvePoint, JacobianEllipticCurvePoint, ProjectiveEllipticCurvePoint,
+    ProjectiveXZEllipticCurvePoint,
 };
 use ec_genesis::field::Field;
 use ec_genesis::field::prime_field::PrimeField;
-use std::marker::PhantomData;
 
 pub fn create_affine_point<const MODULUS: U256, C: EllipticCurve<PrimeField<MODULUS>>>(
     field: &PrimeField<MODULUS>,
     raw: Option<(impl Into<U256>, impl Into<U256>)>,
 ) -> AffineEllipticCurvePoint<PrimeField<MODULUS>, C> {
     match raw {
-        Some((x, y)) => AffineEllipticCurvePoint::Finite(
-            AffineCoordinates::new(field.value(x), field.value(y)),
-            PhantomData::<C>,
-        ),
-        None => AffineEllipticCurvePoint::PointAtInfinity(PhantomData),
+        Some((x, y)) => AffineEllipticCurvePoint::finite(field.value(x), field.value(y)),
+        None => AffineEllipticCurvePoint::point_at_infinity(),
     }
 }
 

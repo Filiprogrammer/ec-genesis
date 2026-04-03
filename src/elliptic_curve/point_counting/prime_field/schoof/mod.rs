@@ -1,13 +1,12 @@
 use crate::bigint::{I256, U256};
+use crate::elliptic_curve::point::AffineEllipticCurvePoint;
 use crate::elliptic_curve::point::EllipticCurvePointOps;
-use crate::elliptic_curve::point::{AffineCoordinates, AffineEllipticCurvePoint};
 use crate::elliptic_curve::{EllipticCurve, ShortWeierstrassEllipticCurve};
 use crate::field::prime_field::{PrimeField, PrimeFieldValue};
 use crate::field::{Field, FieldValue, SqrtResult};
 use crate::modular_arithmetic::ChineseRemainderTheorem;
 use crate::polynomial::univariate::{UnivariatePolynomialQuotientRing, UnivariatePolynomialRing};
 use crate::primes::next_prime;
-use std::marker::PhantomData;
 
 mod division_polynomial;
 use division_polynomial::nth_division_polynomial;
@@ -162,7 +161,7 @@ pub fn frobenius_trace<const P: U256>(
         let SqrtResult::Two(y, _) = curve.get_y(&x) else {
             continue;
         };
-        let point = AffineEllipticCurvePoint::Finite(AffineCoordinates::new(x, y), PhantomData);
+        let point = AffineEllipticCurvePoint::finite(x, y);
 
         // Solve for k in the equation: (P + 1 - t0) * point = k * (l_product * point)
         // This boils down to the ECDLP:        target_point = k * base_point

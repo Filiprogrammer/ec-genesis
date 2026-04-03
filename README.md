@@ -108,12 +108,11 @@ ec-genesis = { git = "https://github.com/Filiprogrammer/ec-genesis.git" }
 ```rust
 #![feature(const_convert, const_trait_impl)]
 
+use ec_genesis::elliptic_curve::point::AffineEllipticCurvePoint;
 use ec_genesis::elliptic_curve::point::EllipticCurvePointOps;
-use ec_genesis::elliptic_curve::point::{AffineCoordinates, AffineEllipticCurvePoint};
 use ec_genesis::elliptic_curve::ShortWeierstrassEllipticCurve;
 use ec_genesis::field::prime_field::PrimeField;
 use ec_genesis::field::Field;
-use std::marker::PhantomData;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Instantiate the field F_19.
@@ -127,10 +126,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let ec = ShortWeierstrassEllipticCurve::new(field, a, b)?;
 
     // Define the point P = (3, 7)
-    let p = AffineEllipticCurvePoint::Finite(
-        AffineCoordinates::new(field.value(3), field.value(7)),
-        PhantomData,
-    );
+    let p = AffineEllipticCurvePoint::finite(field.value(3), field.value(7));
 
     // Calculate 9 * P
     let r = p.mul(&9.into(), &ec);

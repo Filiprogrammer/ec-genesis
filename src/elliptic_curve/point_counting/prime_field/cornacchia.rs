@@ -1,12 +1,9 @@
 use crate::bigint::{I256, U256};
-use crate::elliptic_curve::point::{
-    AffineCoordinates, AffineEllipticCurvePoint, EllipticCurvePointOps,
-};
+use crate::elliptic_curve::point::{AffineEllipticCurvePoint, EllipticCurvePointOps};
 use crate::elliptic_curve::{EllipticCurve, ShortWeierstrassEllipticCurve};
 use crate::field::prime_field::PrimeField;
 use crate::field::{Field, FieldValue, SqrtResult};
 use crate::modular_arithmetic::modular_sqrt;
-use std::marker::PhantomData;
 
 pub fn frobenius_trace<const P: U256>(
     curve: &ShortWeierstrassEllipticCurve<PrimeField<P>>,
@@ -62,7 +59,7 @@ pub fn frobenius_trace<const P: U256>(
         };
 
         // Find the trace t that satisfies: (P + 1) * point = t * point
-        let point = AffineEllipticCurvePoint::Finite(AffineCoordinates::new(x, y), PhantomData);
+        let point = AffineEllipticCurvePoint::finite(x, y);
         let lhs = point.mul(&(P + 1u64), curve);
 
         let mut i = 0;

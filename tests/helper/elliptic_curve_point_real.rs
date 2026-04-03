@@ -1,21 +1,17 @@
 use ec_genesis::elliptic_curve::EllipticCurve;
 use ec_genesis::elliptic_curve::point::{
-    AffineCoordinates, AffineEllipticCurvePoint, JacobianEllipticCurvePoint,
-    ProjectiveEllipticCurvePoint, ProjectiveXZEllipticCurvePoint,
+    AffineEllipticCurvePoint, JacobianEllipticCurvePoint, ProjectiveEllipticCurvePoint,
+    ProjectiveXZEllipticCurvePoint,
 };
 use ec_genesis::field::real_field::RealField;
-use std::marker::PhantomData;
 
 pub fn create_affine_point<C: EllipticCurve<RealField>>(
     field: &RealField,
     raw: Option<(f64, f64)>,
 ) -> AffineEllipticCurvePoint<RealField, C> {
     match raw {
-        Some((x, y)) => AffineEllipticCurvePoint::Finite(
-            AffineCoordinates::new(field.value(x), field.value(y)),
-            PhantomData::<C>,
-        ),
-        None => AffineEllipticCurvePoint::PointAtInfinity(PhantomData),
+        Some((x, y)) => AffineEllipticCurvePoint::finite(field.value(x), field.value(y)),
+        None => AffineEllipticCurvePoint::point_at_infinity(),
     }
 }
 

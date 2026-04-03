@@ -50,6 +50,16 @@ impl<F: Field, C: EllipticCurve<F>> Display for AffineEllipticCurvePoint<F, C> {
     }
 }
 
+impl<F: Field, C: EllipticCurve<F>> AffineEllipticCurvePoint<F, C> {
+    pub fn finite(x: F::Value, y: F::Value) -> Self {
+        Self::Finite(AffineCoordinates { x, y }, PhantomData)
+    }
+
+    pub fn point_at_infinity() -> Self {
+        Self::PointAtInfinity(PhantomData)
+    }
+}
+
 impl<F: Field, C: EllipticCurve<F>> EllipticCurvePoint for AffineEllipticCurvePoint<F, C> {
     fn is_point_at_infinity(&self) -> bool {
         matches!(self, Self::PointAtInfinity(_))
@@ -73,15 +83,9 @@ impl<F: Field, C: EllipticCurve<F>> From<ProjectiveEllipticCurvePoint<F, C>>
 {
     fn from(projective_point: ProjectiveEllipticCurvePoint<F, C>) -> Self {
         if let Some(z_mulinv) = projective_point.z().multiplicative_inverse() {
-            Self::Finite(
-                AffineCoordinates {
-                    x: z_mulinv.mul(projective_point.x()),
-                    y: z_mulinv * projective_point.y(),
-                },
-                PhantomData,
-            )
+            Self::finite(z_mulinv.mul(projective_point.x()), z_mulinv * projective_point.y())
         } else {
-            Self::PointAtInfinity(PhantomData)
+            Self::point_at_infinity()
         }
     }
 }
@@ -91,7 +95,7 @@ impl<F: Field, C: EllipticCurve<F>> From<JacobianEllipticCurvePoint<F, C>>
 {
     fn from(jacobian_point: JacobianEllipticCurvePoint<F, C>) -> Self {
         if jacobian_point.z().is_additive_identity() {
-            Self::PointAtInfinity(PhantomData)
+            Self::point_at_infinity()
         } else {
             let z_cubed = jacobian_point.z().mul(jacobian_point.z()) * jacobian_point.z();
             let z_cubed_mulinv = z_cubed
@@ -99,13 +103,7 @@ impl<F: Field, C: EllipticCurve<F>> From<JacobianEllipticCurvePoint<F, C>>
                 .expect("division by non-zero value must yield a result");
             let z_squared_mulinv = z_cubed_mulinv.mul(jacobian_point.z());
 
-            Self::Finite(
-                AffineCoordinates {
-                    x: z_squared_mulinv * jacobian_point.x(),
-                    y: z_cubed_mulinv * jacobian_point.y(),
-                },
-                PhantomData,
-            )
+            Self::finite(z_squared_mulinv * jacobian_point.x(), z_cubed_mulinv * jacobian_point.y())
         }
     }
 }
@@ -116,10 +114,8 @@ impl<F: Field> From<AffineEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>>
     fn from(weierstrass_point: AffineEllipticCurvePoint<F, WeierstrassEllipticCurve<F>>) -> Self {
         // Both are Weierstrass, so nothing changes
         match weierstrass_point {
-            AffineEllipticCurvePoint::Finite(coords, _) => {
-                Self::Finite(AffineCoordinates::new(coords.x, coords.y), PhantomData)
-            }
-            AffineEllipticCurvePoint::PointAtInfinity(_) => Self::PointAtInfinity(PhantomData),
+            AffineEllipticCurvePoint::Finite(coords, _) => Self::finite(coords.x, coords.y),
+            AffineEllipticCurvePoint::PointAtInfinity(_) => Self::point_at_infinity(),
         }
     }
 }
@@ -132,10 +128,8 @@ impl<F: Field> From<AffineEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>
     ) -> Self {
         // Both are Weierstrass, so nothing changes
         match short_weierstrass_point {
-            AffineEllipticCurvePoint::Finite(coords, _) => {
-                Self::Finite(AffineCoordinates::new(coords.x, coords.y), PhantomData)
-            }
-            AffineEllipticCurvePoint::PointAtInfinity(_) => Self::PointAtInfinity(PhantomData),
+            AffineEllipticCurvePoint::Finite(coords, _) => Self::finite(coords.x, coords.y),
+            AffineEllipticCurvePoint::PointAtInfinity(_) => Self::point_at_infinity(),
         }
     }
 }
@@ -229,9 +223,9 @@ where
                     let x = s.mul(&s) - pc.x() - qc.x();
                     let y = pc.x().sub(&x) * s - pc.y();
 
-                    Self::Finite(AffineCoordinates::new(x, y), PhantomData)
+                    Self::finite(x, y)
                 } else {
-                    Self::PointAtInfinity(PhantomData)
+                    Self::point_at_infinity()
                 }
             }
         }
@@ -239,7 +233,7 @@ where
 
     fn mul(&self, factor: &U256, curve: &ShortWeierstrassEllipticCurve<F>) -> Self {
         let mut r = if !factor.bit(0) {
-            Self::PointAtInfinity(PhantomData)
+            Self::point_at_infinity()
         } else {
             self.clone()
         };
