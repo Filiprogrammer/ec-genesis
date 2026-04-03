@@ -1,6 +1,7 @@
 use super::EllipticCurve;
 use super::{MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve};
 use crate::field::{Field, FieldValue, SqrtResult};
+use std::fmt::Display;
 
 /// An elliptic curve in General Weierstrass form: $y^2 + a_1xy + a_3y = x^3 + a_2x^2 + a_4x + a_6$
 ///
@@ -17,6 +18,27 @@ pub struct WeierstrassEllipticCurve<F: Field> {
     a6: F::Value,
 }
 
+/// Errors that can occur when constructing a Weierstrass curve.
+#[derive(Debug)]
+pub enum WeierstrassEllipticCurveConstructError {
+    /// The discriminant is zero, making the curve singular.
+    ///
+    /// A singular curve has either a cusp or a node (self-intersection) and does not qualify as an elliptic curve.
+    SingularCurve,
+}
+
+impl Display for WeierstrassEllipticCurveConstructError {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match self {
+            Self::SingularCurve => {
+                write!(f, "Curve is singular: The discriminant must not equal 0")
+            }
+        }
+    }
+}
+
+impl std::error::Error for WeierstrassEllipticCurveConstructError {}
+
 impl<F: Field> WeierstrassEllipticCurve<F> {
     pub fn new(
         field: F,
@@ -25,15 +47,22 @@ impl<F: Field> WeierstrassEllipticCurve<F> {
         a3: F::Value,
         a4: F::Value,
         a6: F::Value,
-    ) -> Self {
-        Self {
+    ) -> Result<Self, WeierstrassEllipticCurveConstructError> {
+        let curve = Self {
             field,
             a1,
             a2,
             a3,
             a4,
             a6,
+        };
+
+        // If the discriminant is 0, then the curve is singular.
+        if curve.discriminant().is_additive_identity() {
+            return Err(WeierstrassEllipticCurveConstructError::SingularCurve);
         }
+
+        Ok(curve)
     }
 
     /// Return the field over which this curve is defined.
