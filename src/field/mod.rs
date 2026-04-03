@@ -1,4 +1,4 @@
-use crate::bigint::u256::U256;
+use crate::bigint::U256;
 use std::fmt::{Debug, Display};
 use std::ops::{Add, AddAssign, Div, Mul, MulAssign, Neg, Sub, SubAssign};
 

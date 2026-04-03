@@ -1,4 +1,4 @@
-use crate::bigint::u256::U256;
+use crate::bigint::U256;
 
 macro_rules! modadd {
     ($T:ty, $a:expr, $b:expr, $modulus:expr) => {{
@@ -132,7 +132,7 @@ macro_rules! impl_modexp {
 }
 
 mod u32_impl {
-    use crate::bigint::u256::U256;
+    use crate::bigint::U256;
 
     impl_modadd!(#[inline(always)], u32);
     impl_modsub!(#[inline(always)], u32);
@@ -147,7 +147,7 @@ mod u32_impl {
 }
 
 mod u64_impl {
-    use crate::bigint::u256::U256;
+    use crate::bigint::U256;
 
     impl_modadd!(#[inline(always)], u64);
     impl_modsub!(#[inline(always)], u64);
@@ -162,7 +162,7 @@ mod u64_impl {
 }
 
 mod u128_impl {
-    use crate::bigint::u256::U256;
+    use crate::bigint::U256;
 
     impl_modadd!(#[inline(always)], u128);
     impl_modsub!(#[inline(always)], u128);
@@ -177,8 +177,7 @@ mod u128_impl {
 }
 
 mod u256_impl {
-    use crate::bigint::u256::U256;
-    use crate::bigint::u512::U512;
+    use crate::bigint::{U256, U512};
 
     impl_modadd!(U256);
     impl_modsub!(U256);

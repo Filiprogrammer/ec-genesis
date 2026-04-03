@@ -1,6 +1,6 @@
 #![feature(adt_const_params, const_convert, const_trait_impl)]
 
-use ec_genesis::bigint::u256::U256;
+use ec_genesis::bigint::U256;
 use ec_genesis::field::Field;
 use ec_genesis::field::prime_field::PrimeField;
 use ec_genesis::field::real_field::RealField;

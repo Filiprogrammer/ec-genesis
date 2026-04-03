@@ -1,5 +1,5 @@
 use super::EllipticCurve;
-use crate::bigint::u256::U256;
+use crate::bigint::U256;
 use crate::field::Field;
 use std::ops::Neg;
 

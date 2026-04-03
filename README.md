@@ -150,7 +150,7 @@ Generate a private-public key pair on Curve25519 specified in RFC 7748.
 ```rust
 #![feature(const_convert, const_ops, const_trait_impl, random)]
 
-use ec_genesis::bigint::u256::U256;
+use ec_genesis::bigint::U256;
 use ec_genesis::elliptic_curve::MontgomeryEllipticCurve;
 use ec_genesis::elliptic_curve::point::EllipticCurvePointOps;
 use ec_genesis::elliptic_curve::point::ProjectiveXZEllipticCurvePoint;

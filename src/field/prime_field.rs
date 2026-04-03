@@ -1,5 +1,5 @@
 use super::{Field, FieldValue, SqrtResult};
-use crate::bigint::u256::U256;
+use crate::bigint::U256;
 use crate::impl_operator;
 use crate::modular_arithmetic::{
     legendre, modular_add, modular_cbrt, modular_multiplicative_inverse, modular_multiply,

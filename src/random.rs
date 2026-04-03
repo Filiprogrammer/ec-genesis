@@ -1,4 +1,4 @@
-use crate::bigint::u256::U256;
+use crate::bigint::U256;
 use std::cell::Cell;
 use std::collections::hash_map::RandomState;
 use std::hash::{BuildHasher, Hasher};

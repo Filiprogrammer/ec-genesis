@@ -2,7 +2,7 @@ use super::super::{
     EllipticCurveOrder, MontgomeryEllipticCurve, ShortWeierstrassEllipticCurve,
     WeierstrassEllipticCurve,
 };
-use crate::bigint::u512::NonZeroU512WithInfinity;
+use crate::bigint::NonZeroU512WithInfinity;
 use crate::field::real_field::RealField;
 
 impl EllipticCurveOrder for ShortWeierstrassEllipticCurve<RealField> {

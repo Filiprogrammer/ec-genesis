@@ -1,7 +1,6 @@
 #![feature(adt_const_params, const_convert, const_trait_impl)]
 
-use ec_genesis::bigint::u256::U256;
-use ec_genesis::bigint::u512::{NonZeroU512WithInfinity, U512};
+use ec_genesis::bigint::{NonZeroU512WithInfinity, U256, U512};
 use ec_genesis::elliptic_curve::point::EllipticCurvePointOps;
 use ec_genesis::elliptic_curve::point::{
     JacobianEllipticCurvePoint, ProjectiveEllipticCurvePoint, ProjectiveXZEllipticCurvePoint,

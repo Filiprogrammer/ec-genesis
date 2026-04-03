@@ -1,4 +1,4 @@
-use crate::bigint::u512::NonZeroU512WithInfinity;
+use crate::bigint::NonZeroU512WithInfinity;
 
 pub trait EllipticCurveOrder {
     // Find the total number of points on the curve.

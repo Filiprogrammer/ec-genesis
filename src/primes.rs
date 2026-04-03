@@ -1,4 +1,4 @@
-use crate::bigint::u256::U256;
+use crate::bigint::U256;
 use crate::modular_arithmetic::modular_exponentiate;
 
 pub const fn fermat_primality_test<const P: U256>() -> bool {

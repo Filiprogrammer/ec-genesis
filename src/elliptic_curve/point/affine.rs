@@ -3,7 +3,7 @@ use super::super::{
 };
 use super::{EllipticCurve, EllipticCurvePoint, EllipticCurvePointOps};
 use super::{JacobianEllipticCurvePoint, ProjectiveEllipticCurvePoint};
-use crate::bigint::u256::U256;
+use crate::bigint::U256;
 use crate::field::{Field, FieldValue};
 use std::fmt::Display;
 use std::marker::PhantomData;

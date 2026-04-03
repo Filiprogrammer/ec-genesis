@@ -1,6 +1,6 @@
 #![feature(adt_const_params)]
 
-use ec_genesis::bigint::u256::U256;
+use ec_genesis::bigint::U256;
 use ec_genesis::elliptic_curve::point::EllipticCurvePointOps;
 use ec_genesis::elliptic_curve::point::{JacobianEllipticCurvePoint, ProjectiveEllipticCurvePoint};
 use ec_genesis::elliptic_curve::{

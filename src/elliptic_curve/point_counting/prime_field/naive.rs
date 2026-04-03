@@ -1,4 +1,4 @@
-use crate::bigint::u256::U256;
+use crate::bigint::U256;
 use crate::elliptic_curve::ShortWeierstrassEllipticCurve;
 use crate::field::prime_field::PrimeField;
 use crate::field::{Field, FieldValue};

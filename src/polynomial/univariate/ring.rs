@@ -1,4 +1,4 @@
-use crate::bigint::u256::U256;
+use crate::bigint::U256;
 use crate::field::{Field, FieldValue};
 use crate::impl_operator;
 use std::cmp::{Ordering, max};

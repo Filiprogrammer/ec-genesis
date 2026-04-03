@@ -1,4 +1,4 @@
-use crate::bigint::u256::U256;
+use crate::bigint::U256;
 use crate::elliptic_curve::EllipticCurve;
 use crate::elliptic_curve::point::EllipticCurvePointOps;
 use crate::elliptic_curve::point::{AffineCoordinates, AffineEllipticCurvePoint};

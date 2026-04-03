@@ -1,6 +1,4 @@
-use crate::bigint::i512::I512;
-use crate::bigint::u256::U256;
-use crate::bigint::u512::{NonZeroU512, NonZeroU512WithInfinity, U512};
+use crate::bigint::{I512, NonZeroU512, NonZeroU512WithInfinity, U256, U512};
 use crate::elliptic_curve::{EllipticCurveOrder, ShortWeierstrassEllipticCurve};
 use crate::field::FieldValue;
 use crate::field::prime_field::PrimeField;

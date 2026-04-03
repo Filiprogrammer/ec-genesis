@@ -1,6 +1,6 @@
 use super::super::{UnivariatePolynomial, UnivariatePolynomialRing};
 use super::FindRoots;
-use crate::bigint::u256::U256;
+use crate::bigint::U256;
 use crate::field::FieldValue;
 use crate::field::prime_field::{PrimeField, PrimeFieldValue};
 
