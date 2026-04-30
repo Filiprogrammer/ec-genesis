@@ -27,11 +27,10 @@ impl<const N: usize> Int<N> {
     }
 }
 
-// TODO: Constify this once #![feature(const_array, const_closures)] are ready
-impl<const N: usize> From<i128> for Int<N> {
+const impl<const N: usize> From<i128> for Int<N> {
     fn from(value: i128) -> Self {
         let extension = if value.is_negative() { u64::MAX } else { 0 };
-        Self(std::array::from_fn(|i| match i {
+        Self(std::array::from_fn(const |i| match i {
             0 => value as u64,
             1 => (value >> 64) as u64,
             _ => extension,

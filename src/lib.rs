@@ -2,6 +2,7 @@
 #![feature(
     adt_const_params,
     const_array,
+    const_closures,
     const_cmp,
     const_convert,
     const_index,

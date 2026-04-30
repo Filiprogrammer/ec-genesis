@@ -9,11 +9,10 @@ impl From<I256> for I512 {
     }
 }
 
-// TODO: Constify this once #![feature(const_array, const_closures)] are ready
-impl From<&I256> for I512 {
+const impl From<&I256> for I512 {
     fn from(value: &I256) -> Self {
         let extension = if value.is_negative() { u64::MAX } else { 0 };
-        Self(std::array::from_fn(|i| match i {
+        Self(std::array::from_fn(const |i| match i {
             0..3 => value.0[i],
             _ => extension,
         }))
