@@ -209,11 +209,7 @@ impl<const N: usize> UInt<N> {
         let u0 = self;
         // TODO: Simplify to `let mut v0 = divisor.clone();` once array has [const] Clone
         let mut v0 = Self([0; N]);
-        let mut i = 0;
-        while i < N {
-            v0.0[i] = divisor.0[i];
-            i += 1;
-        }
+        v0.0.copy_from_slice(&divisor.0);
 
         // D1: Normalize
         // Count the number of leading zero bits of V[n - 1]
@@ -319,11 +315,7 @@ impl<const N: usize> UInt<N> {
         if self < divisor {
             // TODO: Simplify to `return (Self::MIN, self.clone());` once array has [const] Clone
             let mut r = Self([0; N]);
-            let mut i = 0;
-            while i < N {
-                r.0[i] = self.0[i];
-                i += 1;
-            }
+            r.0.copy_from_slice(&self.0);
             return (Self::MIN, r);
         }
 
@@ -988,11 +980,7 @@ const impl<const N: usize> Shl<u32> for &UInt<N> {
         }
 
         if bit_shift == 0 {
-            let mut i = N;
-            while i > word_shift {
-                i -= 1;
-                result.0[i] = self.0[i - word_shift];
-            }
+            result.0[word_shift..N].copy_from_slice(&self.0[..(N - word_shift)]);
         } else {
             let mut i = N;
             while i > (word_shift + 1) {
@@ -1061,11 +1049,7 @@ const impl<const N: usize> Shr<u32> for &UInt<N> {
         }
 
         if bit_shift == 0 {
-            let mut i = 0;
-            while i < (N - word_shift) {
-                result.0[i] = self.0[i + word_shift];
-                i += 1;
-            }
+            result.0[..(N - word_shift)].copy_from_slice(&self.0[word_shift..]);
         } else {
             let mut i = 0;
             while i < (N - word_shift - 1) {
