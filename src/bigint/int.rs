@@ -23,7 +23,7 @@ impl<const N: usize> Int<N> {
     }
 
     pub const fn cast_unsigned(self) -> UInt<N> {
-        UInt::<N>::new(self.0)
+        UInt::new(self.0)
     }
 }
 

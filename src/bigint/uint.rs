@@ -125,7 +125,7 @@ impl<const N: usize> UInt<N> {
     }
 
     pub const fn cast_signed(self) -> Int<N> {
-        Int::<N>::new(self.0)
+        Int::new(self.0)
     }
 
     pub const fn overflowing_add(&self, other: &Self) -> (Self, bool) {
@@ -561,7 +561,7 @@ const impl<const N: usize> Add<&u32> for &UInt<N> {
 const impl<const N: usize> Add<&u64> for &UInt<N> {
     type Output = UInt<N>;
     fn add(self, other: &u64) -> Self::Output {
-        let mut result = UInt::<N>::MIN;
+        let mut result = UInt::MIN;
         let (result, carry) = additive_op!(u64, carrying_add, self, *other, result);
         assert!(!carry, "addition must not overflow");
         result
@@ -571,7 +571,7 @@ const impl<const N: usize> Add<&u64> for &UInt<N> {
 const impl<const N: usize> Add<&u128> for &UInt<N> {
     type Output = UInt<N>;
     fn add(self, other: &u128) -> Self::Output {
-        let mut result = UInt::<N>::MIN;
+        let mut result = UInt::MIN;
         let (result, carry) = additive_op!(u128, carrying_add, self, *other, result);
         assert!(!carry, "addition must not overflow");
         result
@@ -642,7 +642,7 @@ const impl<const N: usize> Sub<&u32> for &UInt<N> {
 const impl<const N: usize> Sub<&u64> for &UInt<N> {
     type Output = UInt<N>;
     fn sub(self, other: &u64) -> Self::Output {
-        let mut result = UInt::<N>::MIN;
+        let mut result = UInt::MIN;
         let (result, borrow) = additive_op!(u64, borrowing_sub, self, *other, result);
         assert!(!borrow, "subtraction must not overflow");
         result
@@ -652,7 +652,7 @@ const impl<const N: usize> Sub<&u64> for &UInt<N> {
 const impl<const N: usize> Sub<&u128> for &UInt<N> {
     type Output = UInt<N>;
     fn sub(self, other: &u128) -> Self::Output {
-        let mut result = UInt::<N>::MIN;
+        let mut result = UInt::MIN;
         let (result, borrow) = additive_op!(u128, borrowing_sub, self, *other, result);
         assert!(!borrow, "subtraction must not overflow");
         result
@@ -703,9 +703,9 @@ const impl<const N: usize> SubAssign<&Self> for UInt<N> {
 const impl<const N: usize> SubAssign<&Int<N>> for UInt<N> {
     fn sub_assign(&mut self, other: &Int<N>) {
         if other.is_negative() {
-            *self += UInt::<N>::new(other.0).wrapping_neg();
+            *self += UInt::new(other.0).wrapping_neg();
         } else {
-            *self -= UInt::<N>(other.0);
+            *self -= UInt(other.0);
         }
     }
 }
@@ -726,7 +726,7 @@ const impl<const N: usize> Mul<&u32> for &UInt<N> {
 const impl<const N: usize> Mul<&u64> for &UInt<N> {
     type Output = UInt<N>;
     fn mul(self, other: &u64) -> Self::Output {
-        let mut result = UInt::<N>::MIN;
+        let mut result = UInt::MIN;
         let mut carry = 0u64;
         let mut i = 0;
         while i < N {
@@ -760,7 +760,7 @@ const impl<const N: usize> Mul<&u128> for &UInt<N> {
             i += 1;
         }
 
-        UInt::<N>(result[..N].try_into().ok().unwrap())
+        UInt(result[..N].try_into().ok().unwrap())
     }
 }
 
@@ -964,7 +964,7 @@ const impl<const N: usize> Shl<u32> for &UInt<N> {
     fn shl(self, shift: u32) -> Self::Output {
         let word_shift = (shift / 64) as usize;
         let bit_shift = shift % 64;
-        let mut result = UInt::<N>::MIN;
+        let mut result = UInt::MIN;
 
         if word_shift >= N {
             return result;
@@ -1033,7 +1033,7 @@ const impl<const N: usize> Shr<u32> for &UInt<N> {
     fn shr(self, shift: u32) -> Self::Output {
         let word_shift = (shift / 64) as usize;
         let bit_shift = shift % 64;
-        let mut result = UInt::<N>::MIN;
+        let mut result = UInt::MIN;
 
         if word_shift >= N {
             return result;
