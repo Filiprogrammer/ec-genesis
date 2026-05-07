@@ -903,13 +903,7 @@ const impl<const N: usize> BitAnd<u128> for &UInt<N> {
 const impl<const N: usize> BitAnd<&UInt<N>> for &UInt<N> {
     type Output = UInt<N>;
     fn bitand(self, other: &UInt<N>) -> Self::Output {
-        let mut result = UInt::<N>::MIN;
-        let mut i = 0;
-        while i < N {
-            result.0[i] = self.0[i] & other.0[i];
-            i += 1;
-        }
-        result
+        UInt(std::array::from_fn(const |i| self.0[i] & other.0[i]))
     }
 }
 
@@ -953,10 +947,7 @@ const impl<const N: usize> Not for UInt<N> {
 const impl<const N: usize> Not for &UInt<N> {
     type Output = UInt<N>;
     fn not(self) -> Self::Output {
-        const fn f(v: u64) -> u64 {
-            !v
-        }
-        UInt::<N>(self.0.map(f))
+        UInt(self.0.map(const |v| !v))
     }
 }
 
