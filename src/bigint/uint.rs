@@ -925,15 +925,19 @@ const impl<const N: usize> BitAndAssign<u128> for UInt<N> {
     fn bitand_assign(&mut self, other: u128) {
         self.0[0] &= other as u64;
         self.0[1] &= (other >> 64) as u64;
-        self.0[2] = 0;
-        self.0[3] = 0;
+
+        let mut i = 2;
+        while i < N {
+            self.0[i] = 0;
+            i += 1;
+        }
     }
 }
 
 const impl<const N: usize> BitAndAssign<&Self> for UInt<N> {
     fn bitand_assign(&mut self, other: &Self) {
         let mut i = 0;
-        while i < 4 {
+        while i < N {
             self.0[i] &= other.0[i];
             i += 1;
         }
