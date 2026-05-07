@@ -224,11 +224,9 @@ impl<const N: usize> UInt<N> {
         // TODO: Simplify to `let mut u = [0u64; N + 1]` once feature(min_generic_const_args, generic_const_args, inherent_associated_types) is ready
         let mut u = [0u64; 9];
         let mut carry = 0;
-        let mut i = 0;
-        while i < (m + n) {
+        for i in 0..(m + n) {
             u[i] = (u0.0[i] << shift) | carry;
             carry = u0.0[i].unbounded_shr(64 - shift);
-            i += 1;
         }
         u[m + n] = carry;
 
@@ -258,14 +256,12 @@ impl<const N: usize> UInt<N> {
 
             // D4: Multiply and subtract
             let mut borrow = 0;
-            let mut i = 0;
-            while i < n {
+            for i in 0..n {
                 let (prod_lo, prod_hi) = q_hat.widening_mul(v[i]);
                 let (t1, overflow1) = u[i + j].overflowing_sub(prod_lo);
                 let (t2, overflow2) = t1.overflowing_sub(borrow);
                 u[i + j] = t2;
                 borrow = prod_hi + overflow1 as u64 + overflow2 as u64;
-                i += 1;
             }
 
             let (sub, overflow) = u[n + j].overflowing_sub(borrow);
@@ -278,10 +274,8 @@ impl<const N: usize> UInt<N> {
                 // D6: Add back
                 q[j] -= 1;
                 let mut carry = false;
-                let mut i = 0;
-                while i < n {
+                for i in 0..n {
                     (u[i + j], carry) = u[i + j].carrying_add(v[i], carry);
-                    i += 1;
                 }
 
                 u[n + j] += carry as u64;
@@ -728,13 +722,11 @@ const impl<const N: usize> Mul<&u64> for &UInt<N> {
     fn mul(self, other: &u64) -> Self::Output {
         let mut result = UInt::MIN;
         let mut carry = 0u64;
-        let mut i = 0;
-        while i < N {
+        for i in 0..N {
             let (lo, hi) = self.0[i].widening_mul(*other);
             let (t, overflow) = lo.overflowing_add(carry);
             result.0[i] = t;
             carry = hi + overflow as u64;
-            i += 1;
         }
 
         assert!(carry == 0, "multiplication must not overflow");
@@ -747,8 +739,7 @@ const impl<const N: usize> Mul<&u128> for &UInt<N> {
     fn mul(self, other: &u128) -> Self::Output {
         // TODO: Simplify to `let mut result = [0; N + 2]` once feature(min_generic_const_args, generic_const_args, inherent_associated_types) is ready
         let mut result = [0; 10];
-        let mut i = 0;
-        while i < N {
+        for i in 0..N {
             let (lo, carry) = self.0[i].widening_mul(*other as u64);
             result[i] += lo;
 
@@ -757,7 +748,6 @@ const impl<const N: usize> Mul<&u128> for &UInt<N> {
             let (t2, overflow2) = t1.overflowing_add(carry);
             result[i + 1] = t2;
             result[i + 2] += hi + overflow1 as u64 + overflow2 as u64;
-            i += 1;
         }
 
         UInt(result[..N].try_into().ok().unwrap())
@@ -773,13 +763,11 @@ const impl<const N: usize> MulAssign<&u32> for UInt<N> {
 const impl<const N: usize> MulAssign<&u64> for UInt<N> {
     fn mul_assign(&mut self, other: &u64) {
         let mut carry = 0u64;
-        let mut i = 0;
-        while i < N {
+        for i in 0..N {
             let (lo, hi) = self.0[i].widening_mul(*other);
             let (t, overflow) = lo.overflowing_add(carry);
             self.0[i] = t;
             carry = hi + overflow as u64;
-            i += 1;
         }
 
         assert!(carry == 0, "multiplication must not overflow");
@@ -912,20 +900,16 @@ const impl<const N: usize> BitAndAssign<u128> for UInt<N> {
         self.0[0] &= other as u64;
         self.0[1] &= (other >> 64) as u64;
 
-        let mut i = 2;
-        while i < N {
+        for i in 2..N {
             self.0[i] = 0;
-            i += 1;
         }
     }
 }
 
 const impl<const N: usize> BitAndAssign<&Self> for UInt<N> {
     fn bitand_assign(&mut self, other: &Self) {
-        let mut i = 0;
-        while i < N {
+        for i in 0..N {
             self.0[i] &= other.0[i];
-            i += 1;
         }
     }
 }
@@ -935,10 +919,8 @@ impl_bigint_op!(UInt<N>, UInt<N>, BitAnd, bitand, BitAndAssign, bitand_assign, c
 const impl<const N: usize> Not for UInt<N> {
     type Output = UInt<N>;
     fn not(mut self) -> Self::Output {
-        let mut i = 0;
-        while i < N {
+        for i in 0..N {
             self.0[i] = !self.0[i];
-            i += 1;
         }
         self
     }
@@ -1012,10 +994,8 @@ const impl<const N: usize> ShlAssign<u32> for UInt<N> {
             self.0[word_shift] = self.0[0] << bit_shift;
         }
 
-        let mut i = 0;
-        while i < word_shift {
+        for i in 0..word_shift {
             self.0[i] = 0;
-            i += 1;
         }
     }
 }
@@ -1042,11 +1022,9 @@ const impl<const N: usize> Shr<u32> for &UInt<N> {
         if bit_shift == 0 {
             result.0[..(N - word_shift)].copy_from_slice(&self.0[word_shift..]);
         } else {
-            let mut i = 0;
-            while i < (N - word_shift - 1) {
+            for i in 0..(N - word_shift - 1) {
                 result.0[i] =
                     self.0[i + word_shift + 1].funnel_shr(self.0[i + word_shift], bit_shift);
-                i += 1;
             }
             result.0[N - word_shift - 1] = self.0[N - 1] >> bit_shift;
         }
@@ -1066,25 +1044,19 @@ const impl<const N: usize> ShrAssign<u32> for UInt<N> {
         }
 
         if bit_shift == 0 {
-            let mut i = 0;
-            while i < (N - word_shift) {
+            for i in 0..(N - word_shift) {
                 self.0[i] = self.0[i + word_shift];
-                i += 1;
             }
         } else {
-            let mut i = 0;
-            while i < (N - word_shift - 1) {
+            for i in 0..(N - word_shift - 1) {
                 self.0[i] = (self.0[i + word_shift] >> bit_shift)
                     | (self.0[i + word_shift + 1] << (64 - bit_shift));
-                i += 1;
             }
             self.0[N - word_shift - 1] = self.0[N - 1] >> bit_shift;
         }
 
-        let mut i = N - word_shift;
-        while i < N {
+        for i in (N - word_shift)..N {
             self.0[i] = 0;
-            i += 1;
         }
     }
 }

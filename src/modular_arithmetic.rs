@@ -63,8 +63,7 @@ macro_rules! modexp {
         let mut result = true.into();
 
         if let Some(exponent_msb) = exponent.checked_ilog2() {
-            let mut i = 0;
-            while i < exponent_msb {
+            for i in 0..exponent_msb {
                 if exponent.bit(i) {
                     // Multiply
                     result = $modmul_fn!(&result, &base);
@@ -72,8 +71,6 @@ macro_rules! modexp {
 
                 // Square
                 base = $modmul_fn!(&base, &base);
-
-                i += 1;
             }
 
             if exponent.bit(exponent_msb) {

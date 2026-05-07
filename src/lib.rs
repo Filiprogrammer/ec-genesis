@@ -6,6 +6,7 @@
     const_cmp,
     const_convert,
     const_index,
+    const_iter,
     const_result_trait_fn,
     const_result_unwrap_unchecked,
     const_trait_impl,

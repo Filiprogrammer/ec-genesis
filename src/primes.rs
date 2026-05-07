@@ -6,14 +6,11 @@ pub const fn fermat_primality_test<const P: U256>() -> bool {
         return false;
     }
 
-    let mut a = 2;
     let max_a = if P > 9 { 9 } else { P.try_into().ok().unwrap() };
-    while a < max_a {
+    for a in 2..max_a {
         if modular_exponentiate::<P>(a.into(), &(P - 1u64)) != 1 {
             return false;
         }
-
-        a += 1;
     }
 
     true
