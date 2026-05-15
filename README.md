@@ -173,7 +173,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let g = ProjectiveXZEllipticCurvePoint::new(field.value(9), field.value(1));
 
     // Generate a random private key scalar according to RFC 7748 page 8
-    let private_key = U256::from((random::<u128>(..) << 3, (random::<u128>(..) >> 1) | (1 << 126)));
+    let private_key = U256::from((random::<u128>(..) << 3, random::<u128>(..) >> 1 | 1 << 126));
 
     // public_key = private_key * G
     let public_key = g.mul(&private_key, &ec);
