@@ -94,16 +94,13 @@ impl<F: Field, C: EllipticCurve<F>> From<JacobianEllipticCurvePoint<F, C>>
     for AffineEllipticCurvePoint<F, C>
 {
     fn from(jacobian_point: JacobianEllipticCurvePoint<F, C>) -> Self {
-        if jacobian_point.z().is_additive_identity() {
-            Self::point_at_infinity()
-        } else {
-            let z_cubed = jacobian_point.z().mul(jacobian_point.z()) * jacobian_point.z();
-            let z_cubed_mulinv = z_cubed
-                .multiplicative_inverse()
-                .expect("division by non-zero value must yield a result");
-            let z_squared_mulinv = z_cubed_mulinv.mul(jacobian_point.z());
+        if let Some(z_mulinv) = jacobian_point.z().multiplicative_inverse() {
+            let z_squared_mulinv = z_mulinv.mul(&z_mulinv);
+            let z_cubed_mulinv = z_mulinv * &z_squared_mulinv;
 
             Self::finite(z_squared_mulinv * jacobian_point.x(), z_cubed_mulinv * jacobian_point.y())
+        } else {
+            Self::point_at_infinity()
         }
     }
 }
