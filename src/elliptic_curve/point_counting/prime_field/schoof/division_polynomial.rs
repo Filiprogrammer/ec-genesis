@@ -1,5 +1,5 @@
 use crate::elliptic_curve::ShortWeierstrassEllipticCurve;
-use crate::field::{Field, FieldValue};
+use crate::field::Field;
 use crate::polynomial::univariate::{UnivariatePolynomial, UnivariatePolynomialRing};
 
 // Calculate the nth division polynomial of the provided elliptic curve.
@@ -30,7 +30,7 @@ pub fn nth_division_polynomial<F: Field>(
     } else if n == 3 {
         // \psi_3 = 3x^4 + 6ax^2 + 12bx - a^2
         poly_ring.polynomial(vec![
-            -curve.a().mul(curve.a()),
+            -(curve.a() * curve.a()),
             field.value(12) * curve.b(),
             field.value(6) * curve.a(),
             field.value(0),

@@ -8,12 +8,37 @@ pub enum SqrtResult<F: Field> {
     Two(F::Value, F::Value),
 }
 
+// Hack adopted from the imply_hack crate.
+// This works around the lack of Rust RFC 2089 (extended implied bounds).
+trait Imply<T>: ImplyInner<T, Is = T> {}
+impl<T, U> Imply<T> for U {}
+trait ImplyInner<T> {
+    type Is;
+}
+impl<T, U> ImplyInner<T> for U {
+    type Is = T;
+}
+
 /// Trait defining a mathematical field.
 ///
 /// A field is an algebraic structure with addition, subtraction, multiplication,
 /// and division (except by zero) operations. This trait represents the field itself,
 /// while field elements implement [`FieldValue`].
-pub trait Field: Sized + Copy + PartialEq + Eq {
+#[allow(private_bounds)]
+pub trait Field:
+    Sized
+    + Copy
+    + PartialEq
+    + Eq
+    + for<'a> Imply<&'a Self::Value, Is: Add<Self::Value, Output = Self::Value>>
+    + for<'a> Imply<&'a Self::Value, Is: Add<&'a Self::Value, Output = Self::Value>>
+    + for<'a> Imply<&'a Self::Value, Is: Sub<Self::Value, Output = Self::Value>>
+    + for<'a> Imply<&'a Self::Value, Is: Sub<&'a Self::Value, Output = Self::Value>>
+    + for<'a> Imply<&'a Self::Value, Is: Mul<Self::Value, Output = Self::Value>>
+    + for<'a> Imply<&'a Self::Value, Is: Mul<&'a Self::Value, Output = Self::Value>>
+    + for<'a> Imply<&'a Self::Value, Is: Div<Self::Value, Output = Option<Self::Value>>>
+    + for<'a> Imply<&'a Self::Value, Is: Div<&'a Self::Value, Output = Option<Self::Value>>>
+{
     /// Type representing elements of this field.
     type Value: FieldValue<Self>;
 

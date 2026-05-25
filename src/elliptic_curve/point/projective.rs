@@ -89,9 +89,9 @@ impl<F: Field, C: EllipticCurve<F>> EllipticCurvePoint for ProjectiveEllipticCur
 
 impl<F: Field, C: EllipticCurve<F>> PartialEq for ProjectiveEllipticCurvePoint<F, C> {
     fn eq(&self, other: &Self) -> bool {
-        self.x.mul(&other.y) == other.x.mul(&self.y)
-            && self.x.mul(&other.z) == other.x.mul(&self.z)
-            && self.y.mul(&other.z) == other.y.mul(&self.z)
+        &self.x * &other.y == &other.x * &self.y
+            && &self.x * &other.z == &other.x * &self.z
+            && &self.y * &other.z == &other.y * &self.z
     }
 }
 
@@ -193,7 +193,7 @@ impl<F: Field>
         let (mx, mz) = (projective_montgomery_point.x, projective_montgomery_point.z);
 
         Self {
-            x: mx.mul_factor(3) + mz.mul(montgomery_curve.a()),
+            x: mx.mul_factor(3) + &mz * montgomery_curve.a(),
             y: projective_montgomery_point.y.mul_factor(3),
             z: mz * montgomery_curve.b().mul_factor(3),
             _curve_marker: PhantomData,
@@ -277,17 +277,17 @@ fn short_weierstrass_double<F: Field>(
     p: &ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
     curve: &ShortWeierstrassEllipticCurve<F>,
 ) -> ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>> {
-    let xx = p.x().mul(p.x());
-    let zz = p.z().mul(p.z());
+    let xx = p.x() * p.x();
+    let zz = p.z() * p.z();
     let w = zz * curve.a() + &xx + &xx + &xx;
-    let s = p.y().add(p.y()) * p.z();
-    let ss = s.mul(&s);
+    let s = (p.y() + p.y()) * p.z();
+    let ss = &s * &s;
     let sss = ss * &s;
-    let r = s.mul(p.y());
-    let rr = r.mul(&r);
+    let r = &s * p.y();
+    let rr = &r * &r;
     let x_plus_r = r + p.x();
-    let b = x_plus_r.mul(&x_plus_r) - xx - &rr;
-    let h = w.mul(&w) - &b - &b;
+    let b = &x_plus_r * &x_plus_r - xx - &rr;
+    let h = &w * &w - &b - &b;
 
     ProjectiveEllipticCurvePoint {
         x: s * &h,
@@ -303,13 +303,13 @@ fn short_weierstrass_add<F: Field>(
     p: &ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
     q: &ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
 ) -> ProjectiveEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>> {
-    let y1z2 = p.y().mul(q.z());
-    let x1z2 = p.x().mul(q.z());
-    let z1z2 = p.z().mul(q.z());
-    let u = q.y().mul(p.z()) - &y1z2;
-    let uu = u.mul(&u);
-    let v = q.x().mul(p.z()) - &x1z2;
-    let vv = v.mul(&v);
+    let y1z2 = p.y() * q.z();
+    let x1z2 = p.x() * q.z();
+    let z1z2 = p.z() * q.z();
+    let u = q.y() * p.z() - &y1z2;
+    let uu = &u * &u;
+    let v = q.x() * p.z() - &x1z2;
+    let vv = &v * &v;
     let r = x1z2 * &vv;
     let vvv = vv * &v;
     let a = uu * &z1z2 - &vvv - &r - &r;

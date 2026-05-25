@@ -83,7 +83,7 @@ impl<F: Field, C: EllipticCurve<F>> From<ProjectiveEllipticCurvePoint<F, C>>
 {
     fn from(projective_point: ProjectiveEllipticCurvePoint<F, C>) -> Self {
         if let Some(z_mulinv) = projective_point.z().multiplicative_inverse() {
-            Self::finite(z_mulinv.mul(projective_point.x()), z_mulinv * projective_point.y())
+            Self::finite(&z_mulinv * projective_point.x(), z_mulinv * projective_point.y())
         } else {
             Self::point_at_infinity()
         }
@@ -95,7 +95,7 @@ impl<F: Field, C: EllipticCurve<F>> From<JacobianEllipticCurvePoint<F, C>>
 {
     fn from(jacobian_point: JacobianEllipticCurvePoint<F, C>) -> Self {
         if let Some(z_mulinv) = jacobian_point.z().multiplicative_inverse() {
-            let z_squared_mulinv = z_mulinv.mul(&z_mulinv);
+            let z_squared_mulinv = &z_mulinv * &z_mulinv;
             let z_cubed_mulinv = z_mulinv * &z_squared_mulinv;
 
             Self::finite(z_squared_mulinv * jacobian_point.x(), z_cubed_mulinv * jacobian_point.y())
@@ -211,14 +211,14 @@ where
             (Self::PointAtInfinity(_), r) | (r, Self::PointAtInfinity(_)) => r.clone(),
             (Self::Finite(pc, _), Self::Finite(qc, _)) => {
                 let s = if pc == qc {
-                    (pc.x().mul_factor(3) * pc.x() + curve.a()) / pc.y().add(pc.y())
+                    (pc.x().mul_factor(3) * pc.x() + curve.a()) / (pc.y() + pc.y())
                 } else {
-                    qc.y().sub(pc.y()) / qc.x().sub(pc.x())
+                    (qc.y() - pc.y()) / (qc.x() - pc.x())
                 };
 
                 if let Some(s) = s {
-                    let x = s.mul(&s) - pc.x() - qc.x();
-                    let y = pc.x().sub(&x) * s - pc.y();
+                    let x = &s * &s - pc.x() - qc.x();
+                    let y = (pc.x() - &x) * s - pc.y();
 
                     Self::finite(x, y)
                 } else {
@@ -256,12 +256,12 @@ where
             Self::PointAtInfinity(_) => true,
             Self::Finite(coords, _) => {
                 let x = coords.x();
-                let xcube = x.mul(x) * x;
-                let ax = curve.a().mul(x);
+                let xcube = x * x * x;
+                let ax = curve.a() * x;
                 let rhs = xcube + ax + curve.b();
 
                 let y = coords.y();
-                let lhs = y.mul(y);
+                let lhs = y * y;
 
                 lhs == rhs
             }

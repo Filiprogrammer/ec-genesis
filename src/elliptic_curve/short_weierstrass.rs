@@ -95,8 +95,8 @@ impl<F: Field> TryFrom<WeierstrassEllipticCurve<F>> for ShortWeierstrassElliptic
 impl<F: Field> From<MontgomeryEllipticCurve<F>> for ShortWeierstrassEllipticCurve<F> {
     fn from(montgomery_curve: MontgomeryEllipticCurve<F>) -> Self {
         let (ma, mb) = (montgomery_curve.a(), montgomery_curve.b());
-        let (masquare, mbsquare) = (ma.mul(ma), mb.mul(mb));
-        let (macubed, mbcubed) = (masquare.mul(ma), mbsquare.mul(mb));
+        let (masquare, mbsquare) = (ma * ma, mb * mb);
+        let (macubed, mbcubed) = (&masquare * ma, &mbsquare * mb);
         let field = montgomery_curve.field();
 
         Self {
@@ -120,7 +120,7 @@ impl<F: Field> EllipticCurve<F> for ShortWeierstrassEllipticCurve<F> {
     }
 
     fn j_invariant(&self) -> F::Value {
-        let acube = self.a.mul(&self.a) * &self.a;
+        let acube = &self.a * &self.a * &self.a;
         let reduced_disc = depressed_cubic_reduced_discriminant::<F>(&self.a, &self.b);
         (acube.mul_factor(1728 * 4) / reduced_disc).expect("Curve must not be singular")
     }
@@ -128,12 +128,10 @@ impl<F: Field> EllipticCurve<F> for ShortWeierstrassEllipticCurve<F> {
 
 /// 4*a^3 + 27*b^2
 fn depressed_cubic_reduced_discriminant<F: Field>(a: &F::Value, b: &F::Value) -> F::Value {
-    let acube = a.mul(a) * a;
-    let bsquare = b.mul(b);
-    acube.mul_factor(4) + bsquare.mul_factor(27)
+    (a * a * a).mul_factor(4) + (b * b).mul_factor(27)
 }
 
 /// x^3 + ax + b
 fn evaluate_depressed_cubic<F: Field>(a: &F::Value, b: &F::Value, x: &F::Value) -> F::Value {
-    x.mul(x) * x + a.mul(x) + b
+    x * x * x + a * x + b
 }

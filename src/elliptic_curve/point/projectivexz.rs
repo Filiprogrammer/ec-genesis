@@ -65,7 +65,7 @@ impl<F: Field, C: EllipticCurve<F>> PartialEq for ProjectiveXZEllipticCurvePoint
     fn eq(&self, other: &Self) -> bool {
         match (self.z.is_additive_identity(), other.z.is_additive_identity()) {
             (true, true) => true,
-            (false, false) => self.x.mul(&other.z) == other.x.mul(&self.z),
+            (false, false) => &self.x * &other.z == &other.x * &self.z,
             _ => false,
         }
     }
@@ -149,7 +149,7 @@ impl<F: Field>
         let three = montgomery_curve.field().value(3);
 
         Self {
-            x: wx * mb - ma.div(&three).expect("division by 3 must yield a result") * &wz,
+            x: wx * mb - (ma / three).expect("division by 3 must yield a result") * &wz,
             z: wz,
             _curve_marker: PhantomData,
         }
@@ -306,7 +306,7 @@ impl<F: Field>
         let (mx, mz) = (projectivexz_montgomery_point.x, projectivexz_montgomery_point.z);
 
         Self {
-            x: mx.mul_factor(3) + mz.mul(montgomery_curve.a()),
+            x: mx.mul_factor(3) + &mz * montgomery_curve.a(),
             z: mz * montgomery_curve.b().mul_factor(3),
             _curve_marker: PhantomData,
         }
@@ -385,13 +385,13 @@ fn montgomery_double<F: Field>(
     // Based on https://eprint.iacr.org/2017/212.pdf (3.3 Pseudo-doubling)
     // x_double = (x + z)^2 * (x - z)^2
     // z_double = 4xz * ((x - z)^2 + ((A + 2) / 4) * 4xz)
-    let v1 = p.x.add(&p.z);
-    let mut v1 = v1.mul(&v1);
-    let v2 = p.x.sub(&p.z);
-    let v2 = v2.mul(&v2);
-    let x = v1.mul(&v2);
+    let v1 = &p.x + &p.z;
+    let mut v1 = &v1 * &v1;
+    let v2 = &p.x - &p.z;
+    let v2 = &v2 * &v2;
+    let x = &v1 * &v2;
     v1 -= &v2;
-    let v3 = curve.a_plus_2_div_4.mul(&v1) + v2;
+    let v3 = &curve.a_plus_2_div_4 * &v1 + v2;
     let z = v1 * v3;
 
     ProjectiveXZEllipticCurvePoint {
@@ -414,14 +414,14 @@ fn montgomery_differential_add<F: Field>(
     // Based on https://eprint.iacr.org/2017/212.pdf (3.2 Pseudo-addition)
     // x = diff_z * ((lhs.x - lhs.z) * (rhs.x + rhs.z) + (lhs.x + lhs.z) * (rhs.x - rhs.z))^2
     // z = diff_x * ((lhs.x - lhs.z) * (rhs.x + rhs.z) - (lhs.x + rhs.z) * (rhs.x - rhs.z))^2
-    let v0 = lhs.x().add(lhs.z());
-    let v1 = rhs.x().sub(rhs.z()) * v0;
-    let v0 = lhs.x().sub(lhs.z());
-    let v2 = rhs.x().add(rhs.z()) * v0;
-    let v3 = v1.add(&v2);
-    let v3 = v3.mul(&v3);
+    let v0 = lhs.x() + lhs.z();
+    let v1 = (rhs.x() - rhs.z()) * v0;
+    let v0 = lhs.x() - lhs.z();
+    let v2 = (rhs.x() + rhs.z()) * v0;
+    let v3 = &v1 + &v2;
+    let v3 = &v3 * &v3;
     let v4 = v1 - v2;
-    let v4 = v4.mul(&v4);
+    let v4 = &v4 * &v4;
     let x = v3 * diff_z;
     let z = v4 * diff_x;
 

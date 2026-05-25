@@ -89,10 +89,10 @@ impl<F: Field, C: EllipticCurve<F>> EllipticCurvePoint for JacobianEllipticCurve
 
 impl<F: Field, C: EllipticCurve<F>> PartialEq for JacobianEllipticCurvePoint<F, C> {
     fn eq(&self, other: &Self) -> bool {
-        let self_z_squared = self.z.mul(&self.z);
-        let self_z_cubed = self_z_squared.mul(&self.z);
-        let other_z_squared = other.z.mul(&other.z);
-        let other_z_cubed = other_z_squared.mul(&other.z);
+        let self_z_squared = &self.z * &self.z;
+        let self_z_cubed = &self_z_squared * &self.z;
+        let other_z_squared = &other.z * &other.z;
+        let other_z_cubed = &other_z_squared * &other.z;
 
         other_z_squared * &self.x == self_z_squared * &other.x
             && other_z_cubed * &self.y == self_z_cubed * &other.y
@@ -124,8 +124,8 @@ impl<F: Field, C: EllipticCurve<F>> From<ProjectiveEllipticCurvePoint<F, C>>
         }
 
         Self {
-            x: projective_point.x().mul(projective_point.z()),
-            y: projective_point.y().mul(projective_point.z()) * projective_point.z(),
+            x: projective_point.x() * projective_point.z(),
+            y: projective_point.y() * projective_point.z() * projective_point.z(),
             z: projective_point.z().clone(),
             _curve_marker: PhantomData,
         }
@@ -279,21 +279,21 @@ fn short_weierstrass_double<F: Field>(
     p: &JacobianEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
     curve: &ShortWeierstrassEllipticCurve<F>,
 ) -> JacobianEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>> {
-    let xx = p.x().mul(p.x());
-    let yy = p.y().mul(p.y());
-    let yyyy = yy.mul(&yy);
-    let zz = p.z().mul(p.z());
-    let x_plus_yy = p.x().add(&yy);
-    let s_half = x_plus_yy.mul(&x_plus_yy) - &xx - &yyyy;
-    let s = s_half.add(&s_half);
-    let m = xx.add(&xx) + xx + zz.mul(&zz) * curve.a();
-    let t = m.mul(&m) - &s - &s;
-    let y_plus_z = p.y().add(p.z());
+    let xx = p.x() * p.x();
+    let yy = p.y() * p.y();
+    let yyyy = &yy * &yy;
+    let zz = p.z() * p.z();
+    let x_plus_yy = p.x() + &yy;
+    let s_half = &x_plus_yy * &x_plus_yy - &xx - &yyyy;
+    let s = &s_half + &s_half;
+    let m = &xx + &xx + xx + &zz * &zz * curve.a();
+    let t = &m * &m - &s - &s;
+    let y_plus_z = p.y() + p.z();
 
     JacobianEllipticCurvePoint {
         x: t.clone(),
         y: m * (s - t) - yyyy.mul_factor(8),
-        z: y_plus_z.mul(&y_plus_z) - yy - zz,
+        z: &y_plus_z * &y_plus_z - yy - zz,
         _curve_marker: PhantomData,
     }
 }
@@ -304,28 +304,28 @@ fn short_weierstrass_add<F: Field>(
     p: &JacobianEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
     q: &JacobianEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>>,
 ) -> JacobianEllipticCurvePoint<F, ShortWeierstrassEllipticCurve<F>> {
-    let z1z1 = p.z().mul(p.z());
-    let z2z2 = q.z().mul(q.z());
-    let u1 = p.x().mul(&z2z2);
-    let u2 = q.x().mul(&z1z1);
-    let s1 = p.y().mul(q.z()) * &z2z2;
-    let s2 = q.y().mul(p.z()) * &z1z1;
+    let z1z1 = p.z() * p.z();
+    let z2z2 = q.z() * q.z();
+    let u1 = p.x() * &z2z2;
+    let u2 = q.x() * &z1z1;
+    let s1 = p.y() * q.z() * &z2z2;
+    let s2 = q.y() * p.z() * &z1z1;
     let h = u2 - &u1;
-    let h_double = h.add(&h);
-    let i = h_double.mul(&h_double);
-    let j = h.mul(&i);
+    let h_double = &h + &h;
+    let i = &h_double * &h_double;
+    let j = &h * &i;
     let s2_minus_s1 = s2 - &s1;
-    let r = s2_minus_s1.add(&s2_minus_s1);
+    let r = &s2_minus_s1 + &s2_minus_s1;
     let v = u1 * i;
     let s1j = s1 * &j;
-    let z1_plus_z2 = p.z().add(q.z());
-    let x3 = r.mul(&r) - &j - &v - &v;
+    let z1_plus_z2 = p.z() + q.z();
+    let x3 = &r * &r - &j - &v - &v;
     let y3 = r * (v - &x3) - &s1j - s1j;
 
     JacobianEllipticCurvePoint {
         x: x3,
         y: y3,
-        z: (z1_plus_z2.mul(&z1_plus_z2) - z1z1 - z2z2) * h,
+        z: (&z1_plus_z2 * &z1_plus_z2 - z1z1 - z2z2) * h,
         _curve_marker: PhantomData,
     }
 }

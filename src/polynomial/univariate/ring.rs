@@ -148,7 +148,7 @@ impl<F: Field> UnivariatePolynomial<F> {
 
         while !remainder.is_additive_identity() && remainder.degree() >= divisor.degree() {
             // t = lead(r) / lead(d)
-            let t_coeff = remainder.leading_coefficient().mul(&divisor_lead_mulinv);
+            let t_coeff = remainder.leading_coefficient() * &divisor_lead_mulinv;
             let t_degree = remainder.degree() - divisor.degree();
 
             // quotient += t
@@ -158,7 +158,7 @@ impl<F: Field> UnivariatePolynomial<F> {
             for (rem_coeff, div_coeff) in
                 remainder.coefficients[t_degree..].iter_mut().zip(divisor_coeffs)
             {
-                *rem_coeff -= div_coeff.mul(&t_coeff);
+                *rem_coeff -= div_coeff * &t_coeff;
             }
             prune_highest_zero_coefficients::<F>(&mut remainder.coefficients);
         }
@@ -184,11 +184,7 @@ impl<F: Field> UnivariatePolynomial<F> {
         let Some(normalization_factor) = lead_coeff.multiplicative_inverse() else {
             return self.clone();
         };
-        let result = self
-            .coefficients
-            .iter()
-            .map(|c| c.mul(&normalization_factor))
-            .collect();
+        let result = self.coefficients.iter().map(|c| c * &normalization_factor).collect();
 
         Self {
             coefficients: result,
@@ -338,7 +334,7 @@ impl<F: Field> Add<&UnivariatePolynomial<F>> for &UnivariatePolynomial<F> {
             (&rhs.coefficients, &self.coefficients)
         };
         let mut result = Vec::with_capacity(longer.len());
-        result.extend(shorter.iter().zip(longer).map(|(a, b)| a.add(b)));
+        result.extend(shorter.iter().zip(longer).map(|(a, b)| a + b));
         result.extend_from_slice(&longer[shorter.len()..]);
         prune_highest_zero_coefficients::<F>(&mut result);
 
@@ -396,7 +392,7 @@ impl<F: Field> Sub<UnivariatePolynomial<F>> for &UnivariatePolynomial<F> {
         }
 
         for (r, l) in rhs.coefficients.iter_mut().zip(&self.coefficients) {
-            *r = l.sub(r);
+            *r = l - &*r;
         }
 
         match rhs.coefficients.len().cmp(&self.coefficients.len()) {
@@ -420,7 +416,7 @@ impl<F: Field> Sub<&UnivariatePolynomial<F>> for &UnivariatePolynomial<F> {
         let result_len = max(self.coefficients.len(), rhs.coefficients.len());
         let mut result = Vec::with_capacity(result_len);
 
-        result.extend(self.coefficients.iter().zip(&rhs.coefficients).map(|(l, r)| l.sub(r)));
+        result.extend(self.coefficients.iter().zip(&rhs.coefficients).map(|(l, r)| l - r));
 
         if self.coefficients.len() < rhs.coefficients.len() {
             result.extend(rhs.coefficients[self.coefficients.len()..].iter().map(|r| -r.clone()));
@@ -464,7 +460,7 @@ fn add_mut_slice_noprune<'a, F: Field>(
     out: &'a mut [F::Value],
 ) -> &'a mut [F::Value] {
     for (o, (l, r)) in out.iter_mut().zip(a.iter().zip(b)) {
-        *o = l.add(r);
+        *o = l + r;
     }
 
     let (short, long) = if a.len() < b.len() { (a, b) } else { (b, a) };
@@ -476,7 +472,7 @@ fn add_mut_slice_noprune<'a, F: Field>(
 fn naive_mul<F: Field>(lhs: &[F::Value], rhs: &[F::Value], out: &mut [F::Value]) {
     for (a_exp, a) in lhs.iter().enumerate().filter(|(_, a)| !a.is_additive_identity()) {
         for (out_coeff, b) in out[a_exp..].iter_mut().zip(rhs) {
-            *out_coeff += a.mul(b);
+            *out_coeff += a * b;
         }
     }
 }
