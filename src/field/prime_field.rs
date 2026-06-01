@@ -99,24 +99,6 @@ impl<const P: U256> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
         self.value == 1
     }
 
-    fn add(&self, other: &Self) -> Self {
-        Self {
-            value: modular_add::<P>(&self.value, &other.value),
-        }
-    }
-
-    fn sub(&self, rhs: &Self) -> Self {
-        Self {
-            value: modular_subtract::<P>(&self.value, &rhs.value),
-        }
-    }
-
-    fn mul(&self, other: &Self) -> Self {
-        Self {
-            value: modular_multiply::<P>(&self.value, &other.value),
-        }
-    }
-
     fn mul_factor(&self, factor: u32) -> Self {
         Self {
             value: modular_multiply::<P>(&(U256::new([factor.into(), 0, 0, 0]) % P), &self.value),
@@ -131,10 +113,6 @@ impl<const P: U256> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
         Some(Self {
             value: modular_multiplicative_inverse::<P>(self.value.clone()),
         })
-    }
-
-    fn div(&self, rhs: &Self) -> Option<Self> {
-        rhs.multiplicative_inverse().map(|inverse| self * inverse)
     }
 
     fn sqrt(&self) -> SqrtResult<PrimeField<P>> {
@@ -161,10 +139,35 @@ impl<const P: U256> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
     }
 }
 
-impl_operator!(Add, add, FieldValue::add, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: U256);
-impl_operator!(Sub, sub, FieldValue::sub, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: U256);
-impl_operator!(Mul, mul, FieldValue::mul, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: U256);
-impl_operator!(Div, div, FieldValue::div, PrimeFieldValue<P>, Option<PrimeFieldValue<P>>, const P: U256);
+fn add<const P: U256>(lhs: &PrimeFieldValue<P>, rhs: &PrimeFieldValue<P>) -> PrimeFieldValue<P> {
+    PrimeFieldValue {
+        value: modular_add::<P>(&lhs.value, &rhs.value),
+    }
+}
+
+fn sub<const P: U256>(lhs: &PrimeFieldValue<P>, rhs: &PrimeFieldValue<P>) -> PrimeFieldValue<P> {
+    PrimeFieldValue {
+        value: modular_subtract::<P>(&lhs.value, &rhs.value),
+    }
+}
+
+fn mul<const P: U256>(lhs: &PrimeFieldValue<P>, rhs: &PrimeFieldValue<P>) -> PrimeFieldValue<P> {
+    PrimeFieldValue {
+        value: modular_multiply::<P>(&lhs.value, &rhs.value),
+    }
+}
+
+fn div<const P: U256>(
+    lhs: &PrimeFieldValue<P>,
+    rhs: &PrimeFieldValue<P>,
+) -> Option<PrimeFieldValue<P>> {
+    rhs.multiplicative_inverse().map(|inverse| lhs * inverse)
+}
+
+impl_operator!(Add, add, add, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: U256);
+impl_operator!(Sub, sub, sub, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: U256);
+impl_operator!(Mul, mul, mul, PrimeFieldValue<P>, PrimeFieldValue<P>, const P: U256);
+impl_operator!(Div, div, div, PrimeFieldValue<P>, Option<PrimeFieldValue<P>>, const P: U256);
 
 impl<const P: U256> AddAssign for PrimeFieldValue<P> {
     fn add_assign(&mut self, other: Self) {

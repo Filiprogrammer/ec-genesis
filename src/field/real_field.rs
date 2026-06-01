@@ -69,24 +69,6 @@ impl FieldValue<RealField> for RealFieldValue {
         self.value == 1.0
     }
 
-    fn add(&self, other: &Self) -> Self {
-        Self {
-            value: self.value + other.value,
-        }
-    }
-
-    fn sub(&self, rhs: &Self) -> Self {
-        Self {
-            value: self.value - rhs.value,
-        }
-    }
-
-    fn mul(&self, other: &Self) -> Self {
-        Self {
-            value: self.value * other.value,
-        }
-    }
-
     fn mul_factor(&self, factor: u32) -> Self {
         Self {
             value: factor as f64 * self.value,
@@ -99,16 +81,6 @@ impl FieldValue<RealField> for RealFieldValue {
         } else {
             Some(Self {
                 value: 1.0 / self.value,
-            })
-        }
-    }
-
-    fn div(&self, rhs: &Self) -> Option<Self> {
-        if rhs.is_additive_identity() {
-            None
-        } else {
-            Some(Self {
-                value: self.value / rhs.value,
             })
         }
     }
@@ -145,10 +117,38 @@ impl FieldValue<RealField> for RealFieldValue {
     }
 }
 
-impl_operator!(Add, add, FieldValue::add, RealFieldValue, RealFieldValue);
-impl_operator!(Sub, sub, FieldValue::sub, RealFieldValue, RealFieldValue);
-impl_operator!(Mul, mul, FieldValue::mul, RealFieldValue, RealFieldValue);
-impl_operator!(Div, div, FieldValue::div, RealFieldValue, Option<RealFieldValue>);
+fn add(lhs: &RealFieldValue, rhs: &RealFieldValue) -> RealFieldValue {
+    RealFieldValue {
+        value: lhs.value + rhs.value,
+    }
+}
+
+fn sub(lhs: &RealFieldValue, rhs: &RealFieldValue) -> RealFieldValue {
+    RealFieldValue {
+        value: lhs.value - rhs.value,
+    }
+}
+
+fn mul(lhs: &RealFieldValue, rhs: &RealFieldValue) -> RealFieldValue {
+    RealFieldValue {
+        value: lhs.value * rhs.value,
+    }
+}
+
+fn div(lhs: &RealFieldValue, rhs: &RealFieldValue) -> Option<RealFieldValue> {
+    if rhs.is_additive_identity() {
+        None
+    } else {
+        Some(RealFieldValue {
+            value: lhs.value / rhs.value,
+        })
+    }
+}
+
+impl_operator!(Add, add, add, RealFieldValue, RealFieldValue);
+impl_operator!(Sub, sub, sub, RealFieldValue, RealFieldValue);
+impl_operator!(Mul, mul, mul, RealFieldValue, RealFieldValue);
+impl_operator!(Div, div, div, RealFieldValue, Option<RealFieldValue>);
 
 impl AddAssign for RealFieldValue {
     fn add_assign(&mut self, other: Self) {
