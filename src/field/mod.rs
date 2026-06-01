@@ -34,6 +34,7 @@ pub trait Field:
     + for<'a> Imply<&'a Self::Value, Is: Add<&'a Self::Value, Output = Self::Value>>
     + for<'a> Imply<&'a Self::Value, Is: Sub<Self::Value, Output = Self::Value>>
     + for<'a> Imply<&'a Self::Value, Is: Sub<&'a Self::Value, Output = Self::Value>>
+    + for<'a> Imply<&'a Self::Value, Is: Neg<Output = Self::Value>>
     + for<'a> Imply<&'a Self::Value, Is: Mul<Self::Value, Output = Self::Value>>
     + for<'a> Imply<&'a Self::Value, Is: Mul<&'a Self::Value, Output = Self::Value>>
     + for<'a> Imply<&'a Self::Value, Is: Div<Self::Value, Output = Option<Self::Value>>>

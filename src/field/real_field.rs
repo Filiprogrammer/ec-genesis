@@ -181,6 +181,13 @@ impl Neg for RealFieldValue {
     }
 }
 
+impl Neg for &RealFieldValue {
+    type Output = RealFieldValue;
+    fn neg(self) -> Self::Output {
+        RealFieldValue::ADDITIVE_IDENTITY - self
+    }
+}
+
 impl MulAssign for RealFieldValue {
     fn mul_assign(&mut self, other: Self) {
         self.value *= other.value;

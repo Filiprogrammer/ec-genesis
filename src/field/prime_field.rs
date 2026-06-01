@@ -197,6 +197,13 @@ impl<const P: U256> Neg for PrimeFieldValue<P> {
     }
 }
 
+impl<const P: U256> Neg for &PrimeFieldValue<P> {
+    type Output = PrimeFieldValue<P>;
+    fn neg(self) -> Self::Output {
+        PrimeFieldValue::ADDITIVE_IDENTITY - self
+    }
+}
+
 impl<const P: U256> MulAssign for PrimeFieldValue<P> {
     fn mul_assign(&mut self, other: Self) {
         self.value = modular_multiply::<P>(&self.value, &other.value);
