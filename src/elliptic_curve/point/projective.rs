@@ -281,8 +281,7 @@ fn short_weierstrass_double<F: Field>(
     let zz = p.z() * p.z();
     let w = zz * curve.a() + &xx + &xx + &xx;
     let s = (p.y() + p.y()) * p.z();
-    let ss = &s * &s;
-    let sss = ss * &s;
+    let sss = &s * &s * &s;
     let r = &s * p.y();
     let rr = &r * &r;
     let x_plus_r = r + p.x();
