@@ -1,7 +1,6 @@
 use super::{UnivariatePolynomial, UnivariatePolynomialRing};
 use crate::bigint::U256;
 use crate::field::Field;
-use crate::impl_operator;
 use std::fmt::Display;
 use std::ops::{Add, Mul, Sub};
 use std::rc::Rc;
@@ -99,18 +98,6 @@ impl<F: Field> UnivariatePolynomialResidue<F> {
         self.inner.is_multiplicative_identity()
     }
 
-    fn mul(&self, other: &Self) -> Self {
-        assert!(
-            Rc::ptr_eq(&self.quotient_ring.data, &other.quotient_ring.data),
-            "Cannot multiply residues from different quotient rings."
-        );
-
-        UnivariatePolynomialResidue {
-            inner: (&self.inner * &other.inner) % self.quotient_ring.modulus(),
-            quotient_ring: self.quotient_ring.clone(),
-        }
-    }
-
     pub fn mul_constant(&self, factor: &F::Value) -> Self {
         Self {
             inner: self.inner.mul_constant(factor),
@@ -127,14 +114,14 @@ impl<F: Field> UnivariatePolynomialResidue<F> {
 }
 
 macro_rules! impl_quotient_ring_op {
-    ($trait:ident, $fn:ident) => {
-        impl_quotient_ring_op!(@impl $trait, $fn, [], []);
-        impl_quotient_ring_op!(@impl $trait, $fn, [], [&]);
-        impl_quotient_ring_op!(@impl $trait, $fn, [&], []);
-        impl_quotient_ring_op!(@impl $trait, $fn, [&], [&]);
+    ($trait:ident, $fn:ident $(, $modulo:tt)?) => {
+        impl_quotient_ring_op!(@impl $trait, $fn, [], [] $(, $modulo)?);
+        impl_quotient_ring_op!(@impl $trait, $fn, [], [&] $(, $modulo)?);
+        impl_quotient_ring_op!(@impl $trait, $fn, [&], [] $(, $modulo)?);
+        impl_quotient_ring_op!(@impl $trait, $fn, [&], [&] $(, $modulo)?);
     };
 
-    (@impl $trait:ident, $fn:ident, [$($lhs_borrow:tt)?], [$($rhs_borrow:tt)?]) => {
+    (@impl $trait:ident, $fn:ident, [$($lhs_borrow:tt)?], [$($rhs_borrow:tt)?] $(, $modulo:tt)?) => {
         impl<F: Field> $trait<$($rhs_borrow)?UnivariatePolynomialResidue<F>>
             for $($lhs_borrow)?UnivariatePolynomialResidue<F>
         {
@@ -147,7 +134,7 @@ macro_rules! impl_quotient_ring_op {
                 );
 
                 UnivariatePolynomialResidue {
-                    inner: ($($lhs_borrow)?self.inner).$fn($($rhs_borrow)?other.inner),
+                    inner: (($($lhs_borrow)?self.inner).$fn($($rhs_borrow)?other.inner)) $($modulo self.quotient_ring.modulus())?,
                     quotient_ring: self.quotient_ring.clone(),
                 }
             }
@@ -157,5 +144,4 @@ macro_rules! impl_quotient_ring_op {
 
 impl_quotient_ring_op!(Add, add);
 impl_quotient_ring_op!(Sub, sub);
-use UnivariatePolynomialResidue as UniPolyResidue;
-impl_operator!(Mul, mul, UniPolyResidue::mul, UniPolyResidue<F>, UniPolyResidue<F>, F: Field);
+impl_quotient_ring_op!(Mul, mul, %);
