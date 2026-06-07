@@ -139,7 +139,7 @@ impl<const P: U256> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
     }
 }
 
-impl<const P: U256> Add<&PrimeFieldValue<P>> for &PrimeFieldValue<P> {
+const impl<const P: U256> Add<&PrimeFieldValue<P>> for &PrimeFieldValue<P> {
     type Output = PrimeFieldValue<P>;
     fn add(self, other: &PrimeFieldValue<P>) -> Self::Output {
         PrimeFieldValue::<P> {
@@ -148,13 +148,13 @@ impl<const P: U256> Add<&PrimeFieldValue<P>> for &PrimeFieldValue<P> {
     }
 }
 
-impl<const P: U256> AddAssign<&Self> for PrimeFieldValue<P> {
+const impl<const P: U256> AddAssign<&Self> for PrimeFieldValue<P> {
     fn add_assign(&mut self, other: &Self) {
         self.value = modular_add::<P>(&self.value, &other.value);
     }
 }
 
-impl<const P: U256> Sub<&PrimeFieldValue<P>> for &PrimeFieldValue<P> {
+const impl<const P: U256> Sub<&PrimeFieldValue<P>> for &PrimeFieldValue<P> {
     type Output = PrimeFieldValue<P>;
     fn sub(self, other: &PrimeFieldValue<P>) -> Self::Output {
         PrimeFieldValue::<P> {
@@ -163,27 +163,27 @@ impl<const P: U256> Sub<&PrimeFieldValue<P>> for &PrimeFieldValue<P> {
     }
 }
 
-impl<const P: U256> SubAssign<&Self> for PrimeFieldValue<P> {
+const impl<const P: U256> SubAssign<&Self> for PrimeFieldValue<P> {
     fn sub_assign(&mut self, other: &Self) {
         self.value = modular_subtract::<P>(&self.value, &other.value);
     }
 }
 
-impl<const P: U256> Neg for PrimeFieldValue<P> {
+const impl<const P: U256> Neg for PrimeFieldValue<P> {
     type Output = Self;
     fn neg(self) -> Self {
         Self::ADDITIVE_IDENTITY - self
     }
 }
 
-impl<const P: U256> Neg for &PrimeFieldValue<P> {
+const impl<const P: U256> Neg for &PrimeFieldValue<P> {
     type Output = PrimeFieldValue<P>;
     fn neg(self) -> Self::Output {
         PrimeFieldValue::ADDITIVE_IDENTITY - self
     }
 }
 
-impl<const P: U256> Mul<&PrimeFieldValue<P>> for &PrimeFieldValue<P> {
+const impl<const P: U256> Mul<&PrimeFieldValue<P>> for &PrimeFieldValue<P> {
     type Output = PrimeFieldValue<P>;
     fn mul(self, other: &PrimeFieldValue<P>) -> Self::Output {
         PrimeFieldValue::<P> {
@@ -192,7 +192,7 @@ impl<const P: U256> Mul<&PrimeFieldValue<P>> for &PrimeFieldValue<P> {
     }
 }
 
-impl<const P: U256> MulAssign<&Self> for PrimeFieldValue<P> {
+const impl<const P: U256> MulAssign<&Self> for PrimeFieldValue<P> {
     fn mul_assign(&mut self, other: &Self) {
         self.value = modular_multiply::<P>(&self.value, &other.value);
     }
@@ -205,7 +205,7 @@ impl<const P: U256> Div<&PrimeFieldValue<P>> for &PrimeFieldValue<P> {
     }
 }
 
-impl_ops_forward!(commutative PrimeFieldValue<P>, _, _, Add, add, AddAssign, add_assign, const P: U256);
-impl_ops_forward!(PrimeFieldValue<P>, _, _, Sub, sub, SubAssign, sub_assign, const P: U256);
-impl_ops_forward!(commutative PrimeFieldValue<P>, _, _, Mul, mul, MulAssign, mul_assign, const P: U256);
+impl_ops_forward!(commutative const PrimeFieldValue<P>, _, _, Add, add, AddAssign, add_assign, const P: U256);
+impl_ops_forward!(const PrimeFieldValue<P>, _, _, Sub, sub, SubAssign, sub_assign, const P: U256);
+impl_ops_forward!(commutative const PrimeFieldValue<P>, _, _, Mul, mul, MulAssign, mul_assign, const P: U256);
 impl_ops_forward!(PrimeFieldValue<P>, PrimeFieldValue<P>, Option<PrimeFieldValue<P>>, Div, div, const P: U256);

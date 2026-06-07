@@ -117,7 +117,7 @@ impl FieldValue<RealField> for RealFieldValue {
     }
 }
 
-impl Add<&RealFieldValue> for &RealFieldValue {
+const impl Add<&RealFieldValue> for &RealFieldValue {
     type Output = RealFieldValue;
     fn add(self, other: &RealFieldValue) -> Self::Output {
         RealFieldValue {
@@ -126,13 +126,13 @@ impl Add<&RealFieldValue> for &RealFieldValue {
     }
 }
 
-impl AddAssign<&Self> for RealFieldValue {
+const impl AddAssign<&Self> for RealFieldValue {
     fn add_assign(&mut self, other: &Self) {
         self.value += other.value;
     }
 }
 
-impl Sub<&RealFieldValue> for &RealFieldValue {
+const impl Sub<&RealFieldValue> for &RealFieldValue {
     type Output = RealFieldValue;
     fn sub(self, other: &RealFieldValue) -> Self::Output {
         RealFieldValue {
@@ -141,27 +141,27 @@ impl Sub<&RealFieldValue> for &RealFieldValue {
     }
 }
 
-impl SubAssign<&Self> for RealFieldValue {
+const impl SubAssign<&Self> for RealFieldValue {
     fn sub_assign(&mut self, other: &Self) {
         self.value -= other.value;
     }
 }
 
-impl Neg for RealFieldValue {
+const impl Neg for RealFieldValue {
     type Output = Self;
     fn neg(self) -> Self {
         Self::ADDITIVE_IDENTITY - self
     }
 }
 
-impl Neg for &RealFieldValue {
+const impl Neg for &RealFieldValue {
     type Output = RealFieldValue;
     fn neg(self) -> Self::Output {
         RealFieldValue::ADDITIVE_IDENTITY - self
     }
 }
 
-impl Mul<&RealFieldValue> for &RealFieldValue {
+const impl Mul<&RealFieldValue> for &RealFieldValue {
     type Output = RealFieldValue;
     fn mul(self, other: &RealFieldValue) -> Self::Output {
         RealFieldValue {
@@ -170,7 +170,7 @@ impl Mul<&RealFieldValue> for &RealFieldValue {
     }
 }
 
-impl MulAssign<&Self> for RealFieldValue {
+const impl MulAssign<&Self> for RealFieldValue {
     fn mul_assign(&mut self, other: &Self) {
         self.value *= other.value;
     }
@@ -189,9 +189,9 @@ impl Div<&RealFieldValue> for &RealFieldValue {
     }
 }
 
-impl_ops_forward!(commutative RealFieldValue, _, _, Add, add, AddAssign, add_assign);
-impl_ops_forward!(RealFieldValue, _, _, Sub, sub, SubAssign, sub_assign);
-impl_ops_forward!(commutative RealFieldValue, _, _, Mul, mul, MulAssign, mul_assign);
+impl_ops_forward!(commutative const RealFieldValue, _, _, Add, add, AddAssign, add_assign);
+impl_ops_forward!(const RealFieldValue, _, _, Sub, sub, SubAssign, sub_assign);
+impl_ops_forward!(commutative const RealFieldValue, _, _, Mul, mul, MulAssign, mul_assign);
 impl_ops_forward!(RealFieldValue, RealFieldValue, Option<RealFieldValue>, Div, div);
 
 impl RealFieldValue {
