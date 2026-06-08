@@ -1,6 +1,7 @@
 use super::u256::U256;
+use super::uint::additive_op;
 use super::uint::{NonZeroUInt, NonZeroUIntWithInfinity, UInt};
-use super::uint::{additive_op, impl_bigint_op};
+use crate::impl_ops_forward;
 use std::cmp::Ordering;
 use std::ops::{Add, AddAssign, Mul, MulAssign, Sub, SubAssign};
 
@@ -218,7 +219,7 @@ const impl AddAssign<&U256> for U512 {
     }
 }
 
-impl_bigint_op!(U512, U256, Add, add, AddAssign, add_assign);
+impl_ops_forward!(const U512, U256, _, Add, add, AddAssign, add_assign);
 
 const impl Sub<&U256> for &U512 {
     type Output = U512;
@@ -237,7 +238,7 @@ const impl SubAssign<&U256> for U512 {
     }
 }
 
-impl_bigint_op!(U512, U256, Sub, sub, SubAssign, sub_assign);
+impl_ops_forward!(const U512, U256, _, Sub, sub, SubAssign, sub_assign);
 
 const impl Mul<&U256> for &U512 {
     type Output = U512;
@@ -269,8 +270,8 @@ const impl MulAssign<&Self> for U512 {
     }
 }
 
-impl_bigint_op!(U512, U256, Mul, mul, MulAssign, mul_assign);
-impl_bigint_op!(U512, U512, Mul, mul, MulAssign, mul_assign);
+impl_ops_forward!(const U512, U256, _, Mul, mul, MulAssign, mul_assign);
+impl_ops_forward!(commutative const U512, _, _, Mul, mul, MulAssign, mul_assign);
 
 pub struct U512DivisorU256 {
     divisor: U256,

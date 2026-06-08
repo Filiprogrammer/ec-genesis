@@ -26,38 +26,92 @@ pub mod polynomial;
 mod primes;
 mod random;
 
-macro_rules! impl_operator {
-    ($trait:ident, $trait_fn:ident, $fn:expr, $lhs:ty, $rhs:ty, $out:ty $(, $($generic:tt)+)?) => {
-        impl_operator!{@dispatch [] $trait, $trait_fn, $fn, $lhs, $rhs, $out $(, $($generic)+)?}
+// This macro assumes that the following is already implemented:
+// - <&$rhs> for &$lhs
+// - Assign<&$rhs> for $lhs (if $assign_trait and $assign_fn is supplied)
+macro_rules! impl_ops_forward {
+    (@impl [$($const:tt)?] [] commutative $($args:tt)+) => {
+        impl_ops_forward!(@impl [$($const)?] [commutative] $($args)+);
     };
 
-    (const $trait:ident, $trait_fn:ident, $fn:expr, $lhs:ty, $rhs:ty, $out:ty $(, $($generic:tt)+)?) => {
-        impl_operator!{@dispatch [const] $trait, $trait_fn, $fn, $lhs, $rhs, $out $(, $($generic)+)?}
+    (@impl [] [$($comm:tt)?] const $($args:tt)+) => {
+        impl_ops_forward!(@impl [const] [$($comm)?] $($args)+);
     };
 
-    ($trait:ident, $trait_fn:ident, $fn:expr, $in:ty, $out:ty $(, $($generic:tt)+)?) => {
-        impl_operator!($trait, $trait_fn, $fn, $in, $in, $out $(, $($generic)+)?);
+    (@impl [$($const:tt)?] [$($comm:tt)?] $lhs:ty, _, $($args:tt)+) => {
+        impl_ops_forward!{@impl [$($const)?] [$($comm)?] $lhs, $lhs, $($args)+}
     };
 
-    (const $trait:ident, $trait_fn:ident, $fn:expr, $in:ty, $out:ty $(, $($generic:tt)+)?) => {
-        impl_operator!(const $trait, $trait_fn, $fn, $in, $in, $out $(, $($generic)+)?);
+    (@impl [$($const:tt)?] [$($comm:tt)?] $lhs:ty, $rhs:ty, _, $($args:tt)+) => {
+        impl_ops_forward!{@impl [$($const)?] [$($comm)?] $lhs, $rhs, $lhs, $($args)+}
     };
 
-    (@dispatch [$($const:tt)?] $trait:ident, $trait_fn:ident, $fn:expr, $lhs:ty, $rhs:ty, $out:ty $(, $($generic:tt)+)?) => {
-        impl_operator!{@impl [$($const)?] $trait, $trait_fn, $fn, $lhs, $rhs, $out $(, $($generic)+)?}
-        impl_operator!{@impl [$($const)?] $trait, $trait_fn, $fn, $lhs, &$rhs, $out $(, $($generic)+)?}
-        impl_operator!{@impl [$($const)?] $trait, $trait_fn, $fn, &$lhs, $rhs, $out $(, $($generic)+)?}
-        impl_operator!{@impl [$($const)?] $trait, $trait_fn, $fn, &$lhs, &$rhs, $out $(, $($generic)+)?}
+    (@impl [$($const:tt)?] [$($comm:tt)?] $lhs:ty, $rhs:ty, $out:ty, $trait:ident, $fn:ident, $assign_trait:ident, $assign_fn:ident $(, $($generic:tt)+)?) => {
+        $($const)? impl$(<$($generic)*>)? $trait<$rhs> for $lhs {
+            type Output = $lhs;
+            fn $fn(mut self, other: $rhs) -> Self::Output {
+                self.$assign_fn(&other); // Forwards to Assign<&$rhs> for $lhs
+                self
+            }
+        }
+
+        $($const)? impl$(<$($generic)*>)? $trait<&$rhs> for $lhs {
+            type Output = $lhs;
+            fn $fn(mut self, other: &$rhs) -> Self::Output {
+                self.$assign_fn(other); // Forwards to Assign<&$rhs> for $lhs
+                self
+            }
+        }
+
+        $($const)? impl$(<$($generic)*>)? $assign_trait<$rhs> for $lhs {
+            fn $assign_fn(&mut self, other: $rhs) {
+                self.$assign_fn(&other); // Forwards to Assign<&$rhs> for $lhs
+            }
+        }
+
+        impl_ops_forward!{@impl_ref_own [$($const)?] [$($comm)?] $lhs, $rhs, $lhs, $trait, $fn, $assign_fn $(, $($generic)+)?}
     };
 
-    (@impl [$($const:tt)?] $trait:ident, $trait_fn:ident, $fn:expr, $lhs:ty, $rhs:ty, $out:ty $(, $($generic:tt)+)?) => {
+    (@impl [$($const:tt)?] [$($comm:tt)?] $lhs:ty, $rhs:ty, $out:ty, $trait:ident, $fn:ident $(, $($generic:tt)+)?) => {
         $($const)? impl$(<$($generic)*>)? $trait<$rhs> for $lhs {
             type Output = $out;
-            fn $trait_fn(self, other: $rhs) -> Self::Output {
-                $fn(&self, &other)
+            fn $fn(self, other: $rhs) -> Self::Output {
+                (&self).$fn(&other)
+            }
+        }
+
+        $($const)? impl$(<$($generic)*>)? $trait<&$rhs> for $lhs {
+            type Output = $out;
+            fn $fn(self, other: &$rhs) -> Self::Output {
+                (&self).$fn(other)
+            }
+        }
+
+        impl_ops_forward!{@impl_ref_own [$($const)?] [] $lhs, $rhs, $out, $trait, $fn, __ $(, $($generic)+)?}
+    };
+
+    (@impl_ref_own [$($const:tt)?] [commutative] $lhs:ty, $rhs:ty, $out:ty, $trait:ident, $fn:ident, $assign_fn:ident $(, $($generic:tt)+)?) => {
+        $($const)? impl$(<$($generic)*>)? $trait<$rhs> for &$lhs {
+            type Output = $lhs;
+            fn $fn(self, mut other: $rhs) -> Self::Output {
+                other.$assign_fn(self);
+                other
             }
         }
     };
+
+    (@impl_ref_own [$($const:tt)?] [] $lhs:ty, $rhs:ty, $out:ty, $trait:ident, $fn:ident, $assign_fn:ident $(, $($generic:tt)+)?) => {
+        $($const)? impl$(<$($generic)*>)? $trait<$rhs> for &$lhs {
+            type Output = $out;
+            fn $fn(self, other: $rhs) -> Self::Output {
+                self.$fn(&other) // Forwards to <&$rhs> for &$lhs
+            }
+        }
+    };
+
+    ($($args:tt)+) => {
+        impl_ops_forward!(@impl [] [] $($args)+);
+    };
 }
 
-pub(crate) use impl_operator;
+pub(crate) use impl_ops_forward;

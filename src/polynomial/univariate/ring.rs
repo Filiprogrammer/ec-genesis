@@ -1,6 +1,6 @@
 use crate::bigint::U256;
 use crate::field::{Field, FieldValue};
-use crate::impl_operator;
+use crate::impl_ops_forward;
 use std::cmp::{Ordering, max};
 use std::ops::{Add, Div, Mul, Rem, Sub};
 
@@ -105,12 +105,6 @@ impl<F: Field> UnivariatePolynomial<F> {
         self.leading_coefficient().is_multiplicative_identity()
     }
 
-    fn mul(&self, other: &Self) -> Self {
-        Self {
-            coefficients: mul_slice_entry::<F>(self.coefficients(), other.coefficients()),
-        }
-    }
-
     pub fn mul_constant(&self, factor: &F::Value) -> Self {
         Self {
             coefficients: mul_slice_entry::<F>(std::slice::from_ref(factor), self.coefficients()),
@@ -169,14 +163,6 @@ impl<F: Field> UnivariatePolynomial<F> {
             },
             remainder,
         ))
-    }
-
-    fn div(&self, other: &Self) -> Self {
-        self.divrem(other).expect("must not divide by zero").0
-    }
-
-    fn rem(&self, other: &Self) -> Self {
-        self.divrem(other).expect("must not divide by zero").1
     }
 
     pub fn normalize(&self) -> Self {
@@ -432,10 +418,32 @@ impl<F: Field> Sub<&UnivariatePolynomial<F>> for &UnivariatePolynomial<F> {
     }
 }
 
-use UnivariatePolynomial as UniPoly;
-impl_operator!(Mul, mul, UniPoly::mul, UniPoly<F>, UniPoly<F>, F: Field);
-impl_operator!(Div, div, UniPoly::div, UniPoly<F>, UniPoly<F>, F: Field);
-impl_operator!(Rem, rem, UniPoly::rem, UniPoly<F>, UniPoly<F>, F: Field);
+impl<F: Field> Mul<&UnivariatePolynomial<F>> for &UnivariatePolynomial<F> {
+    type Output = UnivariatePolynomial<F>;
+    fn mul(self, other: &UnivariatePolynomial<F>) -> Self::Output {
+        UnivariatePolynomial {
+            coefficients: mul_slice_entry::<F>(self.coefficients(), other.coefficients()),
+        }
+    }
+}
+
+impl<F: Field> Div<&UnivariatePolynomial<F>> for &UnivariatePolynomial<F> {
+    type Output = UnivariatePolynomial<F>;
+    fn div(self, other: &UnivariatePolynomial<F>) -> Self::Output {
+        self.divrem(other).expect("must not divide by zero").0
+    }
+}
+
+impl<F: Field> Rem<&UnivariatePolynomial<F>> for &UnivariatePolynomial<F> {
+    type Output = UnivariatePolynomial<F>;
+    fn rem(self, other: &UnivariatePolynomial<F>) -> Self::Output {
+        self.divrem(other).expect("must not divide by zero").1
+    }
+}
+
+impl_ops_forward!(UnivariatePolynomial<F>, _, _, Mul, mul, F: Field);
+impl_ops_forward!(UnivariatePolynomial<F>, _, _, Div, div, F: Field);
+impl_ops_forward!(UnivariatePolynomial<F>, _, _, Rem, rem, F: Field);
 
 fn prune_highest_zero_coefficients_slice<F: Field>(coeffs: &[F::Value]) -> &[F::Value] {
     coeffs[1..]

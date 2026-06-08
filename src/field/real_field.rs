@@ -1,6 +1,6 @@
 use super::{Field, FieldValue, SqrtResult};
 use crate::bigint::U256;
-use crate::impl_operator;
+use crate::impl_ops_forward;
 use crate::random;
 use std::cmp::Ordering;
 use std::fmt::Display;
@@ -117,42 +117,12 @@ impl FieldValue<RealField> for RealFieldValue {
     }
 }
 
-fn add(lhs: &RealFieldValue, rhs: &RealFieldValue) -> RealFieldValue {
-    RealFieldValue {
-        value: lhs.value + rhs.value,
-    }
-}
-
-fn sub(lhs: &RealFieldValue, rhs: &RealFieldValue) -> RealFieldValue {
-    RealFieldValue {
-        value: lhs.value - rhs.value,
-    }
-}
-
-fn mul(lhs: &RealFieldValue, rhs: &RealFieldValue) -> RealFieldValue {
-    RealFieldValue {
-        value: lhs.value * rhs.value,
-    }
-}
-
-fn div(lhs: &RealFieldValue, rhs: &RealFieldValue) -> Option<RealFieldValue> {
-    if rhs.is_additive_identity() {
-        None
-    } else {
-        Some(RealFieldValue {
-            value: lhs.value / rhs.value,
-        })
-    }
-}
-
-impl_operator!(Add, add, add, RealFieldValue, RealFieldValue);
-impl_operator!(Sub, sub, sub, RealFieldValue, RealFieldValue);
-impl_operator!(Mul, mul, mul, RealFieldValue, RealFieldValue);
-impl_operator!(Div, div, div, RealFieldValue, Option<RealFieldValue>);
-
-impl AddAssign for RealFieldValue {
-    fn add_assign(&mut self, other: Self) {
-        self.value += other.value;
+impl Add<&RealFieldValue> for &RealFieldValue {
+    type Output = RealFieldValue;
+    fn add(self, other: &RealFieldValue) -> Self::Output {
+        RealFieldValue {
+            value: self.value + other.value,
+        }
     }
 }
 
@@ -162,9 +132,12 @@ impl AddAssign<&Self> for RealFieldValue {
     }
 }
 
-impl SubAssign for RealFieldValue {
-    fn sub_assign(&mut self, other: Self) {
-        self.value -= other.value;
+impl Sub<&RealFieldValue> for &RealFieldValue {
+    type Output = RealFieldValue;
+    fn sub(self, other: &RealFieldValue) -> Self::Output {
+        RealFieldValue {
+            value: self.value - other.value,
+        }
     }
 }
 
@@ -188,9 +161,12 @@ impl Neg for &RealFieldValue {
     }
 }
 
-impl MulAssign for RealFieldValue {
-    fn mul_assign(&mut self, other: Self) {
-        self.value *= other.value;
+impl Mul<&RealFieldValue> for &RealFieldValue {
+    type Output = RealFieldValue;
+    fn mul(self, other: &RealFieldValue) -> Self::Output {
+        RealFieldValue {
+            value: self.value * other.value,
+        }
     }
 }
 
@@ -199,6 +175,24 @@ impl MulAssign<&Self> for RealFieldValue {
         self.value *= other.value;
     }
 }
+
+impl Div<&RealFieldValue> for &RealFieldValue {
+    type Output = Option<RealFieldValue>;
+    fn div(self, divisor: &RealFieldValue) -> Self::Output {
+        if divisor.is_additive_identity() {
+            None
+        } else {
+            Some(RealFieldValue {
+                value: self.value / divisor.value,
+            })
+        }
+    }
+}
+
+impl_ops_forward!(commutative RealFieldValue, _, _, Add, add, AddAssign, add_assign);
+impl_ops_forward!(RealFieldValue, _, _, Sub, sub, SubAssign, sub_assign);
+impl_ops_forward!(commutative RealFieldValue, _, _, Mul, mul, MulAssign, mul_assign);
+impl_ops_forward!(RealFieldValue, RealFieldValue, Option<RealFieldValue>, Div, div);
 
 impl RealFieldValue {
     pub fn sin(&self) -> Self {

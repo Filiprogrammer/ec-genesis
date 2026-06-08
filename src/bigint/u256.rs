@@ -1,6 +1,6 @@
 use super::u512::U512;
-use super::uint::impl_bigint_op;
 use super::uint::{NonZeroUInt, NonZeroUIntWithInfinity, UInt};
+use crate::impl_ops_forward;
 use std::ops::{Mul, MulAssign};
 
 pub type U256 = UInt<4>;
@@ -129,7 +129,7 @@ const impl MulAssign<&Self> for U256 {
     }
 }
 
-impl_bigint_op!(U256, U256, Mul, mul, MulAssign, mul_assign);
+impl_ops_forward!(commutative const U256, _, _, Mul, mul, MulAssign, mul_assign);
 
 pub struct U256DivisorU128 {
     divisor: u128,

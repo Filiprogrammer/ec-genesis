@@ -1,5 +1,5 @@
 use super::int::Int;
-use crate::impl_operator;
+use crate::impl_ops_forward;
 use std::cmp::Ordering;
 use std::fmt::{Display, LowerHex, Write};
 use std::marker::ConstParamTy;
@@ -506,44 +506,6 @@ const impl<const N: usize> PartialOrd for UInt<N> {
     }
 }
 
-// This macro assumes that the following is already implemented:
-// - <&$size> for &UInt<N>
-// - Assign<&$size> for UInt<N>
-macro_rules! impl_bigint_op {
-    ($for:ty, $size:ty, $trait:ident, $fn:ident, $assign_trait:ident, $assign_fn:ident $(, $($generic:tt)+)?) => {
-        const impl$(<$($generic)*>)? $trait<$size> for $for {
-            type Output = $for;
-            fn $fn(mut self, other: $size) -> Self::Output {
-                self.$assign_fn(&other); // Forwards to Assign<&$size> for UInt<N>
-                self
-            }
-        }
-
-        const impl$(<$($generic)*>)? $trait<&$size> for $for {
-            type Output = $for;
-            fn $fn(mut self, other: &$size) -> Self::Output {
-                self.$assign_fn(other); // Forwards to Assign<&$size> for UInt<N>
-                self
-            }
-        }
-
-        const impl$(<$($generic)*>)? $assign_trait<$size> for $for {
-            fn $assign_fn(&mut self, other: $size) {
-                self.$assign_fn(&other); // Forwards to Assign<&$size> for UInt<N>
-            }
-        }
-
-        const impl$(<$($generic)*>)? $trait<$size> for &$for {
-            type Output = $for;
-            fn $fn(self, other: $size) -> Self::Output {
-                self.$fn(&other) // Forwards to <&$size> for &UInt<N>
-            }
-        }
-    };
-}
-
-pub(super) use impl_bigint_op;
-
 const impl<const N: usize> Add<&u32> for &UInt<N> {
     type Output = UInt<N>;
     fn add(self, other: &u32) -> Self::Output {
@@ -619,11 +581,11 @@ const impl<const N: usize> AddAssign<&Int<N>> for UInt<N> {
     }
 }
 
-impl_bigint_op!(UInt<N>, u32, Add, add, AddAssign, add_assign, const N: usize);
-impl_bigint_op!(UInt<N>, u64, Add, add, AddAssign, add_assign, const N: usize);
-impl_bigint_op!(UInt<N>, u128, Add, add, AddAssign, add_assign, const N: usize);
-impl_bigint_op!(UInt<N>, UInt<N>, Add, add, AddAssign, add_assign, const N: usize);
-impl_bigint_op!(UInt<N>, Int<N>, Add, add, AddAssign, add_assign, const N: usize);
+impl_ops_forward!(const UInt<N>, u32, _, Add, add, AddAssign, add_assign, const N: usize);
+impl_ops_forward!(const UInt<N>, u64, _, Add, add, AddAssign, add_assign, const N: usize);
+impl_ops_forward!(const UInt<N>, u128, _, Add, add, AddAssign, add_assign, const N: usize);
+impl_ops_forward!(commutative const UInt<N>, _, _, Add, add, AddAssign, add_assign, const N: usize);
+impl_ops_forward!(const UInt<N>, Int<N>, _, Add, add, AddAssign, add_assign, const N: usize);
 
 const impl<const N: usize> Sub<&u32> for &UInt<N> {
     type Output = UInt<N>;
@@ -703,11 +665,11 @@ const impl<const N: usize> SubAssign<&Int<N>> for UInt<N> {
     }
 }
 
-impl_bigint_op!(UInt<N>, u32, Sub, sub, SubAssign, sub_assign, const N: usize);
-impl_bigint_op!(UInt<N>, u64, Sub, sub, SubAssign, sub_assign, const N: usize);
-impl_bigint_op!(UInt<N>, u128, Sub, sub, SubAssign, sub_assign, const N: usize);
-impl_bigint_op!(UInt<N>, UInt<N>, Sub, sub, SubAssign, sub_assign, const N: usize);
-impl_bigint_op!(UInt<N>, Int<N>, Sub, sub, SubAssign, sub_assign, const N: usize);
+impl_ops_forward!(const UInt<N>, u32, _, Sub, sub, SubAssign, sub_assign, const N: usize);
+impl_ops_forward!(const UInt<N>, u64, _, Sub, sub, SubAssign, sub_assign, const N: usize);
+impl_ops_forward!(const UInt<N>, u128, _, Sub, sub, SubAssign, sub_assign, const N: usize);
+impl_ops_forward!(const UInt<N>, _, _, Sub, sub, SubAssign, sub_assign, const N: usize);
+impl_ops_forward!(const UInt<N>, Int<N>, _, Sub, sub, SubAssign, sub_assign, const N: usize);
 
 const impl<const N: usize> Mul<&u32> for &UInt<N> {
     type Output = UInt<N>;
@@ -770,9 +732,9 @@ const impl<const N: usize> MulAssign<&u128> for UInt<N> {
     }
 }
 
-impl_bigint_op!(UInt<N>, u32, Mul, mul, MulAssign, mul_assign, const N: usize);
-impl_bigint_op!(UInt<N>, u64, Mul, mul, MulAssign, mul_assign, const N: usize);
-impl_bigint_op!(UInt<N>, u128, Mul, mul, MulAssign, mul_assign, const N: usize);
+impl_ops_forward!(const UInt<N>, u32, _, Mul, mul, MulAssign, mul_assign, const N: usize);
+impl_ops_forward!(const UInt<N>, u64, _, Mul, mul, MulAssign, mul_assign, const N: usize);
+impl_ops_forward!(const UInt<N>, u128, _, Mul, mul, MulAssign, mul_assign, const N: usize);
 
 const impl<const N: usize> Div<&u32> for &UInt<N> {
     type Output = UInt<N>;
@@ -829,22 +791,24 @@ const impl<const N: usize> DivAssign<&Self> for UInt<N> {
     }
 }
 
-impl_bigint_op!(UInt<N>, u32, Div, div, DivAssign, div_assign, const N: usize);
-impl_bigint_op!(UInt<N>, u64, Div, div, DivAssign, div_assign, const N: usize);
-impl_bigint_op!(UInt<N>, u128, Div, div, DivAssign, div_assign, const N: usize);
-impl_bigint_op!(UInt<N>, UInt<N>, Div, div, DivAssign, div_assign, const N: usize);
+impl_ops_forward!(const UInt<N>, u32, _, Div, div, DivAssign, div_assign, const N: usize);
+impl_ops_forward!(const UInt<N>, u64, _, Div, div, DivAssign, div_assign, const N: usize);
+impl_ops_forward!(const UInt<N>, u128, _, Div, div, DivAssign, div_assign, const N: usize);
+impl_ops_forward!(const UInt<N>, _, _, Div, div, DivAssign, div_assign, const N: usize);
 
-const fn rem_u32<const N: usize>(dividend: &UInt<N>, divisor: &u32) -> u32 {
-    dividend.divrem_64(*divisor as u64).1 as u32
+const impl<const N: usize> Rem<&u32> for &UInt<N> {
+    type Output = u32;
+    fn rem(self, divisor: &u32) -> Self::Output {
+        self.divrem_64(*divisor as u64).1 as u32
+    }
 }
 
-impl_operator!(const Rem, rem, rem_u32, UInt<N>, u32, u32, const N: usize);
-
-const fn rem_u64<const N: usize>(dividend: &UInt<N>, divisor: &u64) -> u64 {
-    dividend.divrem_64(*divisor).1
+const impl<const N: usize> Rem<&u64> for &UInt<N> {
+    type Output = u64;
+    fn rem(self, divisor: &u64) -> Self::Output {
+        self.divrem_64(*divisor).1
+    }
 }
-
-impl_operator!(const Rem, rem, rem_u64, UInt<N>, u64, u64, const N: usize);
 
 const impl<const N: usize> Rem<&UInt<N>> for &UInt<N> {
     type Output = UInt<N>;
@@ -860,7 +824,9 @@ const impl<const N: usize> RemAssign<&Self> for UInt<N> {
     }
 }
 
-impl_bigint_op!(UInt<N>, UInt<N>, Rem, rem, RemAssign, rem_assign, const N: usize);
+impl_ops_forward!(const UInt<N>, u32, u32, Rem, rem, const N: usize);
+impl_ops_forward!(const UInt<N>, u64, u64, Rem, rem, const N: usize);
+impl_ops_forward!(const UInt<N>, _, _, Rem, rem, RemAssign, rem_assign, const N: usize);
 
 // TODO: This could be moved to a macro
 const impl<const N: usize> BitAnd<u128> for UInt<N> {
@@ -903,7 +869,7 @@ const impl<const N: usize> BitAndAssign<&Self> for UInt<N> {
     }
 }
 
-impl_bigint_op!(UInt<N>, UInt<N>, BitAnd, bitand, BitAndAssign, bitand_assign, const N: usize);
+impl_ops_forward!(commutative const UInt<N>, _, _, BitAnd, bitand, BitAndAssign, bitand_assign, const N: usize);
 
 const impl<const N: usize> Not for UInt<N> {
     type Output = UInt<N>;
