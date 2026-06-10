@@ -166,7 +166,7 @@ mod u128_impl {
 
     pub(super) const fn modmul<const P: U256>(a: &u128, b: &u128) -> u128 {
         let full_product = U256::from(a.widening_mul(*b));
-        U256::divrem_128_q128_const::<P>(&full_product).1
+        full_product.divrem_128_q128_const::<P>().1
     }
 
     impl_modmulinv!(u128);
@@ -181,7 +181,7 @@ mod u256_impl {
 
     pub(super) const fn modmul<const P: U256>(a: &U256, b: &U256) -> U256 {
         let full_product = U512::from(a.widening_mul(b));
-        U512::divrem_256_q256_const::<P>(&full_product).1
+        full_product.divrem_256_q256_const::<P>().1
     }
 
     impl_modmulinv!(U256);
