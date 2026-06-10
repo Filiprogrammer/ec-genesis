@@ -61,7 +61,7 @@ impl U512 {
         // z1 = z3 - z2 - z0
         let (z1l, z1h) = Self::from(z3).wrapping_sub(&z2).wrapping_sub(&z0).into();
 
-        // result = (z2 << 256) + (z1 << 128) + z0
+        // result = (z2 << 512) + (z1 << 256) + z0
         let (z0l, z0h) = z0.into();
         let (z0h, carry) = z0h.overflowing_add(&z1l);
         z2 += z1h + carry as u64;
