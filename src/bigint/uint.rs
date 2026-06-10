@@ -723,10 +723,7 @@ const impl<const N: usize> Mul<&u64> for &UInt<N> {
         let mut result = UInt::MIN;
         let mut carry = 0u64;
         for i in 0..N {
-            let (lo, hi) = self.0[i].widening_mul(*other);
-            let (t, overflow) = lo.overflowing_add(carry);
-            result.0[i] = t;
-            carry = hi + overflow as u64;
+            (result.0[i], carry) = self.0[i].carrying_mul(*other, carry);
         }
 
         assert!(carry == 0, "multiplication must not overflow");
@@ -764,10 +761,7 @@ const impl<const N: usize> MulAssign<&u64> for UInt<N> {
     fn mul_assign(&mut self, other: &u64) {
         let mut carry = 0u64;
         for i in 0..N {
-            let (lo, hi) = self.0[i].widening_mul(*other);
-            let (t, overflow) = lo.overflowing_add(carry);
-            self.0[i] = t;
-            carry = hi + overflow as u64;
+            (self.0[i], carry) = self.0[i].carrying_mul(*other, carry);
         }
 
         assert!(carry == 0, "multiplication must not overflow");
