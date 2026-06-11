@@ -737,8 +737,8 @@ const impl<const N: usize> Mul<&u128> for &UInt<N> {
         // TODO: Simplify to `let mut result = [0; N + 2]` once feature(min_generic_const_args, generic_const_args, inherent_associated_types) is ready
         let mut result = [0; 10];
         for i in 0..N {
-            let (lo, carry) = self.0[i].widening_mul(*other as u64);
-            result[i] += lo;
+            let (lo, carry) = self.0[i].carrying_mul(*other as u64, result[i]);
+            result[i] = lo;
 
             let (lo, hi) = self.0[i].widening_mul((other >> 64) as u64);
             let (t1, overflow1) = result[i + 1].overflowing_add(lo);
