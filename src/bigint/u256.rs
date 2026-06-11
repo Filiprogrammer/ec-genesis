@@ -18,7 +18,7 @@ macro_rules! divrem_128_q128 {
         let (mut q, _) = $dividend.widening_mul(&$mu).1.into();
 
         // r_hat = x - q_hat * divisor
-        let mut r = $dividend - Self::from(q.widening_mul($divisor));
+        let mut r = $dividend - Self::from(q.carrying_mul($divisor, 0));
 
         // In case of an approximation error, r_hat will be in the interval [divisor, 2*divisor).
         if r >= $divisor {

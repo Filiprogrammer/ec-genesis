@@ -51,7 +51,7 @@ pub fn frobenius_trace<const P: U256>(
     // Overflow-free computation of 4 * sqrt(p) rounded down to the next integer
     let psqrt = P.isqrt();
     let hasse_bound_width =
-        (U256::from(psqrt) << 2) + ((P - U256::from(psqrt.widening_mul(psqrt))) << 1) / psqrt;
+        (U256::from(psqrt) << 2) + ((P - U256::from(psqrt.carrying_mul(psqrt, 0))) << 1) / psqrt;
 
     let mut l = 2;
     let mut congruences = ChineseRemainderTheorem::new(t2, l);

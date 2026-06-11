@@ -165,7 +165,7 @@ mod u128_impl {
     impl_modsub!(#[inline(always)], u128);
 
     pub(super) const fn modmul<const P: U256>(a: &u128, b: &u128) -> u128 {
-        let full_product = U256::from(a.widening_mul(*b));
+        let full_product = U256::from(a.carrying_mul(*b, 0));
         full_product.divrem_128_q128_const::<P>().1
     }
 

@@ -15,8 +15,7 @@
     const_unsigned_bigint_helpers,
     derive_const,
     funnel_shifts,
-    get_set_bit,
-    widening_mul
+    get_set_bit
 )]
 
 pub mod bigint;
