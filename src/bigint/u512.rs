@@ -91,21 +91,21 @@ impl U512 {
     }
 }
 
-impl const From<U256> for U512 {
+const impl From<U256> for U512 {
     fn from(value: U256) -> Self {
         let (a, b) = value.into();
         (a, b, 0, 0).into()
     }
 }
 
-impl const From<&U256> for U512 {
+const impl From<&U256> for U512 {
     fn from(value: &U256) -> Self {
         let (a, b) = value.into();
         (a, b, 0, 0).into()
     }
 }
 
-impl const From<(u128, u128, u128, u128)> for U512 {
+const impl From<(u128, u128, u128, u128)> for U512 {
     fn from(x: (u128, u128, u128, u128)) -> Self {
         Self([
             x.0 as u64,
@@ -120,7 +120,7 @@ impl const From<(u128, u128, u128, u128)> for U512 {
     }
 }
 
-impl const From<(U256, U256)> for U512 {
+const impl From<(U256, U256)> for U512 {
     fn from(x: (U256, U256)) -> Self {
         Self([
             x.0.0[0], x.0.0[1], x.0.0[2], x.0.0[3], x.1.0[0], x.1.0[1], x.1.0[2], x.1.0[3],
@@ -128,19 +128,19 @@ impl const From<(U256, U256)> for U512 {
     }
 }
 
-impl const From<U512> for (u128, u128, u128, u128) {
+const impl From<U512> for (u128, u128, u128, u128) {
     fn from(value: U512) -> Self {
         (&value).into()
     }
 }
 
-impl const From<U512> for (U256, U256) {
+const impl From<U512> for (U256, U256) {
     fn from(value: U512) -> Self {
         (&value).into()
     }
 }
 
-impl const From<&U512> for (u128, u128, u128, u128) {
+const impl From<&U512> for (u128, u128, u128, u128) {
     fn from(value: &U512) -> Self {
         (
             value.0[0] as u128 | ((value.0[1] as u128) << 64),
@@ -151,7 +151,7 @@ impl const From<&U512> for (u128, u128, u128, u128) {
     }
 }
 
-impl const From<&U512> for (U256, U256) {
+const impl From<&U512> for (U256, U256) {
     fn from(value: &U512) -> Self {
         (
             U256::new([value.0[0], value.0[1], value.0[2], value.0[3]]),
@@ -160,13 +160,13 @@ impl const From<&U512> for (U256, U256) {
     }
 }
 
-impl const PartialEq<U256> for U512 {
+const impl PartialEq<U256> for U512 {
     fn eq(&self, other: &U256) -> bool {
         self.0[4..] == [0; 4] && (self.0[0..3] == other.0)
     }
 }
 
-impl const PartialOrd<U256> for U512 {
+const impl PartialOrd<U256> for U512 {
     fn partial_cmp(&self, other: &U256) -> Option<Ordering> {
         let mut i = 8;
         while i > 4 {
@@ -181,7 +181,7 @@ impl const PartialOrd<U256> for U512 {
     }
 }
 
-impl const Add<&U256> for &U512 {
+const impl Add<&U256> for &U512 {
     type Output = U512;
     fn add(self, other: &U256) -> Self::Output {
         let mut result = U512::MIN;
@@ -191,7 +191,7 @@ impl const Add<&U256> for &U512 {
     }
 }
 
-impl const AddAssign<&U256> for U512 {
+const impl AddAssign<&U256> for U512 {
     fn add_assign(&mut self, other: &U256) {
         let carry = additive_op!(U256, carrying_add, self, *other).1;
         assert!(!carry, "addition must not overflow");
@@ -200,7 +200,7 @@ impl const AddAssign<&U256> for U512 {
 
 impl_bigint_op!(U512, U256, Add, add, AddAssign, add_assign);
 
-impl const Sub<&U256> for &U512 {
+const impl Sub<&U256> for &U512 {
     type Output = U512;
     fn sub(self, other: &U256) -> Self::Output {
         let mut result = U512::MIN;
@@ -210,7 +210,7 @@ impl const Sub<&U256> for &U512 {
     }
 }
 
-impl const SubAssign<&U256> for U512 {
+const impl SubAssign<&U256> for U512 {
     fn sub_assign(&mut self, other: &U256) {
         let borrow = additive_op!(U256, borrowing_sub, self, *other).1;
         assert!(!borrow, "subtraction must not overflow");
@@ -219,7 +219,7 @@ impl const SubAssign<&U256> for U512 {
 
 impl_bigint_op!(U512, U256, Sub, sub, SubAssign, sub_assign);
 
-impl const Mul<&U256> for &U512 {
+const impl Mul<&U256> for &U512 {
     type Output = U512;
     fn mul(self, other: &U256) -> Self::Output {
         // TODO: Implement this efficiently
@@ -228,21 +228,21 @@ impl const Mul<&U256> for &U512 {
     }
 }
 
-impl const Mul<&U512> for &U512 {
+const impl Mul<&U512> for &U512 {
     type Output = U512;
     fn mul(self, other: &U512) -> Self::Output {
         self.checked_mul(other).expect("multiplication must not overflow")
     }
 }
 
-impl const MulAssign<&U256> for U512 {
+const impl MulAssign<&U256> for U512 {
     fn mul_assign(&mut self, other: &U256) {
         // TODO: Implement this efficiently without allocating a new U512
         *self = &*self * other;
     }
 }
 
-impl const MulAssign<&Self> for U512 {
+const impl MulAssign<&Self> for U512 {
     fn mul_assign(&mut self, other: &Self) {
         // TODO: Implement this efficiently without allocating a new U512
         *self = self.checked_mul(other).expect("multiplication must not overflow");
@@ -257,7 +257,7 @@ pub struct U512DivisorU256 {
     mu: U512,
 }
 
-impl const From<U256> for U512DivisorU256 {
+const impl From<U256> for U512DivisorU256 {
     fn from(divisor: U256) -> Self {
         let mu = div_2pow512_u256(&divisor);
         Self { divisor, mu }

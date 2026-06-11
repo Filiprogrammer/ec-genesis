@@ -38,7 +38,7 @@ const impl<const N: usize> From<i128> for Int<N> {
     }
 }
 
-impl<const N: usize> const PartialEq<i128> for Int<N> {
+const impl<const N: usize> PartialEq<i128> for Int<N> {
     fn eq(&self, other: &i128) -> bool {
         let extension = if self.is_negative() { u64::MAX } else { 0 };
         &(self.0[0] as i128 | ((self.0[1] as i128) << 64)) == other
@@ -46,7 +46,7 @@ impl<const N: usize> const PartialEq<i128> for Int<N> {
     }
 }
 
-impl<const N: usize> const Neg for Int<N> {
+const impl<const N: usize> Neg for Int<N> {
     type Output = Self;
 
     fn neg(self) -> Self::Output {
