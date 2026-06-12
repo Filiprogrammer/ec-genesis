@@ -41,11 +41,7 @@ impl U256 {
             let mut carry = 0;
             for j in 0..2 {
                 let b = other.0[j * 2] as u128 | ((other.0[j * 2 + 1] as u128) << 64);
-                let (lo, hi) = a.widening_mul(b);
-                let (t1, overflow1) = result[i + j].overflowing_add(lo);
-                let (t2, overflow2) = t1.overflowing_add(carry);
-                result[i + j] = t2;
-                carry = hi + overflow1 as u128 + overflow2 as u128;
+                (result[i + j], carry) = a.carrying_mul_add(b, carry, result[i + j]);
             }
 
             result[2 + i] += carry;

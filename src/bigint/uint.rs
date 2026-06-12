@@ -257,11 +257,10 @@ impl<const N: usize> UInt<N> {
             // D4: Multiply and subtract
             let mut borrow = 0;
             for i in 0..n {
-                let (prod_lo, prod_hi) = q_hat.widening_mul(v[i]);
-                let (t1, overflow1) = u[i + j].overflowing_sub(prod_lo);
-                let (t2, overflow2) = t1.overflowing_sub(borrow);
-                u[i + j] = t2;
-                borrow = prod_hi + overflow1 as u64 + overflow2 as u64;
+                let (prod_lo, prod_hi) = q_hat.carrying_mul(v[i], borrow);
+                let (t, overflow) = u[i + j].overflowing_sub(prod_lo);
+                u[i + j] = t;
+                borrow = prod_hi + overflow as u64;
             }
 
             let (sub, overflow) = u[n + j].overflowing_sub(borrow);
@@ -739,12 +738,8 @@ const impl<const N: usize> Mul<&u128> for &UInt<N> {
         for i in 0..N {
             let (lo, carry) = self.0[i].carrying_mul(*other as u64, result[i]);
             result[i] = lo;
-
-            let (lo, hi) = self.0[i].widening_mul((other >> 64) as u64);
-            let (t1, overflow1) = result[i + 1].overflowing_add(lo);
-            let (t2, overflow2) = t1.overflowing_add(carry);
-            result[i + 1] = t2;
-            result[i + 2] += hi + overflow1 as u64 + overflow2 as u64;
+            (result[i + 1], result[i + 2]) =
+                self.0[i].carrying_mul_add((other >> 64) as u64, carry, result[i + 1]);
         }
 
         UInt(result[..N].try_into().ok().unwrap())
