@@ -51,23 +51,35 @@ impl U512 {
         let (al_plus_ah, acarry) = al.overflowing_add(&ah);
         let (bl_plus_bh, bcarry) = bl.overflowing_add(&bh);
         let mut z3 = al_plus_ah.widening_mul(&bl_plus_bh);
+        let mut z1carry = 0;
         if acarry {
-            z3.1 = z3.1.wrapping_add(&bl_plus_bh);
+            let tcarry;
+            (z3.1, tcarry) = z3.1.overflowing_add(&bl_plus_bh);
+            z1carry += tcarry as u64;
         }
         if bcarry {
-            z3.1 = z3.1.wrapping_add(&al_plus_ah);
+            let tcarry;
+            (z3.1, tcarry) = z3.1.overflowing_add(&al_plus_ah);
+            z1carry += tcarry as u64;
         }
+        z1carry += (acarry && bcarry) as u64;
 
         // z1 = z3 - z2 - z0
-        let (z1l, z1h) = Self::from(z3).wrapping_sub(&z2).wrapping_sub(&z0).into();
+        let (z1, tborrow) = Self::from(z3).overflowing_sub(&z2);
+        z1carry -= tborrow as u64;
+        let (z1, tborrow) = z1.overflowing_sub(&z0);
+        z1carry -= tborrow as u64;
 
         // result = (z2 << 512) + (z1 << 256) + z0
         let (z0l, z0h) = z0.into();
+        let (z1l, z1h) = z1.into();
         let (z0h, carry) = z0h.overflowing_add(&z1l);
         z2 += z1h;
         z2 += carry as u64;
+        let (z2l, mut z2h) = z2.into();
+        z2h += z1carry;
 
-        ((z0l, z0h).into(), z2)
+        ((z0l, z0h).into(), (z2l, z2h).into())
     }
 
     pub const fn wrapping_mul(&self, other: &Self) -> Self {
