@@ -34,8 +34,9 @@ macro_rules! divrem_128_q128 {
 }
 
 impl U256 {
-    pub const fn widening_mul(&self, other: &Self) -> (Self, Self) {
-        let mut result = [0u128; 4];
+    pub const fn carrying_mul(&self, other: &Self, carry: &Self) -> (Self, Self) {
+        let (carry_lo, carry_hi) = carry.into();
+        let mut result = [carry_lo, carry_hi, 0, 0];
         for i in 0..2 {
             let a = self.0[i * 2] as u128 | ((self.0[i * 2 + 1] as u128) << 64);
             let mut carry = 0;
@@ -49,6 +50,10 @@ impl U256 {
 
         let [a, b, c, d] = result;
         ((a, b).into(), (c, d).into())
+    }
+
+    pub const fn widening_mul(&self, other: &Self) -> (Self, Self) {
+        self.carrying_mul(other, &Self::MIN)
     }
 
     pub const fn wrapping_mul(&self, other: &Self) -> Self {

@@ -37,7 +37,7 @@ macro_rules! divrem_256_q256 {
 
 impl U512 {
     // Wide multiplication using Karatsuba's algorithm for better performance
-    pub const fn widening_mul(&self, other: &Self) -> (Self, Self) {
+    pub const fn carrying_mul(&self, other: &Self, carry: &Self) -> (Self, Self) {
         let (al, ah) = self.into();
         let (bl, bh) = other.into();
 
@@ -73,13 +73,18 @@ impl U512 {
         // result = (z2 << 512) + (z1 << 256) + z0
         let (z0l, z0h) = z0.into();
         let (z1l, z1h) = z1.into();
-        let (z0h, carry) = z0h.overflowing_add(&z1l);
+        let (z0h, z0carry1) = z0h.overflowing_add(&z1l);
+        let (z0, z0carry2) = Self::from((z0l, z0h)).overflowing_add(carry);
         z2 += z1h;
-        z2 += carry as u64;
+        z2 += z0carry1 as u64 + z0carry2 as u64;
         let (z2l, mut z2h) = z2.into();
         z2h += z1carry;
 
-        ((z0l, z0h).into(), (z2l, z2h).into())
+        (z0, (z2l, z2h).into())
+    }
+
+    pub const fn widening_mul(&self, other: &Self) -> (Self, Self) {
+        self.carrying_mul(other, &Self::MIN)
     }
 
     pub const fn wrapping_mul(&self, other: &Self) -> Self {
