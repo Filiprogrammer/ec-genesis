@@ -64,7 +64,8 @@ impl U512 {
         // result = (z2 << 512) + (z1 << 256) + z0
         let (z0l, z0h) = z0.into();
         let (z0h, carry) = z0h.overflowing_add(&z1l);
-        z2 += z1h + carry as u64;
+        z2 += z1h;
+        z2 += carry as u64;
 
         ((z0l, z0h).into(), z2)
     }
