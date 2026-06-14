@@ -174,13 +174,13 @@ mod u128_impl {
 }
 
 mod u256_impl {
-    use crate::bigint::{U256, U512};
+    use crate::bigint::U256;
 
     impl_modadd!(U256);
     impl_modsub!(U256);
 
     pub(super) const fn modmul<const P: U256>(a: &U256, b: &U256) -> U256 {
-        let full_product = U512::from(a.widening_mul(b));
+        let full_product = a.widening_mul(b);
         full_product.divrem_256_q256_const::<P>().1
     }
 

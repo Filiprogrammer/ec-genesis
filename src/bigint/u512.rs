@@ -17,10 +17,10 @@ macro_rules! divrem_256_q256 {
 
         // q_hat = (x * mu) >> 512
         // q_hat is guaranteed to fit within 256 bits due to the earlier assert!(hi < DIVISOR).
-        let (mut q, _) = $dividend.widening_mul(&$mu).1.into();
+        let (mut q, _) = $dividend.carrying_mul(&$mu, &Self::MIN).1.into();
 
         // r_hat = x - q_hat * divisor
-        let mut r = $dividend - Self::from(q.widening_mul($divisor));
+        let mut r = $dividend - q.widening_mul($divisor);
 
         // In case of an approximation error, r_hat will be in the interval [divisor, 2*divisor).
         if &r >= $divisor {
@@ -43,15 +43,15 @@ impl U512 {
         let (bl, bh) = other.into();
 
         // z0 = al * bl
-        let z0 = Self::from(al.widening_mul(&bl));
+        let z0 = al.widening_mul(&bl);
 
         // z2 = ah * bh
-        let mut z2 = Self::from(ah.widening_mul(&bh));
+        let mut z2 = ah.widening_mul(&bh);
 
         // z3 = (al + ah) * (bl + bh)
         let (al_plus_ah, acarry) = al.overflowing_add(&ah);
         let (bl_plus_bh, bcarry) = bl.overflowing_add(&bh);
-        let mut z3 = al_plus_ah.widening_mul(&bl_plus_bh);
+        let mut z3 = al_plus_ah.carrying_mul(&bl_plus_bh, &U256::MIN);
         let mut z1carry = 0;
         if acarry {
             let tcarry;
@@ -90,11 +90,11 @@ impl U512 {
     }
 
     pub const fn wrapping_mul(&self, other: &Self) -> Self {
-        self.widening_mul(other).0
+        self.carrying_mul(other, &Self::MIN).0
     }
 
     pub const fn checked_mul(&self, other: &Self) -> Option<Self> {
-        let (lo, hi) = self.widening_mul(other);
+        let (lo, hi) = self.carrying_mul(other, &Self::MIN);
         if hi.is_zero() { Some(lo) } else { None }
     }
 
@@ -302,7 +302,7 @@ const fn div_2pow512_u256(m: &U256) -> U512 {
         let error = (&mu * m).wrapping_neg();
 
         // correction = (error * mu_approx) >> 512
-        let (correction, _) = error.widening_mul(&mu).1.into();
+        let (correction, _) = error.carrying_mul(&mu, &U512::MIN).1.into();
 
         if correction.is_zero() {
             break;

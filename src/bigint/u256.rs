@@ -1,3 +1,4 @@
+use super::u512::U512;
 use super::uint::impl_bigint_op;
 use super::uint::{NonZeroUInt, NonZeroUIntWithInfinity, UInt};
 use std::ops::{Mul, MulAssign};
@@ -15,7 +16,7 @@ macro_rules! divrem_128_q128 {
 
         // q_hat = (x * mu) >> 256
         // q_hat is guaranteed to fit within 128 bits due to the earlier assert!(hi < DIVISOR).
-        let (mut q, _) = $dividend.widening_mul(&$mu).1.into();
+        let (mut q, _) = $dividend.carrying_mul(&$mu, &Self::MIN).1.into();
 
         // r_hat = x - q_hat * divisor
         let mut r = $dividend - Self::from(q.carrying_mul($divisor, 0));
@@ -34,6 +35,7 @@ macro_rules! divrem_128_q128 {
 }
 
 impl U256 {
+    #[inline(always)]
     pub const fn carrying_mul(&self, other: &Self, carry: &Self) -> (Self, Self) {
         let (carry_lo, carry_hi) = carry.into();
         let mut result = [carry_lo, carry_hi, 0, 0];
@@ -52,16 +54,17 @@ impl U256 {
         ((a, b).into(), (c, d).into())
     }
 
-    pub const fn widening_mul(&self, other: &Self) -> (Self, Self) {
-        self.carrying_mul(other, &Self::MIN)
+    #[inline]
+    pub const fn widening_mul(&self, other: &Self) -> U512 {
+        self.carrying_mul(other, &Self::MIN).into()
     }
 
     pub const fn wrapping_mul(&self, other: &Self) -> Self {
-        self.widening_mul(other).0
+        self.carrying_mul(other, &Self::MIN).0
     }
 
     pub const fn checked_mul(&self, other: &Self) -> Option<Self> {
-        let (lo, hi) = self.widening_mul(other);
+        let (lo, hi) = self.carrying_mul(other, &Self::MIN);
         if hi.is_zero() { Some(lo) } else { None }
     }
 
@@ -160,7 +163,7 @@ const fn div_2pow256_u128(m: u128) -> U256 {
         let error = mu.wrapping_mul(&m.into()).wrapping_neg();
 
         // correction = (error * mu_approx) >> 256
-        let (correction, _) = error.widening_mul(&mu).1.into();
+        let (correction, _) = error.carrying_mul(&mu, &U256::MIN).1.into();
 
         if correction == 0 {
             break;
