@@ -49,17 +49,19 @@ macro_rules! impl_ops_forward {
     (@impl [$($const:tt)?] [$($comm:tt)?] $lhs:ty, $rhs:ty, $out:ty, $trait:ident, $fn:ident, $assign_trait:ident, $assign_fn:ident $(, $($generic:tt)+)?) => {
         $($const)? impl$(<$($generic)*>)? $trait<$rhs> for $lhs {
             type Output = $lhs;
-            fn $fn(mut self, other: $rhs) -> Self::Output {
-                self.$assign_fn(&other); // Forwards to Assign<&$rhs> for $lhs
-                self
+            fn $fn(self, other: $rhs) -> Self::Output {
+                let mut ret = self; // TODO: Remove ret and make self mutable once the compiler optimizes it properly
+                ret.$assign_fn(&other); // Forwards to Assign<&$rhs> for $lhs
+                ret
             }
         }
 
         $($const)? impl$(<$($generic)*>)? $trait<&$rhs> for $lhs {
             type Output = $lhs;
-            fn $fn(mut self, other: &$rhs) -> Self::Output {
-                self.$assign_fn(other); // Forwards to Assign<&$rhs> for $lhs
-                self
+            fn $fn(self, other: &$rhs) -> Self::Output {
+                let mut ret = self; // TODO: Remove ret and make self mutable once the compiler optimizes it properly
+                ret.$assign_fn(other); // Forwards to Assign<&$rhs> for $lhs
+                ret
             }
         }
 
@@ -93,9 +95,10 @@ macro_rules! impl_ops_forward {
     (@impl_ref_own [$($const:tt)?] [commutative] $lhs:ty, $rhs:ty, $out:ty, $trait:ident, $fn:ident, $assign_fn:ident $(, $($generic:tt)+)?) => {
         $($const)? impl$(<$($generic)*>)? $trait<$rhs> for &$lhs {
             type Output = $lhs;
-            fn $fn(self, mut other: $rhs) -> Self::Output {
-                other.$assign_fn(self);
-                other
+            fn $fn(self, other: $rhs) -> Self::Output {
+                let mut ret = other; // TODO: Remove ret and make self mutable once the compiler optimizes it properly
+                ret.$assign_fn(self);
+                ret
             }
         }
     };
