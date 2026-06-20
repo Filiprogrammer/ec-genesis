@@ -57,8 +57,8 @@ Polynomial Root Finding:
 ## Prerequisites
 
 This library relies on unstable Rust features only available in the Nightly release channel.
-Additionally, the unmerged [`feature(get_set_bit)`](https://github.com/rust-lang/rust/pull/147696) is required.
-Until it is merged, the Rust toolchain with the `feature(get_set_bit)` PR applied must be built from source.
+Additionally, the unmerged [`feature(get_set_bit)`](https://github.com/rust-lang/rust/pull/147696) and [const Iterator for Range](https://github.com/rust-lang/rust/pull/156216) pull requests are required.
+Until they are merged, the Rust toolchain with these PRs applied must be built from source.
 For build instructions refer to [Installing from Source](https://github.com/rust-lang/rust/blob/main/INSTALL.md).
 
 ## Run tests
