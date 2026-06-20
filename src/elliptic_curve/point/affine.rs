@@ -211,7 +211,7 @@ where
             (Self::PointAtInfinity(_), r) | (r, Self::PointAtInfinity(_)) => r.clone(),
             (Self::Finite(pc, _), Self::Finite(qc, _)) => {
                 let s = if pc == qc {
-                    (pc.x().mul_factor(3) * pc.x() + curve.a()) / (pc.y() + pc.y())
+                    (pc.x() * 3 * pc.x() + curve.a()) / (pc.y() + pc.y())
                 } else {
                     (qc.y() - pc.y()) / (qc.x() - pc.x())
                 };

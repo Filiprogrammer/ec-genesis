@@ -243,7 +243,7 @@ impl<F: Field> UnivariatePolynomial<F> {
         let mut result = Vec::with_capacity(max(self.coefficients.len() - 1, 1));
 
         for (i, coeff) in self.coefficients.iter().enumerate().skip(1) {
-            result.push(coeff.mul_factor(i as u32));
+            result.push(coeff * (i as u32));
         }
 
         if result.is_empty() {

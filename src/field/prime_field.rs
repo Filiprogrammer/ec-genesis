@@ -99,12 +99,6 @@ impl<const P: U256> FieldValue<PrimeField<P>> for PrimeFieldValue<P> {
         self.value == 1
     }
 
-    fn mul_factor(&self, factor: u32) -> Self {
-        Self {
-            value: modular_multiply::<P>(&(U256::new([factor.into(), 0, 0, 0]) % P), &self.value),
-        }
-    }
-
     fn multiplicative_inverse(&self) -> Option<Self> {
         if self.value.is_zero() {
             return None;
@@ -198,6 +192,19 @@ const impl<const P: U256> MulAssign<&Self> for PrimeFieldValue<P> {
     }
 }
 
+const impl<const P: U256> Mul<&u32> for &PrimeFieldValue<P> {
+    type Output = PrimeFieldValue<P>;
+    #[allow(clippy::suspicious_arithmetic_impl)]
+    fn mul(self, factor: &u32) -> Self::Output {
+        PrimeFieldValue {
+            value: modular_multiply::<P>(
+                &(U256::new([(*factor).into(), 0, 0, 0]) % P),
+                &self.value,
+            ),
+        }
+    }
+}
+
 impl<const P: U256> Div<&PrimeFieldValue<P>> for &PrimeFieldValue<P> {
     type Output = Option<PrimeFieldValue<P>>;
     fn div(self, divisor: &PrimeFieldValue<P>) -> Self::Output {
@@ -208,4 +215,5 @@ impl<const P: U256> Div<&PrimeFieldValue<P>> for &PrimeFieldValue<P> {
 impl_ops_forward!(commutative const PrimeFieldValue<P>, _, _, Add, add, AddAssign, add_assign, const P: U256);
 impl_ops_forward!(const PrimeFieldValue<P>, _, _, Sub, sub, SubAssign, sub_assign, const P: U256);
 impl_ops_forward!(commutative const PrimeFieldValue<P>, _, _, Mul, mul, MulAssign, mul_assign, const P: U256);
+impl_ops_forward!(const PrimeFieldValue<P>, u32, _, Mul, mul, const P: U256);
 impl_ops_forward!(PrimeFieldValue<P>, PrimeFieldValue<P>, Option<PrimeFieldValue<P>>, Div, div, const P: U256);

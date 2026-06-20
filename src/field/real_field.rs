@@ -69,12 +69,6 @@ impl FieldValue<RealField> for RealFieldValue {
         self.value == 1.0
     }
 
-    fn mul_factor(&self, factor: u32) -> Self {
-        Self {
-            value: factor as f64 * self.value,
-        }
-    }
-
     fn multiplicative_inverse(&self) -> Option<Self> {
         if self.value == 0.0 {
             None
@@ -176,6 +170,15 @@ const impl MulAssign<&Self> for RealFieldValue {
     }
 }
 
+const impl Mul<&u32> for &RealFieldValue {
+    type Output = RealFieldValue;
+    fn mul(self, factor: &u32) -> Self::Output {
+        RealFieldValue {
+            value: *factor as f64 * self.value,
+        }
+    }
+}
+
 impl Div<&RealFieldValue> for &RealFieldValue {
     type Output = Option<RealFieldValue>;
     fn div(self, divisor: &RealFieldValue) -> Self::Output {
@@ -192,6 +195,7 @@ impl Div<&RealFieldValue> for &RealFieldValue {
 impl_ops_forward!(commutative const RealFieldValue, _, _, Add, add, AddAssign, add_assign);
 impl_ops_forward!(const RealFieldValue, _, _, Sub, sub, SubAssign, sub_assign);
 impl_ops_forward!(commutative const RealFieldValue, _, _, Mul, mul, MulAssign, mul_assign);
+impl_ops_forward!(const RealFieldValue, u32, _, Mul, mul);
 impl_ops_forward!(RealFieldValue, RealFieldValue, Option<RealFieldValue>, Div, div);
 
 impl RealFieldValue {

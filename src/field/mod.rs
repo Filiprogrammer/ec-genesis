@@ -37,6 +37,7 @@ pub trait Field:
     + for<'a> Imply<&'a Self::Value, Is: Neg<Output = Self::Value>>
     + for<'a> Imply<&'a Self::Value, Is: Mul<Self::Value, Output = Self::Value>>
     + for<'a> Imply<&'a Self::Value, Is: Mul<&'a Self::Value, Output = Self::Value>>
+    + for<'a> Imply<&'a Self::Value, Is: Mul<u32, Output = Self::Value>>
     + for<'a> Imply<&'a Self::Value, Is: Div<Self::Value, Output = Option<Self::Value>>>
     + for<'a> Imply<&'a Self::Value, Is: Div<&'a Self::Value, Output = Option<Self::Value>>>
 {
@@ -79,6 +80,7 @@ pub trait FieldValue<F: Field>:
     + for<'a> Mul<&'a Self, Output = Self>
     + MulAssign
     + for<'a> MulAssign<&'a Self>
+    + Mul<u32, Output = Self>
     + Div<Self, Output = Option<Self>>
     + for<'a> Div<&'a Self, Output = Option<Self>>
 {
@@ -87,7 +89,6 @@ pub trait FieldValue<F: Field>:
 
     fn is_additive_identity(&self) -> bool;
     fn is_multiplicative_identity(&self) -> bool;
-    fn mul_factor(&self, factor: u32) -> Self;
     fn multiplicative_inverse(&self) -> Option<Self>;
     fn sqrt(&self) -> SqrtResult<F>;
     fn is_square(&self) -> bool;

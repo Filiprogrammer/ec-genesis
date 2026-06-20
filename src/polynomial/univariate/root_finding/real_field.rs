@@ -25,7 +25,7 @@ impl FindRoots<RealField> for UnivariatePolynomial<RealField> {
                     .multiplicative_inverse()
                     .expect("leading coefficient of polynomial must not be zero");
 
-                match ((b * b) - (a * c).mul_factor(4)).sqrt() {
+                match (b * b - a * c * 4).sqrt() {
                     SqrtResult::Two(v1, v2) => vec![(v1 - b) * &two_a_inv, (v2 - b) * two_a_inv],
                     SqrtResult::One(v) => vec![(v - b) * two_a_inv],
                     SqrtResult::None => vec![],
@@ -53,7 +53,7 @@ impl FindRoots<RealField> for UnivariatePolynomial<RealField> {
                     SqrtResult::One(_) => {
                         // delta = 0
                         let x2 = q_half.cbrt();
-                        let x1 = -x2.mul_factor(2);
+                        let x1 = -&x2 * 2;
 
                         if p.is_additive_identity() && q.is_additive_identity() {
                             // x = -2 * cbrt(q/2)
@@ -70,12 +70,12 @@ impl FindRoots<RealField> for UnivariatePolynomial<RealField> {
                         // x2 = 2 * sqrt(-p/3) * cos(1/3 * acos((3q)/(2p) * sqrt(-3/p)) + (2/3)*pi)
                         // x3 = 2 * sqrt(-p/3) * cos(1/3 * acos((3q)/(2p) * sqrt(-3/p)) - (2/3)*pi)
                         let temp1 = match (-p_third).sqrt() {
-                            SqrtResult::Two(v, _) | SqrtResult::One(v) => v.mul_factor(2),
+                            SqrtResult::Two(v, _) | SqrtResult::One(v) => v * 2,
                             SqrtResult::None => unreachable!(),
                         };
                         let temp2 = match (field.value(-3.0) / &p).expect("p != 0").sqrt() {
                             SqrtResult::Two(v, _) | SqrtResult::One(v) => {
-                                (v * (q.mul_factor(3) / p.mul_factor(2)).expect("p != 0")).acos()
+                                (v * ((q * 3) / (p * 2)).expect("p != 0")).acos()
                             }
                             SqrtResult::None => unreachable!(),
                         };

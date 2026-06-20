@@ -193,9 +193,9 @@ impl<F: Field>
         let (mx, mz) = (projective_montgomery_point.x, projective_montgomery_point.z);
 
         Self {
-            x: mx.mul_factor(3) + &mz * montgomery_curve.a(),
-            y: projective_montgomery_point.y.mul_factor(3),
-            z: mz * montgomery_curve.b().mul_factor(3),
+            x: mx * 3 + &mz * montgomery_curve.a(),
+            y: projective_montgomery_point.y * 3,
+            z: mz * montgomery_curve.b() * 3,
             _curve_marker: PhantomData,
         }
     }

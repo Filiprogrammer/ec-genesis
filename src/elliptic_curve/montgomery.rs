@@ -135,7 +135,7 @@ where
         short_weierstrass_curve: ShortWeierstrassEllipticCurve<F>,
     ) -> Result<Self, Self::Error> {
         let calculate_s = |x: &F::Value| {
-            let quadratic_residue = (x * x).mul_factor(3) + short_weierstrass_curve.a();
+            let quadratic_residue = x * x * 3 + short_weierstrass_curve.a();
             match quadratic_residue.multiplicative_inverse() {
                 Some(v) => match v.sqrt() {
                     SqrtResult::Two(s, _) | SqrtResult::One(s) => Some(s),
@@ -169,7 +169,7 @@ where
             ),
         };
 
-        Ok(Self::new_unchecked(field, (x * &s).mul_factor(3), s))
+        Ok(Self::new_unchecked(field, x * &s * 3, s))
     }
 }
 
@@ -185,13 +185,13 @@ impl<F: Field> EllipticCurve<F> for MontgomeryEllipticCurve<F> {
 
     fn discriminant(&self) -> F::Value {
         let reduced_disc = &self.a * &self.a - self.field.value(4);
-        (reduced_disc * &self.b * &self.b).mul_factor(16)
+        reduced_disc * &self.b * &self.b * 16
     }
 
     fn j_invariant(&self) -> F::Value {
         let asquare = &self.a * &self.a;
         let asq_minus_3 = &asquare - self.field.value(3);
-        let t = (&asq_minus_3 * &asq_minus_3 * asq_minus_3).mul_factor(256);
+        let t = &asq_minus_3 * &asq_minus_3 * asq_minus_3 * 256;
         (t / (asquare - self.field.value(4))).expect("Curve must not be singular")
     }
 }

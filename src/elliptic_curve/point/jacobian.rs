@@ -292,7 +292,7 @@ fn short_weierstrass_double<F: Field>(
 
     JacobianEllipticCurvePoint {
         x: t.clone(),
-        y: m * (s - t) - yyyy.mul_factor(8),
+        y: m * (s - t) - yyyy * 8,
         z: &y_plus_z * &y_plus_z - yy - zz,
         _curve_marker: PhantomData,
     }
