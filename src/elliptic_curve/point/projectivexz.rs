@@ -373,8 +373,15 @@ impl<F: Field> EllipticCurvePointOps<F, MontgomeryEllipticCurve<F>>
         r0
     }
 
+    // TODO: This is untested, test this please
     fn is_on_curve(&self, curve: &MontgomeryEllipticCurve<F>) -> bool {
-        todo!()
+        if let Some(bz_mulinv) = (curve.b() * &self.z).multiplicative_inverse() {
+            let xx = self.x() * self.x();
+            let xxx = &xx * self.x();
+            ((xxx + curve.a() * xx * &self.z + &self.x * &self.z * &self.z) * bz_mulinv).is_square()
+        } else {
+            true // Point at infinity
+        }
     }
 }
 
