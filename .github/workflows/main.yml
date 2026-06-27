@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build_rust:
+    name: Build Rust toolchain
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free Disk Space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+      - name: Checkout Rust repository
+        uses: actions/checkout@v7
+        with:
+          repository: rust-lang/rust
+          fetch-depth: 2
+      - name: Apply patches
+        run: |
+          wget https://github.com/rust-lang/rust/commit/e8db469ad21d3ba2a6c59f52107579256016213e.patch
+          git apply e8db469ad21d3ba2a6c59f52107579256016213e.patch
+          wget https://github.com/rust-lang/rust/commit/285cdd0103bd34b5f8edbaf7a6b436e7c2827708.patch
+          wget https://github.com/rust-lang/rust/commit/454c6f4327fd49876eb2ed6cfc567576fe721e7a.patch
+          wget https://github.com/rust-lang/rust/commit/0538d0d90b0a3e2fef8456a1b1534f9492e70e19.patch
+          wget https://github.com/rust-lang/rust/commit/63fc647662d8a119f6b33fcb1de66d1355895286.patch
+          git apply 285cdd0103bd34b5f8edbaf7a6b436e7c2827708.patch 454c6f4327fd49876eb2ed6cfc567576fe721e7a.patch 0538d0d90b0a3e2fef8456a1b1534f9492e70e19.patch 63fc647662d8a119f6b33fcb1de66d1355895286.patch
+      - name: Install build requirements
+        run: |
+          sudo apt update
+          sudo apt install build-essential curl pkg-config cmake
+      - name: Configure
+        run: ./configure --tools=cargo,rustdoc --set llvm.download-ci-llvm=true --set rust.lto=off --set build.docs=false
+      - name: Build
+        run: ./x.py build --stage 1
+      - name: Install
+        run: DESTDIR="$PWD/rust_build" ./x.py install --stage 1
+      - name: Tar Rust toolchain
+        run: tar -c --zstd -f rust_build.tar.zstd -C rust_build usr
+      - name: Archive artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust_build.tar.zstd
+          path: rust_build.tar.zstd
+  test:
+    name: Test ec-genesis
+    needs: build_rust
+    runs-on: ubuntu-slim
+    steps:
+      - name: Checkout ec-genesis repository
+        uses: actions/checkout@v7
+      - name: Download Rust toolchain artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: rust_build.tar.zstd
+      - name: Untar Rust toolchain
+        run: sudo tar -xf rust_build.tar.zstd -C /
+      - name: Run tests
+        run: cargo test
+  doc:
+    name: Generate Documentation
+    needs: build_rust
+    runs-on: ubuntu-slim
+    steps:
+      - name: Checkout ec-genesis repository
+        uses: actions/checkout@v7
+      - name: Download Rust toolchain artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: rust_build.tar.zstd
+      - name: Untar Rust toolchain
+        run: sudo tar -xf rust_build.tar.zstd -C /
+      - run: cargo doc
+      - name: Prepare site
+        run: echo '<meta http-equiv="refresh" content="0; url=ec_genesis/index.html">' > target/doc/index.html
+      - name: Upload Documentation to GitHub Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: target/doc
+  doc_deploy:
+    name: Deploy Documentation
+    needs: doc
+    runs-on: ubuntu-slim
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
